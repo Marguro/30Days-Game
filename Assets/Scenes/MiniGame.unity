@@ -1325,6 +1325,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MeldingPot
       objectReference: {fileID: 0}
+    - target: {fileID: 4105112746999510139, guid: 7e15d36c315a8414d817801139812103, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4810357882362900900, guid: 7e15d36c315a8414d817801139812103, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

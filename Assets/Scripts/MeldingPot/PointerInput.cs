@@ -31,6 +31,9 @@ namespace MeldingPot
         private bool isDragging;
         private Vector2 lastPoint;
 
+        // The mouse or touchscreen that started this line.
+        private Pointer dragPointer;
+
         private void Start()
         {
             if (GetCamera() == null)
@@ -39,17 +42,49 @@ namespace MeldingPot
 
         private void Update()
         {
-            // Pointer.current is the mouse or the touchscreen, whichever was used last.
-            Pointer pointer = Pointer.current;
-            if (pointer == null || GetCamera() == null)
+            if (GetCamera() == null)
                 return;
 
-            if (pointer.press.wasPressedThisFrame)
-                StartDrag(GetPotPosition(pointer));
-            else if (isDragging && pointer.press.isPressed)
-                ContinueDrag(GetPotPosition(pointer));
+            if (isDragging)
+                UpdateDrag();
+            else
+                CheckForPress();
+        }
 
-            if (isDragging && !pointer.press.isPressed)
+        private void CheckForPress()
+        {
+            Pointer pointer = FindPressedPointer();
+            if (pointer == null)
+                return;
+
+            dragPointer = pointer;
+            StartDrag(GetPotPosition(pointer));
+
+            // A very quick tap can start and end in the same frame.
+            if (!pointer.press.isPressed)
+                StopDrag();
+        }
+
+        // Looks at every mouse and touchscreen. Pointer.current is only the one used last,
+        // so it could miss a finger when the mouse moves at the same moment.
+        private Pointer FindPressedPointer()
+        {
+            foreach (InputDevice device in InputSystem.devices)
+            {
+                if (device is Pointer pointer && pointer.press.wasPressedThisFrame)
+                    return pointer;
+            }
+
+            return null;
+        }
+
+        // Stay with the pointer that started the line, so moving the mouse can't interrupt a finger.
+        private void UpdateDrag()
+        {
+            // "added" turns false when the device is disconnected.
+            if (dragPointer.added && dragPointer.press.isPressed)
+                ContinueDrag(GetPotPosition(dragPointer));
+            else
                 StopDrag();
         }
 
