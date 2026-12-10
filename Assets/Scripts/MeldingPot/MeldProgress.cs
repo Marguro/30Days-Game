@@ -58,6 +58,10 @@ namespace MeldingPot
 
         public void AddPoint(Vector2 point)
         {
+            // The end is reached, so there is nothing more to follow.
+            if (IsComplete)
+                return;
+
             float position = path.GetClosestPosition(point, out float distance);
 
             // Too far from the guide: this point doesn't count.

@@ -8,6 +8,9 @@ namespace MeldingPot
     /// </summary>
     public class PathVisual : MonoBehaviour
     {
+        // Where the arrow stops. Just before 1, so it still points the way the player arrives.
+        private const float ArrowEnd = 0.995f;
+
         [SerializeField] private GameObject dotPrefab;
         [SerializeField] private Transform startMarker;
         [SerializeField] private Transform directionArrow;
@@ -42,10 +45,13 @@ namespace MeldingPot
             SetVisible(false);
         }
 
-        /// <summary>Keeps the arrow just ahead of the player, to show where to continue and which way.</summary>
+        /// <summary>
+        /// Keeps the arrow just ahead of the player, to show where to continue and which way.
+        /// It stops at the end point, so it never starts around the shape again.
+        /// </summary>
         public void MoveArrow(MeldPath path, float progress)
         {
-            float position = progress + arrowPosition;
+            float position = Mathf.Min(progress + arrowPosition, ArrowEnd);
             directionArrow.localPosition = path.GetPoint(position);
 
             Vector2 direction = path.GetDirection(position);

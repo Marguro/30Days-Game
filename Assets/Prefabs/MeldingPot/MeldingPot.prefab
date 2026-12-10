@@ -109,7 +109,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 80}
+  m_AnchoredPosition: {x: 0, y: 5}
   m_SizeDelta: {x: 460, y: 106.4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9197108360030882247
@@ -163,6 +163,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4810357882362900900}
+  - component: {fileID: 3481403065708466604}
   - component: {fileID: 1335367113326602111}
   - component: {fileID: 1886876367499645445}
   m_Layer: 0
@@ -190,7 +191,7 @@ Transform:
   - {fileID: 8591780173286994729}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1335367113326602111
+--- !u!114 &3481403065708466604
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -199,18 +200,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1467682765013611116}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1567ec3d12ab7e642b67756ac29de93b, type: 3}
+  m_Script: {fileID: 11500000, guid: 83c624d0aa3ecf14aae16537fca7c6bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.MeldingPotMinigame
-  patterns:
-  - {fileID: 11400000, guid: 978f8b63f615e704098fa3f617483902, type: 2}
-  - {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
-  - {fileID: 11400000, guid: beefadb3d35ad834eb7f27aea1b5e4fb, type: 2}
-  - {fileID: 11400000, guid: 91e36b8bdfd2e6d4f8d0bfc1c4c11bd7, type: 2}
-  minShapes: 2
-  maxShapes: 3
-  nextShapeDelay: 0.8
-  tryAgainDelay: 1.2
+  m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.MeldingPotController
   potYield: 4
   scoreTiers:
   - name: Perfect
@@ -227,6 +219,28 @@ MonoBehaviour:
     yieldPercent: 25
   testScore: 70
   startAutomatically: 0
+  drawing: {fileID: 1335367113326602111}
+--- !u!114 &1335367113326602111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467682765013611116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1567ec3d12ab7e642b67756ac29de93b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.MeldingPotDrawing
+  patterns:
+  - {fileID: 11400000, guid: 978f8b63f615e704098fa3f617483902, type: 2}
+  - {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
+  - {fileID: 11400000, guid: beefadb3d35ad834eb7f27aea1b5e4fb, type: 2}
+  - {fileID: 11400000, guid: 91e36b8bdfd2e6d4f8d0bfc1c4c11bd7, type: 2}
+  minShapes: 2
+  maxShapes: 3
+  nextShapeDelay: 0.8
+  tryAgainDelay: 1.2
   pathVisual: {fileID: 8936139494461077151}
   pointerInput: {fileID: 1886876367499645445}
   strokeVisual: {fileID: 183689836149466437}
@@ -438,7 +452,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 109c04f3eca123a40a21060a94060225, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.DebugMeldingPotUI
-  minigame: {fileID: 1335367113326602111}
+  controller: {fileID: 3481403065708466604}
+  drawing: {fileID: 1335367113326602111}
   startButton: {fileID: 3671773444238168235}
   startButtonText: {fileID: 8706175934230258335}
   progressBar: {fileID: 6271893488711966134}
@@ -447,7 +462,6 @@ MonoBehaviour:
   resultTitle: {fileID: 4996190612453746615}
   resultAmount: {fileID: 3121012132793239322}
   resultScore: {fileID: 6962936029176041957}
-  resultDetails: {fileID: 1222887024127939481}
 --- !u!1 &1923880455605091865
 GameObject:
   m_ObjectHideFlags: 0
@@ -682,85 +696,6 @@ Transform:
   - {fileID: 3180096260210029128}
   m_Father: {fileID: 4810357882362900900}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4605149808242413906
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2292719773116786143}
-  - component: {fileID: 506715764149900095}
-  - component: {fileID: 1222887024127939481}
-  m_Layer: 5
-  m_Name: Details
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2292719773116786143
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4605149808242413906}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6278023981987422123}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -120}
-  m_SizeDelta: {x: 460, y: 160}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &506715764149900095
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4605149808242413906}
-  m_CullTransparentMesh: 1
---- !u!114 &1222887024127939481
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4605149808242413906}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.8, g: 0.85, b: 0.95, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1.2
-  m_Text: 
 --- !u!1 &4937016337433731117
 GameObject:
   m_ObjectHideFlags: 0
@@ -794,13 +729,12 @@ RectTransform:
   - {fileID: 6418485541350087538}
   - {fileID: 8731706299754799056}
   - {fileID: 1683521408805007275}
-  - {fileID: 2292719773116786143}
   m_Father: {fileID: 3043046609804801553}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -40, y: 0}
-  m_SizeDelta: {x: 480, y: 440}
+  m_SizeDelta: {x: 480, y: 300}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &4870336205830496366
 CanvasRenderer:
@@ -999,7 +933,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -95}
   m_SizeDelta: {x: 460, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7914215299179477032
@@ -1157,7 +1091,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 165}
+  m_AnchoredPosition: {x: 0, y: 95}
   m_SizeDelta: {x: 460, y: 61.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &198750279562227019

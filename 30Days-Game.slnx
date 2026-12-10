@@ -1,8 +1,8 @@
 ﻿<Solution>
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Gaskellgames.csproj" />
   <Project Path="Gaskellgames.FolderSystem.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Assembly-CSharp-Editor-firstpass.csproj" />
   <Project Path="Unity.2D.Welcome.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />

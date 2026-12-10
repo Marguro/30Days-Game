@@ -25,6 +25,9 @@ namespace MeldingPot
         /// <summary>The player let go.</summary>
         public event Action Released;
 
+        /// <summary>True while the mouse button or finger is down.</summary>
+        public bool IsPressed => isDragging;
+
         private bool isDragging;
         private Vector2 lastPoint;
 

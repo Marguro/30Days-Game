@@ -1,26 +1,25 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace MeldingPot
 {
-    public enum MeldState
+    public enum DrawingState
     {
-        Ready,
-        Melding,
+        Idle,
+        Drawing,
         TryAgain,
         ShapeDone,
         Finished
     }
 
     /// <summary>
-    /// Runs the minigame and tells the other scripts what to do.
-    /// A round is a few random shapes, drawn one after another. Each shape is drawn in one line:
+    /// The drawing part of the minigame. It knows nothing about recipes or food.
+    /// A round is a few shapes, drawn one after another. Each shape is drawn in one line:
     /// letting go before it is right clears the line, and the player tries that shape again.
-    /// Call Begin() to start a round, and listen to Finished to get the food.
+    /// Call Begin() to start a round, and listen to DrawingFinished to get the score.
     /// </summary>
-    public class MeldingPotMinigame : MonoBehaviour
+    public class MeldingPotDrawing : MonoBehaviour
     {
         [Header("Shapes")]
         [Tooltip("The patterns a round can pick from. One asset per pattern.")]
@@ -38,26 +37,6 @@ namespace MeldingPot
         [Tooltip("Seconds to show a wrong shape before its line is removed. Pressing again skips the wait.")]
         [SerializeField, Min(0f)] private float tryAgainDelay = 1.2f;
 
-        [Header("Food")]
-        [Tooltip("How much food a perfect round gives. A recipe can set this from code later.")]
-        [SerializeField, Min(0)] private int potYield = 4;
-
-        [Tooltip("How much of the Pot Yield each score gives. A score below every tier gives nothing.")]
-        [SerializeField] private List<ScoreTier> scoreTiers = new List<ScoreTier>
-        {
-            new ScoreTier("Perfect", 85, 100),
-            new ScoreTier("Good", 60, 75),
-            new ScoreTier("Okay", 30, 50),
-            new ScoreTier("Poor", 0, 25)
-        };
-
-        [Header("Testing")]
-        [Tooltip("The score used by Test Result. Right-click this component's title and choose Test Result.")]
-        [SerializeField, Range(0, 100)] private int testScore = 70;
-
-        [Tooltip("Start a round as soon as the scene plays, without pressing the start button.")]
-        [SerializeField] private bool startAutomatically;
-
         [Header("Parts of the prefab")]
         [SerializeField] private PathVisual pathVisual;
         [SerializeField] private PointerInput pointerInput;
@@ -70,12 +49,14 @@ namespace MeldingPot
         private float delayLeft;
         private int usedVersion;
         private int wrongTries;
-        private bool foodSettingsChanged;
 
-        /// <summary>Happens once at the end of every round, with the food the player gets.</summary>
-        public event Action<MeldResult> Finished;
+        /// <summary>Happens once, when every shape is done. Gives the score, 0 to 100.</summary>
+        public event Action<int> DrawingFinished;
 
-        public MeldState State { get; private set; } = MeldState.Ready;
+        /// <summary>Happens when a pattern is changed in the Inspector after the round, which changes the score.</summary>
+        public event Action<int> ScoreChanged;
+
+        public DrawingState State { get; private set; } = DrawingState.Idle;
 
         /// <summary>The shapes played this round, with their scores. The last one is the current shape.</summary>
         public IReadOnlyList<ShapeAttempt> Attempts => attempts;
@@ -91,19 +72,6 @@ namespace MeldingPot
         /// <summary>0 to 100: the average of all shapes. Ready once State is Finished.</summary>
         public int Score { get; private set; }
 
-        /// <summary>0 to 1: the average accuracy of all shapes. Wrong tries don't change it. Ready once State is Finished.</summary>
-        public float Accuracy { get; private set; }
-
-        /// <summary>The food from the last round. Null until a round has finished.</summary>
-        public MeldResult Result { get; private set; }
-
-        /// <summary>How much food a perfect round gives. Set it before the round ends.</summary>
-        public int PotYield
-        {
-            get => potYield;
-            set => potYield = Mathf.Max(0, value);
-        }
-
         public bool HasTimeLimit => Current != null && Current.Pattern.timeLimit > 0f;
 
         /// <summary>Seconds left for the current shape.</summary>
@@ -112,7 +80,6 @@ namespace MeldingPot
         private void OnValidate()
         {
             maxShapes = Mathf.Max(maxShapes, minShapes);
-            foodSettingsChanged = true;
         }
 
         private void OnEnable()
@@ -132,45 +99,43 @@ namespace MeldingPot
         private void Start()
         {
             // Another script may have called Begin() already.
-            if (State != MeldState.Ready)
-                return;
-
-            if (startAutomatically)
-                Begin();
-            else
-                pathVisual.Hide();
+            if (State == DrawingState.Idle)
+                Clear();
         }
 
         private void Update()
         {
             switch (State)
             {
-                case MeldState.Melding:
-                    UpdateMelding();
+                case DrawingState.Drawing:
+                    UpdateDrawing();
                     break;
 
-                case MeldState.TryAgain:
+                case DrawingState.TryAgain:
                     delayLeft -= Time.deltaTime;
                     if (delayLeft <= 0f)
                         RestartShape();
                     break;
 
-                case MeldState.ShapeDone:
+                case DrawingState.ShapeDone:
                     delayLeft -= Time.deltaTime;
-                    if (delayLeft <= 0f)
+                    // Never move on while the player is still holding.
+                    if (delayLeft <= 0f && !pointerInput.IsPressed)
                         GoToNextShape();
                     break;
 
-                case MeldState.Finished:
-                    // Changing the score or food settings now shows what the round would have given.
-                    // This doesn't raise Finished again, so nobody gets the food twice.
-                    if (usedVersion != GetVersion() || foodSettingsChanged)
-                        CalculateResult();
+                case DrawingState.Finished:
+                    // Changing a pattern now shows what the round would have scored.
+                    if (usedVersion != GetVersion())
+                    {
+                        CalculateScore();
+                        ScoreChanged?.Invoke(Score);
+                    }
                     break;
             }
         }
 
-        private void UpdateMelding()
+        private void UpdateDrawing()
         {
             // Changing the pattern while playing restarts this shape with the new values.
             if (usedVersion != GetVersion())
@@ -180,7 +145,8 @@ namespace MeldingPot
                 return;
             }
 
-            if (HasTimeLimit)
+            // The clock stops once the end is reached. The player can keep drawing until they let go.
+            if (HasTimeLimit && !Current.Progress.IsComplete)
             {
                 TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
                 if (TimeLeft <= 0f)
@@ -188,48 +154,42 @@ namespace MeldingPot
             }
         }
 
-        /// <summary>Starts a round with random shapes from the Patterns list.</summary>
-        public void Begin()
+        /// <summary>Starts a round with random shapes from the Patterns list. False if there are none.</summary>
+        public bool Begin()
         {
-            Begin(PickRandomPatterns());
+            return Begin(ShapePicker.Pick(patterns, minShapes, maxShapes));
         }
 
-        /// <summary>Starts a round with exactly these shapes, in this order. For example, chosen by a recipe.</summary>
-        public void Begin(IReadOnlyList<MeldingPotSettings> shapes)
+        /// <summary>Starts a round with exactly these shapes, in this order. False if the list is empty.</summary>
+        public bool Begin(IReadOnlyList<MeldingPotSettings> shapes)
         {
             if (shapes.Count == 0)
             {
                 Debug.LogWarning("Melding Pot: there are no patterns to play. Add some to the Patterns list.", this);
-                return;
+                return false;
             }
 
             roundPatterns.Clear();
             roundPatterns.AddRange(shapes);
             attempts.Clear();
             Score = 0;
-            Accuracy = 0f;
-            Result = null;
 
             StartShape(roundPatterns[0]);
+            return true;
         }
 
-        private List<MeldingPotSettings> PickRandomPatterns()
+        /// <summary>Removes the guide and the line, so the pot is empty.</summary>
+        public void Clear()
         {
-            // Like drawing cards: take a random one out each time, so none comes up twice.
-            var deck = new List<MeldingPotSettings>(patterns);
-            deck.RemoveAll(pattern => pattern == null); // ignore empty slots in the Inspector
+            isDrawing = false;
+            roundPatterns.Clear();
+            attempts.Clear();
+            Score = 0;
+            Progress = 0f;
 
-            var picked = new List<MeldingPotSettings>();
-            int count = Mathf.Min(Random.Range(minShapes, maxShapes + 1), deck.Count);
-
-            while (picked.Count < count)
-            {
-                int index = Random.Range(0, deck.Count);
-                picked.Add(deck[index]);
-                deck.RemoveAt(index);
-            }
-
-            return picked;
+            strokeVisual.Clear();
+            pathVisual.Hide();
+            State = DrawingState.Idle;
         }
 
         private void StartShape(MeldingPotSettings pattern)
@@ -255,7 +215,7 @@ namespace MeldingPot
             strokeVisual.Clear();
             pathVisual.Show(Current.Path, Current.Pattern.dotCount);
 
-            State = MeldState.Melding;
+            State = DrawingState.Drawing;
             UpdateProgress();
         }
 
@@ -265,7 +225,7 @@ namespace MeldingPot
             Current.CalculateScore();
 
             delayLeft = nextShapeDelay;
-            State = MeldState.ShapeDone;
+            State = DrawingState.ShapeDone;
             UpdateProgress();
         }
 
@@ -277,53 +237,29 @@ namespace MeldingPot
                 return;
             }
 
-            CalculateResult();
-            State = MeldState.Finished;
-            Finished?.Invoke(Result);
+            CalculateScore();
+            State = DrawingState.Finished;
+            DrawingFinished?.Invoke(Score);
         }
 
-        private void CalculateResult()
+        private void CalculateScore()
         {
             usedVersion = GetVersion();
-            foodSettingsChanged = false;
 
             float totalScore = 0f;
-            float totalAccuracy = 0f;
             foreach (ShapeAttempt attempt in attempts)
             {
                 attempt.CalculateScore();
                 totalScore += attempt.Score;
-                totalAccuracy += attempt.Accuracy;
             }
 
             Score = Mathf.RoundToInt(totalScore / attempts.Count);
-            Accuracy = totalAccuracy / attempts.Count;
-            Result = YieldCalculator.GetResult(Score, potYield, scoreTiers);
-        }
-
-        /// <summary>
-        /// Shows what Test Score gives, without playing. In Play mode it also raises Finished,
-        /// so you can test anything that listens to it.
-        /// </summary>
-        [ContextMenu("Test Result")]
-        private void TestResult()
-        {
-            MeldResult result = YieldCalculator.GetResult(testScore, potYield, scoreTiers);
-            Debug.Log($"Melding Pot test: score {result.Score} = {result.TierName}, food {result.Amount} / {result.PotYield}", this);
-
-            bool isPlayingRound = State != MeldState.Ready && State != MeldState.Finished;
-            if (Application.isPlaying && !isPlayingRound)
-            {
-                foodSettingsChanged = false;
-                Result = result;
-                Finished?.Invoke(result);
-            }
         }
 
         private void UpdateProgress()
         {
             // A finished shape counts as a full step, even if its time ran out.
-            float current = State == MeldState.ShapeDone ? 1f : Current.Progress.Value;
+            float current = State == DrawingState.ShapeDone ? 1f : Current.Progress.Value;
             Progress = (attempts.Count - 1 + current) / roundPatterns.Count;
         }
 
@@ -340,10 +276,10 @@ namespace MeldingPot
         private void StartLine(Vector2 point)
         {
             // Pressing while the "try again" message shows starts the new try right away.
-            if (State == MeldState.TryAgain)
+            if (State == DrawingState.TryAgain)
                 RestartShape();
 
-            if (State != MeldState.Melding)
+            if (State != DrawingState.Drawing)
                 return;
 
             isDrawing = true;
@@ -354,25 +290,16 @@ namespace MeldingPot
 
         private void AddPoint(Vector2 point)
         {
-            // Once the end is reached, the rest of the line doesn't count.
-            if (!isDrawing || Current.Progress.IsComplete)
+            if (!isDrawing)
                 return;
 
             Current.AddPoint(point);
             strokeVisual.AddPoint(point);
             pathVisual.MoveArrow(Current.Path, Current.Progress.Value);
             UpdateProgress();
-
-            // A correct shape is done right away. A wrong one is judged when the player lets go.
-            if (Current.Progress.IsComplete)
-            {
-                Current.CalculateScore();
-                if (Current.IsCorrect)
-                    FinishShape();
-            }
         }
 
-        // Every shape has to be drawn in one line, so letting go before it is done means it's wrong.
+        // Every shape has to be drawn in one line, so the whole line is judged when the player lets go.
         private void StopLine()
         {
             if (!isDrawing)
@@ -387,9 +314,16 @@ namespace MeldingPot
                 return;
             }
 
+            Current.CalculateScore();
+            if (Current.IsCorrect)
+            {
+                FinishShape();
+                return;
+            }
+
             wrongTries++;
             delayLeft = tryAgainDelay;
-            State = MeldState.TryAgain;
+            State = DrawingState.TryAgain;
         }
 
         // Draws every pattern in the Scene view, so you can see them without pressing Play.

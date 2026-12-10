@@ -24,9 +24,6 @@ namespace MeldingPot
         public MeldPath Path { get; }
         public MeldProgress Progress { get; }
 
-        /// <summary>0 to 1: how closely the player followed the guide.</summary>
-        public float Accuracy { get; private set; }
-
         /// <summary>How many times the player got this shape wrong before this try.</summary>
         public int WrongTries { get; }
 
@@ -50,8 +47,8 @@ namespace MeldingPot
 
         public void CalculateScore()
         {
-            Accuracy = TraceScorer.GetAccuracy(stroke, Path, Pattern.fullScoreDistance, Pattern.noScoreDistance);
-            DrawingScore = TraceScorer.GetScore(Accuracy, Progress.Coverage);
+            float accuracy = TraceScorer.GetAccuracy(stroke, Path, Pattern.fullScoreDistance, Pattern.noScoreDistance);
+            DrawingScore = TraceScorer.GetScore(accuracy, Progress.Coverage);
             Score = Mathf.Max(0, DrawingScore - WrongTries * Pattern.wrongTryPenalty);
         }
     }
