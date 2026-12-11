@@ -16,6 +16,11 @@ namespace MeldingPot
         [Tooltip("How much energy one round costs. 0 makes it free.")]
         [SerializeField, Min(0)] private int energyCost = 1;
 
+        [Header("Wrong mix")]
+        [Tooltip("What a wrong mix makes. Only shown on the result panel for now.")]
+        [SerializeField] private Item wasteFood;
+        [SerializeField, Min(1)] private int wasteAmount = 1;
+
         [Header("Parts of the prefab")]
         [SerializeField] private MeldingPotController controller;
         [SerializeField] private Energy energy;
@@ -31,6 +36,14 @@ namespace MeldingPot
 
         /// <summary>The recipe of this round, or null for a wrong mix. Don't show it before the round ends!</summary>
         public Recipe Recipe { get; private set; }
+
+        /// <summary>The last recipe that was cooked to the end, or null. A wrong mix doesn't change it.</summary>
+        public Recipe LastRecipe { get; private set; }
+
+        /// <summary>True when this round's materials don't match any recipe. Don't show it before the round ends!</summary>
+        public bool IsWrongMix => Materials.Count > 0 && Recipe == null;
+        public Item WasteFood => wasteFood;
+        public int WasteAmount => wasteAmount;
 
         public int EnergyCost => energyCost;
         public bool HasEnergy => energy.Has(energyCost);
@@ -77,9 +90,15 @@ namespace MeldingPot
 
             isCooking = false;
 
+            if (Recipe != null)
+                LastRecipe = Recipe;
+
             if (Recipe == null)
             {
                 progress.AddFailed(Materials);
+
+                // TODO: give the player the waste food with inventory.Add(wasteFood, wasteAmount).
+                // For now the result panel only shows it.
             }
             else if (result.Amount > 0)
             {

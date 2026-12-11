@@ -26,6 +26,12 @@ namespace MeldingPot
             button.onClick.AddListener(() => Clicked?.Invoke(item));
         }
 
+        /// <summary>The color of the card, so every box can have its own.</summary>
+        public void SetCardColor(Color color)
+        {
+            button.image.color = color;
+        }
+
         public void Show(Item newItem, int amount)
         {
             item = newItem;

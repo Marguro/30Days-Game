@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9041254a048ce149a4b64e921752252, type: 3}
+  m_Name: Recipe_HerbMedicine
+  m_EditorClassIdentifier: Assembly-CSharp::Recipes.Recipe
+  materials:
+  - {fileID: 11400000, guid: f15c37b88be130f40a07f386af9e7cda, type: 2}
+  - {fileID: 11400000, guid: 4c4ffb2233902bd46a63a67415d714ad, type: 2}
+  - {fileID: 11400000, guid: 270cc20d31211e54bbb192d62cd004ee, type: 2}
+  result: {fileID: 11400000, guid: 93a3646f2e06b5840831afa257ba6e2a, type: 2}
+  maxAmount: 4

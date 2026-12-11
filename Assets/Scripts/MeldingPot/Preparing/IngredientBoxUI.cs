@@ -8,12 +8,13 @@ namespace MeldingPot
 {
     /// <summary>
     /// One box of materials, like Food or Herbs. It fills itself with every item in the inventory
-    /// that has one of its types. For another box, copy this one and choose other types.
+    /// that has its type. For another box, copy this one and choose another type.
     /// </summary>
     public class IngredientBoxUI : MonoBehaviour
     {
-        [Tooltip("The item types in this box, in the order they are shown.")]
-        [SerializeField] private List<ItemType> types = new List<ItemType>();
+        [Tooltip("The type of the items in this box.")]
+        [SerializeField] private ItemType type;
+        [SerializeField] private Color cardColor = Color.white;
         [SerializeField] private Transform grid;
         [SerializeField] private IngredientButtonUI buttonPrefab;
 
@@ -21,16 +22,22 @@ namespace MeldingPot
 
         public event Action<Item> ItemClicked;
 
+        private void Awake()
+        {
+            // Use the buttons that are already in the prefab. Show only adds the missing ones.
+            foreach (IngredientButtonUI button in grid.GetComponentsInChildren<IngredientButtonUI>(true))
+                AddButton(button);
+        }
+
         public void Show(Inventory inventory)
         {
-            // Sorted by type. Items of the same type stay in the order of the inventory.
+            // The items are shown in the order of the inventory.
             List<ItemAmount> shown = inventory.Items
-                .Where(entry => entry.item != null && types.Contains(entry.item.type))
-                .OrderBy(entry => types.IndexOf(entry.item.type))
+                .Where(entry => entry.item != null && entry.item.type == type)
                 .ToList();
 
             while (buttons.Count < shown.Count)
-                buttons.Add(CreateButton());
+                AddButton(Instantiate(buttonPrefab, grid));
 
             for (int i = 0; i < buttons.Count; i++)
             {
@@ -42,11 +49,11 @@ namespace MeldingPot
             }
         }
 
-        private IngredientButtonUI CreateButton()
+        private void AddButton(IngredientButtonUI button)
         {
-            IngredientButtonUI button = Instantiate(buttonPrefab, grid);
+            button.SetCardColor(cardColor);
             button.Clicked += item => ItemClicked?.Invoke(item);
-            return button;
+            buttons.Add(button);
         }
     }
 }

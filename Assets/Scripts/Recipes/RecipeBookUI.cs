@@ -29,6 +29,8 @@ namespace Recipes
         [Header("Book button")]
         [SerializeField] private Button openButton;
         [SerializeField] private TMP_Text openButtonCount;
+        [Tooltip("Shows which key opens the book. Hidden on a phone, because it has no keyboard.")]
+        [SerializeField] private TMP_Text openKeyText;
 
         [Header("Book")]
         [SerializeField] private GameObject book;
@@ -183,6 +185,8 @@ namespace Recipes
             leftPageIndex = Mathf.Clamp(leftPageIndex, 0, lastLeftPage);
 
             openButtonCount.text = GetUnlockedCount();
+            openKeyText.text = $"Press {openKey}";
+            openKeyText.gameObject.SetActive(Keyboard.current != null);
 
             ShowPage(leftPage, leftPageIndex, recipePages, pageCount);
             ShowPage(rightPage, leftPageIndex + 1, recipePages, pageCount);

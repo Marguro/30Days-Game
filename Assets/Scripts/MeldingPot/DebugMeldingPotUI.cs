@@ -19,16 +19,20 @@ namespace MeldingPot
         [SerializeField] private Text startButtonText;
         [SerializeField] private GameObject energyCost;
         [SerializeField] private Text energyCostText;
+
+        [Tooltip("Everything that is only visible after Start.")]
+        [SerializeField] private GameObject meldingScreen;
+        [Tooltip("The part of Melding Screen that is hidden again on the result: the energy and the progress bar.")]
+        [SerializeField] private GameObject drawingOnly;
         [SerializeField] private Slider progressBar;
+        [SerializeField] private Text titleText;
         [SerializeField] private Text statusText;
-        [SerializeField] private GameObject resultPanel;
-        [SerializeField] private Text resultTitle;
-        [SerializeField] private Text resultAmount;
-        [SerializeField] private Text resultScore;
+        [Tooltip("The color of the shape name in the title.")]
+        [SerializeField] private Color shapeNameColor = new Color(1f, 0.81f, 0.23f);
 
         private void Awake()
         {
-            startButton.onClick.AddListener(StartRound);
+            startButton.onClick.AddListener(cooking.StartCooking);
         }
 
         private void Start()
@@ -37,51 +41,32 @@ namespace MeldingPot
                 Debug.LogWarning("Melding Pot: this scene has no EventSystem, so the start button can't be clicked.", this);
         }
 
-        private void StartRound()
-        {
-            if (controller.State == MeldingPotState.Outcome)
-                controller.Prepare();
-            else
-                cooking.StartCooking();
-        }
-
         private void Update()
         {
             bool isPreparing = controller.State == MeldingPotState.Preparing;
 
-            startButton.gameObject.SetActive(controller.State != MeldingPotState.Melding);
-            startButton.interactable = !isPreparing || cooking.CanStart;
-            startButtonText.text = GetStartButtonText(isPreparing);
-            energyCost.SetActive(isPreparing && cooking.EnergyCost > 0);
-            energyCostText.text = $"-{cooking.EnergyCost}";
-            progressBar.gameObject.SetActive(!isPreparing);
+            startButton.gameObject.SetActive(isPreparing);
+            startButton.interactable = cooking.CanStart;
+            startButtonText.text = cooking.HasEnergy ? "Start" : "No energy";
+            energyCost.SetActive(cooking.EnergyCost > 0);
+            energyCostText.text = cooking.EnergyCost.ToString();
+            meldingScreen.SetActive(!isPreparing);
+            drawingOnly.SetActive(controller.State == MeldingPotState.Melding);
             progressBar.value = drawer.Progress;
+            titleText.text = GetTitle();
             statusText.text = GetStatus();
-            ShowResult();
         }
 
-        private string GetStartButtonText(bool isPreparing)
+        private string GetTitle()
         {
-            if (!isPreparing)
-                return "Cook again";
+            if (drawer.State == DrawingState.Idle)
+                return "";
 
-            return cooking.HasEnergy ? "Start" : "No energy";
-        }
+            if (drawer.State == DrawingState.Finished)
+                return "Finished!";
 
-        private void ShowResult()
-        {
-            // Result is null until a round has finished.
-            MeldResult result = controller.Result;
-            resultPanel.SetActive(result != null);
-            if (result == null)
-                return;
-
-            bool isWrongMix = cooking.Materials.Count > 0 && cooking.Recipe == null;
-            string foodName = cooking.Recipe != null ? cooking.Recipe.result.displayName : "Food";
-
-            resultTitle.text = isWrongMix ? "Failed" : result.TierName;
-            resultAmount.text = isWrongMix ? "Wrong mix" : $"{foodName} {result.Amount} / {result.PotYield}";
-            resultScore.text = $"Score {result.Score}";
+            string color = ColorUtility.ToHtmlStringRGB(shapeNameColor);
+            return $"Stir {drawer.ShapeNumber}/{drawer.ShapeCount}: <color=#{color}>{drawer.Current.Pattern.shape}</color>";
         }
 
         private string GetStatus()
@@ -94,7 +79,7 @@ namespace MeldingPot
                     if (current.Progress.IsWrongWay)
                         return "Wrong way!";
 
-                    string status = $"Shape {drawer.ShapeNumber} / {drawer.ShapeCount}";
+                    string status = "Drag along the dots, then let go to check";
                     if (drawer.HasTimeLimit)
                         status += $"     Time {Mathf.CeilToInt(drawer.TimeLeft)}";
                     return status;

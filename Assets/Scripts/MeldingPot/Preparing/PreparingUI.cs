@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using Items;
 using Recipes;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MeldingPot
 {
     /// <summary>
     /// The screen for choosing materials. It is only visible while the pot is in Preparing.
     /// Tap a material to put it in the pot, and tap a slot to take it out.
-    /// "Use this" in the recipe book fills the slots.
+    /// "Use this" in the recipe book fills the slots, and the repeat button fills them with the last recipe.
     /// </summary>
     public class PreparingUI : MonoBehaviour
     {
@@ -16,6 +17,7 @@ namespace MeldingPot
         [SerializeField] private MeldingPotController controller;
         [SerializeField] private Inventory inventory;
         [SerializeField] private PotContents pot;
+        [SerializeField] private PotCooking cooking;
         [SerializeField] private RecipeBookUI book;
 
         [Header("UI")]
@@ -24,6 +26,8 @@ namespace MeldingPot
         [SerializeField] private List<IngredientBoxUI> boxes = new List<IngredientBoxUI>();
         [SerializeField] private Transform slotArea;
         [SerializeField] private PotSlotUI slotPrefab;
+        [Tooltip("Puts the materials of the last recipe in the pot. Grey if there is no last recipe or something is missing.")]
+        [SerializeField] private Button repeatButton;
 
         private readonly List<PotSlotUI> slots = new List<PotSlotUI>();
         private bool needsRefresh = true;
@@ -34,9 +38,14 @@ namespace MeldingPot
             pot.Changed += RefreshSoon;
             book.RecipeChosen += UseRecipe;
             book.CanUse = CanUse;
+            repeatButton.onClick.AddListener(RepeatLastRecipe);
 
             foreach (IngredientBoxUI box in boxes)
                 box.ItemClicked += AddToPot;
+
+            // Use the slots that are already in the prefab. Refresh only adds the missing ones.
+            foreach (PotSlotUI slot in slotArea.GetComponentsInChildren<PotSlotUI>(true))
+                AddSlot(slot);
         }
 
         private void OnDestroy()
@@ -50,8 +59,10 @@ namespace MeldingPot
         {
             screen.SetActive(controller.State == MeldingPotState.Preparing);
 
-            // The time limit would keep running behind an open book.
-            book.CanOpen = controller.State != MeldingPotState.Melding;
+            // The book and its button are closed from Start until the player leaves the result.
+            book.CanOpen = controller.State == MeldingPotState.Preparing;
+
+            repeatButton.interactable = cooking.LastRecipe != null && CanUse(cooking.LastRecipe);
 
             if (needsRefresh)
                 Refresh();
@@ -74,6 +85,12 @@ namespace MeldingPot
                 pot.Fill(recipe);
         }
 
+        private void RepeatLastRecipe()
+        {
+            if (cooking.LastRecipe != null)
+                UseRecipe(cooking.LastRecipe);
+        }
+
         // Waits for the next Update, so many changes at once only refresh the screen one time.
         private void RefreshSoon()
         {
@@ -88,7 +105,7 @@ namespace MeldingPot
                 box.Show(inventory);
 
             while (slots.Count < pot.MaxMaterials)
-                slots.Add(CreateSlot(slots.Count));
+                AddSlot(Instantiate(slotPrefab, slotArea));
 
             for (int i = 0; i < slots.Count; i++)
             {
@@ -97,11 +114,11 @@ namespace MeldingPot
             }
         }
 
-        private PotSlotUI CreateSlot(int index)
+        private void AddSlot(PotSlotUI slot)
         {
-            PotSlotUI slot = Instantiate(slotPrefab, slotArea);
+            int index = slots.Count;
             slot.Clicked += () => pot.TakeOut(index);
-            return slot;
+            slots.Add(slot);
         }
     }
 }
