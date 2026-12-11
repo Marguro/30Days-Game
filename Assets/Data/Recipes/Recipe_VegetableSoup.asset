@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9041254a048ce149a4b64e921752252, type: 3}
+  m_Name: Recipe_VegetableSoup
+  m_EditorClassIdentifier: Assembly-CSharp::Recipes.Recipe
+  materials:
+  - {fileID: 11400000, guid: 7e836f7ba0ea4564a81df33a1be8e7cb, type: 2}
+  - {fileID: 11400000, guid: b4be6e3a4b678014b82e3ae7599e3ea4, type: 2}
+  result: {fileID: 11400000, guid: bb63196005a68774f9937eb7f608b437, type: 2}
+  maxAmount: 4

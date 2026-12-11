@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ShapeDrawing;
 using UnityEngine;
 
 namespace MeldingPot
@@ -13,13 +14,13 @@ namespace MeldingPot
 
     /// <summary>
     /// Runs the whole minigame: Preparing, then Melding, then Outcome.
-    /// Preparing waits for StartMelding(). Melding is the drawing, done by MeldingPotDrawing.
+    /// Preparing waits for StartMelding(). Melding is the drawing, done by ShapeDrawer.
     /// Outcome turns the score into food. Listen to Finished to get it.
     /// </summary>
     public class MeldingPotController : MonoBehaviour
     {
         [Header("Food")]
-        [Tooltip("How much food a perfect round gives. A recipe can set this from code later.")]
+        [Tooltip("How much food a perfect round gives. PotCooking replaces this with the Max Amount of the recipe.")]
         [SerializeField, Min(0)] private int potYield = 4;
 
         [Tooltip("How much of the Pot Yield each score gives. A score below every tier gives nothing.")]
@@ -39,7 +40,7 @@ namespace MeldingPot
         [SerializeField] private bool startAutomatically;
 
         [Header("Parts of the prefab")]
-        [SerializeField] private MeldingPotDrawing drawing;
+        [SerializeField] private ShapeDrawer drawer;
 
         private bool foodSettingsChanged;
 
@@ -65,14 +66,14 @@ namespace MeldingPot
 
         private void OnEnable()
         {
-            drawing.DrawingFinished += ShowOutcome;
-            drawing.ScoreChanged += CalculateResult;
+            drawer.DrawingFinished += ShowOutcome;
+            drawer.ScoreChanged += CalculateResult;
         }
 
         private void OnDisable()
         {
-            drawing.DrawingFinished -= ShowOutcome;
-            drawing.ScoreChanged -= CalculateResult;
+            drawer.DrawingFinished -= ShowOutcome;
+            drawer.ScoreChanged -= CalculateResult;
         }
 
         private void Start()
@@ -86,13 +87,13 @@ namespace MeldingPot
             // Changing the food settings now shows what the round would have given.
             // This doesn't raise Finished again, so nobody gets the food twice.
             if (State == MeldingPotState.Outcome && foodSettingsChanged)
-                CalculateResult(drawing.Score);
+                CalculateResult(drawer.Score);
         }
 
-        /// <summary>Empties the pot and goes back to Preparing. Adding materials will happen here later.</summary>
+        /// <summary>Clears the drawing and goes back to Preparing, where the player chooses materials.</summary>
         public void Prepare()
         {
-            drawing.Clear();
+            drawer.Clear();
             Result = null;
             State = MeldingPotState.Preparing;
         }
@@ -104,12 +105,12 @@ namespace MeldingPot
         }
 
         /// <summary>Goes from Preparing to Melding with exactly these shapes. For example, chosen by a recipe.</summary>
-        public void StartMelding(IReadOnlyList<MeldingPotSettings> shapes)
+        public void StartMelding(IReadOnlyList<ShapePattern> shapes)
         {
             if (State != MeldingPotState.Preparing)
                 return;
 
-            bool hasStarted = shapes == null ? drawing.Begin() : drawing.Begin(shapes);
+            bool hasStarted = shapes == null ? drawer.Begin() : drawer.Begin(shapes);
             if (!hasStarted)
                 return;
 
