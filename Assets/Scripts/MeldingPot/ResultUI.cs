@@ -13,7 +13,7 @@ namespace MeldingPot
     /// </summary>
     public class ResultUI : MonoBehaviour
     {
-        [Header("Parts of the prefab")]
+        [Header("The pot (found by itself when empty)")]
         [SerializeField] private MeldingPotController controller;
         [SerializeField] private PotCooking cooking;
         [SerializeField] private PotContents pot;
@@ -41,6 +41,14 @@ namespace MeldingPot
 
         private void Awake()
         {
+            // The pot is in another prefab, so empty fields are filled with the one in the scene.
+            if (controller == null)
+                controller = FindAnyObjectByType<MeldingPotController>(FindObjectsInactive.Include);
+            if (cooking == null)
+                cooking = FindAnyObjectByType<PotCooking>(FindObjectsInactive.Include);
+            if (pot == null)
+                pot = FindAnyObjectByType<PotContents>(FindObjectsInactive.Include);
+
             nextButton.onClick.AddListener(GoToNextMenu);
             repeatButton.onClick.AddListener(Repeat);
             leaveButton.onClick.AddListener(Leave);

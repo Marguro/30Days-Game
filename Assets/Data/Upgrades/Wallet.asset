@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Wallet
   m_EditorClassIdentifier: Assembly-CSharp::Upgrades.Wallet
   startCoins: 150
-  coins: 1348
+  coins: 150
