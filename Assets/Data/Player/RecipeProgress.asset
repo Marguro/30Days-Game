@@ -12,9 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47de5c5573042fa4faeebf5d0dfcbed1, type: 3}
   m_Name: RecipeProgress
   m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeProgress
-  startCookedRecipes:
-  - recipe: {fileID: 11400000, guid: 934843d7dcfa78c438fff1ade0f909a6, type: 2}
-    timesCooked: 1
+  startCookedRecipes: []
   startFailedMixes: []
   cookedRecipes: []
   failedMixes: []

@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 6241326680366280365}
   - component: {fileID: 5943559660041966073}
   - component: {fileID: 409513604127192938}
-  - component: {fileID: 353323204486804393}
   - component: {fileID: 7825373057834151435}
   m_Layer: 0
   m_Name: KitchenBackground
@@ -109,19 +108,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenPart
   progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
   part: 1
---- !u!114 &353323204486804393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7498665145524126799}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a5b767ee0e5d7944396f016cd22dd42a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.BackgroundView
-  normalViewHeight: 10
 --- !u!210 &7825373057834151435
 SortingGroup:
   m_ObjectHideFlags: 0

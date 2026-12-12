@@ -159,7 +159,6 @@ GameObject:
   - component: {fileID: 3554010981439030591}
   - component: {fileID: 8523194657983223851}
   - component: {fileID: 252195828244499500}
-  - component: {fileID: 572410039342934376}
   m_Layer: 0
   m_Name: MeldingPot
   m_TagString: Untagged
@@ -264,20 +263,6 @@ SortingGroup:
   m_SortingOrder: 1000
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
---- !u!114 &572410039342934376
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1467682765013611116}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67a48cc202ed52a468ccbd7869814b95, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenEnergy
-  progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
-  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
 --- !u!1 &3592601576433293553
 GameObject:
   m_ObjectHideFlags: 0
