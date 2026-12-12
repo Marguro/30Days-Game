@@ -7,19 +7,17 @@ using UnityEngine.UI;
 namespace MeldingPot
 {
     /// <summary>
-    /// Temporary UI for testing. It only reads from the controller and the drawing, and starts a round,
+    /// Temporary UI for testing. It only reads from the controller and the drawing (the Start button is in PreparingUI),
     /// so the real UI can replace it without changing the minigame.
     /// </summary>
     public class DebugMeldingPotUI : MonoBehaviour
     {
+        [Header("The pot (found by itself when empty)")]
         [SerializeField] private MeldingPotController controller;
         [SerializeField] private ShapeDrawer drawer;
         [SerializeField] private PotCooking cooking;
-        [SerializeField] private Button startButton;
-        [SerializeField] private Text startButtonText;
-        [SerializeField] private GameObject energyCost;
-        [SerializeField] private Text energyCostText;
 
+        [Header("UI")]
         [Tooltip("Everything that is only visible after Start.")]
         [SerializeField] private GameObject meldingScreen;
         [Tooltip("The part of Melding Screen that is hidden again on the result: the energy and the progress bar.")]
@@ -32,24 +30,25 @@ namespace MeldingPot
 
         private void Awake()
         {
-            startButton.onClick.AddListener(cooking.StartCooking);
+            // The pot is in another prefab, so empty fields are filled with the one in the scene.
+            if (controller == null)
+                controller = FindAnyObjectByType<MeldingPotController>(FindObjectsInactive.Include);
+            if (drawer == null)
+                drawer = FindAnyObjectByType<ShapeDrawer>(FindObjectsInactive.Include);
+            if (cooking == null)
+                cooking = FindAnyObjectByType<PotCooking>(FindObjectsInactive.Include);
         }
 
         private void Start()
         {
             if (EventSystem.current == null)
-                Debug.LogWarning("Melding Pot: this scene has no EventSystem, so the start button can't be clicked.", this);
+                Debug.LogWarning("Melding Pot: this scene has no EventSystem, so the buttons can't be clicked.", this);
         }
 
         private void Update()
         {
             bool isPreparing = controller.State == MeldingPotState.Preparing;
 
-            startButton.gameObject.SetActive(isPreparing);
-            startButton.interactable = cooking.CanStart;
-            startButtonText.text = cooking.HasEnergy ? "Start" : "No energy";
-            energyCost.SetActive(cooking.EnergyCost > 0);
-            energyCostText.text = cooking.EnergyCost.ToString();
             meldingScreen.SetActive(!isPreparing);
             drawingOnly.SetActive(controller.State == MeldingPotState.Melding);
             progressBar.value = drawer.Progress;

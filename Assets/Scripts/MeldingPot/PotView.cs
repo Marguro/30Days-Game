@@ -3,8 +3,9 @@ using UnityEngine;
 namespace MeldingPot
 {
     /// <summary>
-    /// Places the pot and the wood behind it in front of the camera, so the prefab works anywhere in a scene.
-    /// While preparing, the pot is small and sits on Small Spot, a rectangle in the UI.
+    /// Places the pot in front of the camera, so the prefab works anywhere in a scene.
+    /// While preparing, the pot is small and sits on the PotSpot, a rectangle in the Preparing UI.
+    /// It finds the PotSpot by itself, but you can also drag one into Small Spot.
     /// This keeps it above the slots on every screen size. While melding, it is big and in the middle,
     /// so the shapes are easy to draw with a finger.
     /// ExecuteAlways makes it also work before Play, so the pot follows Small Spot while you move it.
@@ -18,21 +19,22 @@ namespace MeldingPot
         [Tooltip("How wide the pot picture is when it isn't scaled.")]
         [SerializeField, Min(0.1f)] private float potWidth = 7f;
 
-        [Tooltip("How high the camera's view is when the big pot and the wood have their normal size. With a bigger view they grow too.")]
+        [Tooltip("How high the camera's view is when the big pot and the fade have their normal size. With a bigger view they grow too.")]
         [SerializeField, Min(0.1f)] private float normalViewHeight = 10f;
 
         [Header("Parts of the prefab")]
         [SerializeField] private MeldingPotController controller;
         [Tooltip("The pot and everything on it, including the drawing.")]
         [SerializeField] private Transform pot;
-        [Tooltip("Move or resize this rectangle to change where the small pot is.")]
+        [Tooltip("Where the small pot sits. Leave empty to use the PotSpot in the scene. Move or resize it to change where the small pot is.")]
         [SerializeField] private RectTransform smallSpot;
         [Tooltip("Hidden while the pot is big, because it would be behind the text at the top.")]
         [SerializeField] private GameObject farSteam;
-        [Tooltip("The wood. It always fills the screen.")]
-        [SerializeField] private Transform background;
-        [Tooltip("See-through wood in front of the pot. It makes the pot pale behind the result.")]
+        [Tooltip("See-through wood in front of the pot. It fills the screen and makes the pot pale behind the result.")]
         [SerializeField] private GameObject resultFade;
+
+        // The PotSpot found in the scene, when Small Spot is empty.
+        private RectTransform foundSpot;
 
         // LateUpdate, so the UI is already in its place.
         private void LateUpdate()
@@ -45,12 +47,29 @@ namespace MeldingPot
             farSteam.SetActive(!isBig);
             resultFade.SetActive(controller.Result != null);
 
-            PlaceInMiddle(cam, background);
+            PlaceInMiddle(cam, resultFade.transform);
 
-            if (isBig)
+            RectTransform spot = GetSmallSpot();
+            if (isBig || spot == null)
                 PlaceInMiddle(cam, pot);
             else
-                PlaceOnSmallSpot(cam);
+                PlaceOnSmallSpot(cam, spot);
+        }
+
+        private RectTransform GetSmallSpot()
+        {
+            if (smallSpot != null)
+                return smallSpot;
+
+            // The Preparing UI is another prefab, so look for its PotSpot in the scene.
+            if (foundSpot == null)
+            {
+                PotSpot potSpot = FindAnyObjectByType<PotSpot>(FindObjectsInactive.Include);
+                if (potSpot != null)
+                    foundSpot = (RectTransform)potSpot.transform;
+            }
+
+            return foundSpot;
         }
 
         // Puts a part in the middle of the screen. It grows and shrinks with the camera's view.
@@ -64,12 +83,12 @@ namespace MeldingPot
             part.localScale = new Vector3(scale, scale, 1f);
         }
 
-        private void PlaceOnSmallSpot(Camera cam)
+        private void PlaceOnSmallSpot(Camera cam, RectTransform spot)
         {
             // The UI is measured in pixels and the pot in world units, so convert both sides of the rectangle.
-            Rect rect = smallSpot.rect;
-            Vector3 left = GetWorldPoint(cam, smallSpot.TransformPoint(new Vector2(rect.xMin, rect.center.y)));
-            Vector3 right = GetWorldPoint(cam, smallSpot.TransformPoint(new Vector2(rect.xMax, rect.center.y)));
+            Rect rect = spot.rect;
+            Vector3 left = GetWorldPoint(cam, spot.TransformPoint(new Vector2(rect.xMin, rect.center.y)));
+            Vector3 right = GetWorldPoint(cam, spot.TransformPoint(new Vector2(rect.xMax, rect.center.y)));
 
             float scale = Vector3.Distance(left, right) / (potWidth * pot.parent.lossyScale.x);
             pot.position = (left + right) / 2f;

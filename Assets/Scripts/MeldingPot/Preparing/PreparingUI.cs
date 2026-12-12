@@ -13,9 +13,10 @@ namespace MeldingPot
     /// </summary>
     public class PreparingUI : MonoBehaviour
     {
-        [Header("Parts of the prefab")]
-        [SerializeField] private MeldingPotController controller;
         [SerializeField] private Inventory inventory;
+
+        [Header("The pot and the book (found by itself when empty)")]
+        [SerializeField] private MeldingPotController controller;
         [SerializeField] private PotContents pot;
         [SerializeField] private PotCooking cooking;
         [SerializeField] private RecipeBookUI book;
@@ -29,16 +30,34 @@ namespace MeldingPot
         [Tooltip("Puts the materials of the last recipe in the pot. Grey if there is no last recipe or something is missing.")]
         [SerializeField] private Button repeatButton;
 
+        [Header("Start button")]
+        [SerializeField] private Button startButton;
+        [SerializeField] private Text startButtonText;
+        [Tooltip("The \"Uses (energy) 1\" part. Hidden when cooking costs no energy.")]
+        [SerializeField] private GameObject energyCost;
+        [SerializeField] private Text energyCostText;
+
         private readonly List<PotSlotUI> slots = new List<PotSlotUI>();
         private bool needsRefresh = true;
 
         private void Awake()
         {
+            // The pot and the book are other prefabs, so empty fields are filled with the ones in the scene.
+            if (controller == null)
+                controller = FindAnyObjectByType<MeldingPotController>(FindObjectsInactive.Include);
+            if (pot == null)
+                pot = FindAnyObjectByType<PotContents>(FindObjectsInactive.Include);
+            if (cooking == null)
+                cooking = FindAnyObjectByType<PotCooking>(FindObjectsInactive.Include);
+            if (book == null)
+                book = FindAnyObjectByType<RecipeBookUI>(FindObjectsInactive.Include);
+
             inventory.Changed += RefreshSoon;
             pot.Changed += RefreshSoon;
             book.RecipeChosen += UseRecipe;
             book.CanUse = CanUse;
             repeatButton.onClick.AddListener(RepeatLastRecipe);
+            startButton.onClick.AddListener(cooking.StartCooking);
 
             foreach (IngredientBoxUI box in boxes)
                 box.ItemClicked += AddToPot;
@@ -63,6 +82,12 @@ namespace MeldingPot
             book.CanOpen = controller.State == MeldingPotState.Preparing;
 
             repeatButton.interactable = cooking.LastRecipe != null && CanUse(cooking.LastRecipe);
+
+            // The start button is inside the screen, so it hides with it.
+            startButton.interactable = cooking.CanStart;
+            startButtonText.text = cooking.HasEnergy ? "Start" : "No energy";
+            energyCost.SetActive(cooking.EnergyCost > 0);
+            energyCostText.text = cooking.EnergyCost.ToString();
 
             if (needsRefresh)
                 Refresh();

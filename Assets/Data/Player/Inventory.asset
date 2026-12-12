@@ -29,4 +29,20 @@ MonoBehaviour:
     amount: 6
   - item: {fileID: 11400000, guid: 270cc20d31211e54bbb192d62cd004ee, type: 2}
     amount: 6
-  items: []
+  items:
+  - item: {fileID: 11400000, guid: ecbe0f39e5ce1d4459269283d443b1aa, type: 2}
+    amount: 5
+  - item: {fileID: 11400000, guid: 7e836f7ba0ea4564a81df33a1be8e7cb, type: 2}
+    amount: 4
+  - item: {fileID: 11400000, guid: 1b56a1f3f3b27354fb87ff10f5d84ecf, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: 03acae84e651a754782cfcbf5d7a9569, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: b4be6e3a4b678014b82e3ae7599e3ea4, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: f15c37b88be130f40a07f386af9e7cda, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: 4c4ffb2233902bd46a63a67415d714ad, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: 270cc20d31211e54bbb192d62cd004ee, type: 2}
+    amount: 6
