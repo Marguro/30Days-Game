@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47de5c5573042fa4faeebf5d0dfcbed1, type: 3}
+  m_Name: RecipeProgress
+  m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeProgress
+  startCookedRecipes:
+  - recipe: {fileID: 11400000, guid: 934843d7dcfa78c438fff1ade0f909a6, type: 2}
+    timesCooked: 1
+  startFailedMixes: []
+  cookedRecipes: []
+  failedMixes: []

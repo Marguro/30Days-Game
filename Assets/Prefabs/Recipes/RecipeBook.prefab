@@ -363,7 +363,6 @@ GameObject:
   - component: {fileID: 2042142463011076096}
   - component: {fileID: 7283000929470174551}
   - component: {fileID: 483166981303431457}
-  - component: {fileID: 5274960125555898345}
   m_Layer: 5
   m_Name: RecipeBook
   m_TagString: Untagged
@@ -469,7 +468,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeBookUI
   recipeList: {fileID: 11400000, guid: a55dabfe1d42c7c43a6b4b919ed566b2, type: 2}
-  progress: {fileID: 5274960125555898345}
+  progress: {fileID: 11400000, guid: c51145ea764cb9448a1dd34f57250b9a, type: 2}
   recipesPerPage: 3
   failedPerPage: 6
   openKey: 16
@@ -485,22 +484,6 @@ MonoBehaviour:
   closeButton: {fileID: 3408146949630005803}
   unlockAll: 0
   testMaterials: []
---- !u!114 &5274960125555898345
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1511674161104674074}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 47de5c5573042fa4faeebf5d0dfcbed1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeProgress
-  cookedRecipes:
-  - recipe: {fileID: 11400000, guid: 934843d7dcfa78c438fff1ade0f909a6, type: 2}
-    timesCooked: 1
-  failedMixes: []
 --- !u!1 &1912197961572813973
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6662359b30a90447a6614649d50a937, type: 3}
+  m_Name: KitchenProgress
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenProgress
+  levels: {fileID: 11400000, guid: e51cb7b253fbcbd4680ae566a8989092, type: 2}
+  startLevel: 1

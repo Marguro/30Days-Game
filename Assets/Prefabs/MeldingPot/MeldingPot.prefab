@@ -793,7 +793,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 48, y: 0}
-  m_SizeDelta: {x: 76, y: 50}
+  m_SizeDelta: {x: 110, y: 50}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &7503385501494232487
 CanvasRenderer:
@@ -857,7 +857,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -1072,8 +1072,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 134, y: 0}
-  m_SizeDelta: {x: 340, y: 40}
+  m_AnchoredPosition: {x: 166, y: 0}
+  m_SizeDelta: {x: 260, y: 40}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &4260675807261824140
 MonoBehaviour:
@@ -1093,7 +1093,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 3
-  m_Spacing: 10
+  m_Spacing: 6
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -1248,11 +1248,10 @@ GameObject:
   m_Component:
   - component: {fileID: 4810357882362900900}
   - component: {fileID: 3481403065708466604}
-  - component: {fileID: 3105750196951709418}
   - component: {fileID: 3554010981439030591}
   - component: {fileID: 8523194657983223851}
-  - component: {fileID: 4027129480175401611}
   - component: {fileID: 252195828244499500}
+  - component: {fileID: 572410039342934376}
   m_Layer: 0
   m_Name: MeldingPot
   m_TagString: Untagged
@@ -1310,35 +1309,6 @@ MonoBehaviour:
   testScore: 70
   startAutomatically: 0
   drawer: {fileID: 7455830663888878333}
---- !u!114 &3105750196951709418
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1467682765013611116}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 439c08b95030d6a4da545539fe620e31, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Items.Inventory
-  items:
-  - item: {fileID: 11400000, guid: ecbe0f39e5ce1d4459269283d443b1aa, type: 2}
-    amount: 5
-  - item: {fileID: 11400000, guid: 7e836f7ba0ea4564a81df33a1be8e7cb, type: 2}
-    amount: 5
-  - item: {fileID: 11400000, guid: 1b56a1f3f3b27354fb87ff10f5d84ecf, type: 2}
-    amount: 6
-  - item: {fileID: 11400000, guid: 03acae84e651a754782cfcbf5d7a9569, type: 2}
-    amount: 6
-  - item: {fileID: 11400000, guid: b4be6e3a4b678014b82e3ae7599e3ea4, type: 2}
-    amount: 6
-  - item: {fileID: 11400000, guid: f15c37b88be130f40a07f386af9e7cda, type: 2}
-    amount: 6
-  - item: {fileID: 11400000, guid: 4c4ffb2233902bd46a63a67415d714ad, type: 2}
-    amount: 6
-  - item: {fileID: 11400000, guid: 270cc20d31211e54bbb192d62cd004ee, type: 2}
-    amount: 6
 --- !u!114 &3554010981439030591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1351,7 +1321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 901450f59289a58429b51cd0066d53b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.PotContents
-  inventory: {fileID: 3105750196951709418}
+  inventory: {fileID: 11400000, guid: 2a2cf7d4b93f06246b03ad2757301128, type: 2}
   recipeList: {fileID: 11400000, guid: a55dabfe1d42c7c43a6b4b919ed566b2, type: 2}
 --- !u!114 &8523194657983223851
 MonoBehaviour:
@@ -1369,25 +1339,11 @@ MonoBehaviour:
   wasteFood: {fileID: 11400000, guid: 0df783dbfc3d2f3479c23edd0cd30c37, type: 2}
   wasteAmount: 1
   controller: {fileID: 3481403065708466604}
-  energy: {fileID: 4027129480175401611}
+  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
   pot: {fileID: 3554010981439030591}
-  inventory: {fileID: 3105750196951709418}
+  inventory: {fileID: 11400000, guid: 2a2cf7d4b93f06246b03ad2757301128, type: 2}
   recipeList: {fileID: 11400000, guid: a55dabfe1d42c7c43a6b4b919ed566b2, type: 2}
-  progress: {fileID: 8567490229639003209}
---- !u!114 &4027129480175401611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1467682765013611116}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 52b47253d74b2a1499f05f9398421701, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy.Energy
-  max: 6
-  current: 6
+  progress: {fileID: 11400000, guid: c51145ea764cb9448a1dd34f57250b9a, type: 2}
 --- !u!210 &252195828244499500
 SortingGroup:
   m_ObjectHideFlags: 0
@@ -1401,6 +1357,20 @@ SortingGroup:
   m_SortingOrder: 1000
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
+--- !u!114 &572410039342934376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1467682765013611116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67a48cc202ed52a468ccbd7869814b95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenEnergy
+  progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
+  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
 --- !u!1 &1702467915354624075
 GameObject:
   m_ObjectHideFlags: 0
@@ -1436,7 +1406,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 48, y: 0}
-  m_SizeDelta: {x: 76, y: 50}
+  m_SizeDelta: {x: 110, y: 50}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &4812579142870958881
 CanvasRenderer:
@@ -1500,7 +1470,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -1760,7 +1730,7 @@ MonoBehaviour:
   controller: {fileID: 3481403065708466604}
   cooking: {fileID: 8523194657983223851}
   pot: {fileID: 3554010981439030591}
-  energy: {fileID: 4027129480175401611}
+  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
   panel: {fileID: 7481660193530446101}
   foodIcon: {fileID: 8636167831659613601}
   foodName: {fileID: 7140292497470400728}
@@ -1876,7 +1846,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 632, y: -16}
-  m_SizeDelta: {x: 480, y: 64}
+  m_SizeDelta: {x: 430, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &504478819632604732
 CanvasRenderer:
@@ -1898,7 +1868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdb9b3a980fc437449afb368790a7cd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy.EnergyUI
-  energy: {fileID: 4027129480175401611}
+  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
   amountText: {fileID: 8144606929418410065}
   barArea: {fileID: 352584249804828005}
   barPrefab: {fileID: 7550460569911325625, guid: 8c05b8df8c537104e993c4926aa63ce5, type: 3}
@@ -3360,7 +3330,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeldingPot.PreparingUI
   controller: {fileID: 3481403065708466604}
-  inventory: {fileID: 3105750196951709418}
+  inventory: {fileID: 11400000, guid: 2a2cf7d4b93f06246b03ad2757301128, type: 2}
   pot: {fileID: 3554010981439030591}
   cooking: {fileID: 8523194657983223851}
   book: {fileID: 4135772850832358017}
@@ -3720,6 +3690,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5449821386241035651}
   - component: {fileID: 2986978281123786000}
+  - component: {fileID: 6556031950816613151}
   m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
@@ -3803,6 +3774,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &6556031950816613151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4420146198834146353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1fd90c9a616da846894263d3535c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenPart
+  progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
+  part: 1
 --- !u!1 &4528939027604062504
 GameObject:
   m_ObjectHideFlags: 0
@@ -4230,7 +4215,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 32, y: -16}
-  m_SizeDelta: {x: 480, y: 64}
+  m_SizeDelta: {x: 430, y: 64}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5477538710654897775
 CanvasRenderer:
@@ -4252,7 +4237,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdb9b3a980fc437449afb368790a7cd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy.EnergyUI
-  energy: {fileID: 4027129480175401611}
+  energy: {fileID: 11400000, guid: 4c9d120f8f8478e47b9f8cda41cd29e0, type: 2}
   amountText: {fileID: 7426621005779452478}
   barArea: {fileID: 2029638886912420313}
   barPrefab: {fileID: 7550460569911325625, guid: 8c05b8df8c537104e993c4926aa63ce5, type: 3}
@@ -4888,8 +4873,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 134, y: 0}
-  m_SizeDelta: {x: 340, y: 40}
+  m_AnchoredPosition: {x: 166, y: 0}
+  m_SizeDelta: {x: 260, y: 40}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &6989982852158729021
 MonoBehaviour:
@@ -4909,7 +4894,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 3
-  m_Spacing: 10
+  m_Spacing: 6
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -5593,6 +5578,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4412983745998791742}
   - component: {fileID: 1437671111128001645}
+  - component: {fileID: 4432439241686306117}
   m_Layer: 0
   m_Name: Pot
   m_TagString: Untagged
@@ -5664,8 +5650,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 96133cea081ed5f4586ed51fc94a2e25, type: 3}
-  m_Color: {r: 0.16, g: 0.17, b: 0.18, a: 1}
+  m_Sprite: {fileID: 21300000, guid: d016cc03bb54b214b8d6da372a453c23, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5675,6 +5661,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4432439241686306117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7241376123456544439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1fd90c9a616da846894263d3535c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenPart
+  progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
+  part: 0
 --- !u!1 &7369266069963014595
 GameObject:
   m_ObjectHideFlags: 0
@@ -7191,6 +7191,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2394776640239911625}
   - component: {fileID: 1779471555399890610}
+  - component: {fileID: 7434479643930745404}
   m_Layer: 0
   m_Name: ResultFade
   m_TagString: Untagged
@@ -7273,6 +7274,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &7434479643930745404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8618847235238183334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1fd90c9a616da846894263d3535c787, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrades.KitchenPart
+  progress: {fileID: 11400000, guid: aaf47fdf7d2ffe644894affa0e116253, type: 2}
+  part: 1
 --- !u!1 &8728086904910839303
 GameObject:
   m_ObjectHideFlags: 0
@@ -9115,17 +9130,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8154ef987090784ca555a0852c0a404, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeBookUI
---- !u!114 &8567490229639003209 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5274960125555898345, guid: 4d63b6c2f7188aa48ae6602b35e363e6, type: 3}
-  m_PrefabInstance: {fileID: 4598661967691434912}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 47de5c5573042fa4faeebf5d0dfcbed1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Recipes.RecipeProgress
 --- !u!1001 &4693844517116748889
 PrefabInstance:
   m_ObjectHideFlags: 0

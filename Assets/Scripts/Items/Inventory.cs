@@ -13,14 +13,30 @@ namespace Items
     }
 
     /// <summary>
-    /// What the player has, and how many of each. The amounts in the Inspector are the starting amounts.
+    /// What the player has, and how many of each. It is an asset, like the Wallet, so anything can use it
+    /// without a link in the scene: the pot takes from it, and a shop can add to it.
+    /// It starts again with Start Items every time the game starts.
     /// An item that runs out stays in the list with 0, so it doesn't jump around in the UI.
     /// </summary>
-    public class Inventory : MonoBehaviour
+    [CreateAssetMenu(fileName = "Inventory", menuName = "Scriptable Objects/Inventory")]
+    public class Inventory : ScriptableObject
     {
+        [Tooltip("What the player has when the game starts.")]
+        [SerializeField] private List<ItemAmount> startItems = new List<ItemAmount>();
+
+        [Header("While playing (starts again when Play starts)")]
         [SerializeField] private List<ItemAmount> items = new List<ItemAmount>();
 
-        public IReadOnlyList<ItemAmount> Items => items;
+        [NonSerialized] private bool hasStarted;
+
+        public IReadOnlyList<ItemAmount> Items
+        {
+            get
+            {
+                StartIfNeeded();
+                return items;
+            }
+        }
 
         /// <summary>An amount changed.</summary>
         public event Action Changed;
@@ -55,7 +71,21 @@ namespace Items
 
         private ItemAmount Find(Item item)
         {
+            StartIfNeeded();
             return items.Find(entry => entry.item == item);
+        }
+
+        private void StartIfNeeded()
+        {
+            if (hasStarted)
+                return;
+
+            hasStarted = true;
+
+            // Copy each entry, so playing never changes Start Items.
+            items.Clear();
+            foreach (ItemAmount entry in startItems)
+                items.Add(new ItemAmount { item = entry.item, amount = entry.amount });
         }
 
         // Runs when a value changes in the Inspector, so the UI follows it while playing.
@@ -63,5 +93,20 @@ namespace Items
         {
             Changed?.Invoke();
         }
+
+#if UNITY_EDITOR
+        // Unity keeps an asset in memory between two tests, so start again each time Play is pressed.
+        private void OnEnable()
+        {
+            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+            UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        private void OnPlayModeChanged(UnityEditor.PlayModeStateChange change)
+        {
+            if (change == UnityEditor.PlayModeStateChange.ExitingEditMode)
+                hasStarted = false;
+        }
+#endif
     }
 }
