@@ -25,3 +25,7 @@ Before each feature, check the related bug in [PROTOTYPE_ANALYSIS.md](PROTOTYPE_
 
 ## Per-feature testing
 Expected behavior, edge cases from the spec, integration with dependencies, regression of earlier milestones, and a profiler check for anything that runs per frame.
+
+## Progress
+- **M0 Foundation: done** (state, five phases, game over and result, save/load). See [FOUNDATION.md](../FOUNDATION.md).
+- Next candidates: connect the cooking branch to `GameSession` (M1), or KAN-55/56 selling (M2), which gives reputation a real source.

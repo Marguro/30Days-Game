@@ -13,6 +13,8 @@ Details: [FEATURE_SPECIFICATIONS.md](FEATURE_SPECIFICATIONS.md).
 | Unverified | 1 |
 | Not present | 7 |
 
+**Note:** the Status column describes the prototype, not the Unity project. In Unity, `day-cycle` implements none of these; `origin/mini-game` implements versions of F-019–F-023 and F-026 (not yet reviewed against these specs, not merged).
+
 | ID | Feature | Category | Status | Method |
 |---|---|---|---|---|
 | F-001 | Title screen and start | Core / UI | V | UI |
@@ -85,3 +87,17 @@ Details: [FEATURE_SPECIFICATIONS.md](FEATURE_SPECIFICATIONS.md).
 | F-068 | Touch / mobile support | Platform | U | CODE |
 
 **Inaccessible content:** one item. The Gale Roc boss (in F-051) can never be selected.
+
+## Implementation on `day-cycle` (2026-12-14)
+| ID | State in Unity |
+|---|---|
+| F-002 | implemented and tested: five phases, Delivery first, no day limit |
+| F-010 | implemented and tested |
+| F-003 | partial: day, phase, energy, money, reputation; no shelf, bag or book |
+| F-004, F-006, F-007 | partial: phase button, messages, menu and result screens; no modal or pause system |
+| F-023 | partial: energy, refill, activity cost; kitchen upgrade logic only |
+| F-030 | partial: value, peak, defeat at 0; no gameplay changes it |
+| F-056 | replaced: result screen and grade; victory only through `RequestEnding`; no day-30 end |
+| F-057, F-058 | implemented and tested |
+| F-062 | implemented and tested for existing data |
+| all others | not implemented |

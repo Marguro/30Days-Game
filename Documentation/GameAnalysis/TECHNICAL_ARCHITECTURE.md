@@ -14,7 +14,7 @@
 | Game code | **none**: `Assets/Scripts`, `Sprites`, `Prefabs`, `Audio` are empty |
 | Resolution settings | desktop 1920×1080, web 960×600 |
 
-There are therefore no scripts, data flow, events or memory behavior to analyse in Unity yet. Stale `.csproj` files at the root point to removed scripts and are ignored.
+The table above describes the `day-cycle` branch. **Correction:** game code does exist on `origin/mini-game` (cooking, energy, inventory, recipes, kitchen upgrades), which the first analysis did not check. See [IMPLEMENTATION_PLAN_FOUNDATION.md](../IMPLEMENTATION_PLAN_FOUNDATION.md) for that inventory. The Manager table in section 3 is superseded by the proposals in [ARCHITECTURE_DECISIONS.md](../ARCHITECTURE_DECISIONS.md) once approved. Stale `.csproj` files at the root are ignored.
 
 ## 2. Prototype architecture (reference only, do not port as is)
 - One script, global mutable state (`S`, `scene`, `pot`, `shop`, `battle`, `draft`).
@@ -104,3 +104,6 @@ Recommendation: **uGUI with TextMeshPro**, since both are present and DOTween wo
 | Frame-rate dependence | battle timers tied to frames | fixed-step simulation |
 | Randomness | untestable if unseeded | inject a seeded random source |
 | Third-party editor packs | Gaskellgames adds editor code | keep game assemblies independent of it |
+
+## 5. As built (2026-12-14)
+The foundation on `day-cycle` is described in [FOUNDATION.md](../FOUNDATION.md) and decided in [ARCHITECTURE_DECISIONS.md](../ARCHITECTURE_DECISIONS.md). It replaces the Manager table in section 3: only `GameManager` and `SaveManager` exist; other Managers are added when their features need them.

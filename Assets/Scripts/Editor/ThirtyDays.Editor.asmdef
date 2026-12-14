@@ -1,0 +1,12 @@
+{
+    "name": "ThirtyDays.Editor",
+    "rootNamespace": "ThirtyDays.EditorTools",
+    "references": [
+        "ThirtyDays.Game",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

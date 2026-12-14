@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24cd7be6c82b4464f9a1c3cbcd5076d1, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.GameConfig
+  startMoney: 150
+  startReputation: 1
+  maxReputation: 100
+  startPhase: 0
+  energyPerKitchenLevel: 06000000090000000c00000010000000i
+  kitchenUpgradeCosts: c8000000c201000084030000i
+  maxShopLevel: 3
+  scorePerWin: 3
+  moneyPerScorePoint: 100
+  moneyScoreCap: 50
+  gradeS: 170
+  gradeA: 130
+  gradeB: 90
+  advanceCooldownSeconds: 0.4
+  phases:
+  - displayName: "\u0E2A\u0E48\u0E07\u0E21\u0E2D\u0E1A"
+    actionLabel: "\u0E2A\u0E48\u0E07\u0E21\u0E2D\u0E1A\u0E40\u0E2A\u0E23\u0E47\u0E08"
+    periodName: "\u0E40\u0E0A\u0E49\u0E32"
+  - displayName: "\u0E40\u0E15\u0E23\u0E35\u0E22\u0E21\u0E23\u0E49\u0E32\u0E19"
+    actionLabel: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    periodName: "\u0E40\u0E0A\u0E49\u0E32"
+  - displayName: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    actionLabel: "\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    periodName: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+  - displayName: "\u0E1B\u0E25\u0E32\u0E22\u0E27\u0E31\u0E19"
+    actionLabel: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E0A\u0E48\u0E27\u0E07\u0E04\u0E48\u0E33"
+    periodName: "\u0E1B\u0E25\u0E32\u0E22\u0E27\u0E31\u0E19"
+  - displayName: "\u0E04\u0E48\u0E33"
+    actionLabel: "\u0E40\u0E02\u0E49\u0E32\u0E19\u0E2D\u0E19 (\u0E27\u0E31\u0E19\u0E43\u0E2B\u0E21\u0E48)"
+    periodName: "\u0E04\u0E48\u0E33"
+  activities:
+  - id: write_scroll
+    displayName: "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C"
+    allowedPhases: 16
+    energyCost: 0
+  - id: cook
+    displayName: "\u0E15\u0E49\u0E21\u0E2B\u0E21\u0E49\u0E2D"
+    allowedPhases: 6
+    energyCost: 1
+  - id: town
+    displayName: "\u0E44\u0E1B\u0E40\u0E21\u0E37\u0E2D\u0E07"
+    allowedPhases: 2
+    energyCost: 0

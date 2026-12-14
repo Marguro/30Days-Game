@@ -496,3 +496,13 @@ Each was checked in the running build and by searching the source.
 - **Events:** there is no event system; features call each other directly and UI is redrawn each frame or rebuilt by string.
 - **Object lifecycle:** plain objects; `shop` per day, `job` per night-to-battle, `battle` per fight.
 - **Memory:** very small; no leak observed (no profiling was run). Restart reuses the same DOM.
+
+---
+
+## Implementation notes (Unity, `day-cycle`)
+Where the build differs from the prototype specs above (details in [FOUNDATION.md](../FOUNDATION.md)):
+- **F-002:** phase order is Delivery, Preparation, Opening, EndOfDay, Night. Day 1 starts at Delivery. Battle is not a phase.
+- **F-023:** energy refills at Night → Delivery, not after the battle.
+- **F-056:** no 30-day ending. Result shows days, win/lose, shop level and grade (prototype score formula).
+- **F-058:** the best record is the best result (win, score, days), not the highest day.
+- **F-062:** new feature: versioned JSON save with backup.

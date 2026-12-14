@@ -80,3 +80,18 @@ Priority: P0 foundation, P1 core loop, P2 progression, P3 polish or new scope.
 - **Independent once data exists** (pure logic, parallel work possible): F-021, F-037, F-032, battle math F-045/046.
 - **Strict chain:** cooking → shelf → selling → job → desk → delivery → battle → result.
 - **Cycle to avoid in code:** economy → unlocks → purchases → economy. Keep it through state, not direct references between systems.
+
+## Implemented foundation (`day-cycle`)
+```mermaid
+flowchart LR
+  UI[Views] --> GM[GameManager]
+  GM --> GS[GameSession]
+  GM --> SM[SaveManager] --> SS[SaveService]
+  GS --> DC[DayCycle] --> EN[EnergySystem]
+  GS --> EC[Economy]
+  EN --> EC
+  DC & EN & EC --> RS[(RunState)]
+  CFG[GameConfig] --> GS
+  EC -. ReputationDepleted .-> GM
+```
+No cycles between classes; the dotted line is an event.

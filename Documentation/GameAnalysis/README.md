@@ -25,7 +25,8 @@ Reverse-engineering of https://marguro.github.io/30Daysprototype/ ("ร้าน
 
 ## Status
 - Analysis: complete for everything reachable. 68 entries: 47 verified, 13 partial, 1 unverified, 7 not present.
-- Implementation: **none**. Waiting for a Feature ID.
+- Implementation on `day-cycle`: **foundation done** ([FOUNDATION.md](../FOUNDATION.md)). A separate cooking mini-game exists on `origin/mini-game` (relates to F-019–F-023, F-026; its recipes and numbers differ from the prototype).
+- Event and boss design: [drafted](../EventDesign/EVENT_SYSTEM_DESIGN.md), not implemented.
 
 ## Working protocol for each feature
 Permanent rules and the pre-flight checklist: [DEVELOPMENT_PRINCIPLES.md](../DEVELOPMENT_PRINCIPLES.md) (loaded by the root `CLAUDE.md`).
@@ -42,4 +43,4 @@ Permanent rules and the pre-flight checklist: [DEVELOPMENT_PRINCIPLES.md](../DEV
 ## Implementation log
 | Feature ID | State | Date | Notes |
 |---|---|---|---|
-| (none yet) | | | |
+| F-002, F-010, F-023, F-030, F-056, F-057, F-058, F-062 | implemented (partial, see inventory) | 2026-12-14 | 34 automated tests |
