@@ -140,6 +140,10 @@ namespace ThirtyDays.EditorTools
             Set(view, "moneyText", Label(bar.transform, "Money", 40, 0.53f, 0.66f));
             Set(view, "reputationText", Label(bar.transform, "Reputation", 40, 0.67f, 0.82f));
 
+            TMP_Text countdown = Label(content, "Countdown", 36, 0f, 1f);
+            Place(countdown.rectTransform, new Vector2(0.02f, 0.79f), new Vector2(0.7f, 0.89f));
+            Set(view, "countdownText", countdown);
+
             Button menu = MakeButton(bar.transform, "MenuButton", "หน้าแรก", 36);
             Place((RectTransform)menu.transform, new Vector2(0.85f, 0.15f), new Vector2(0.98f, 0.85f));
             Set(view, "menuButton", menu);

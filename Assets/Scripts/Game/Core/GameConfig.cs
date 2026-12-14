@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ThirtyDays.Events;
 using UnityEngine;
 
 namespace ThirtyDays.Core
@@ -99,6 +100,9 @@ namespace ThirtyDays.Core
             new ActivityDefinition("cook", "ต้มหม้อ", PhaseMask.Preparation | PhaseMask.Opening, 1),
             new ActivityDefinition("town", "ไปเมือง", PhaseMask.Preparation, 0)
         };
+
+        [Header("Events")]
+        public List<GameEvent> events = new List<GameEvent>();
 
         public PhaseInfo Phase(DayPhase phase) => phases[(int)phase];
 

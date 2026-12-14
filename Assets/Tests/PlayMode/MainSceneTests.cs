@@ -206,6 +206,73 @@ namespace ThirtyDays.Tests
         }
 
         [UnityTest]
+        public IEnumerator AConfiguredEventCanWinTheRun()
+        {
+            var gameEvent = ScriptableObject.CreateInstance<Events.GameEvent>();
+            gameEvent.id = "test_win";
+            gameEvent.endsRunAsWin = true;
+            gameEvent.timing = Events.EventTiming.ValueChanged;
+            gameEvent.conditions.groups.Add(new Events.ConditionGroup
+            {
+                conditions = { new Events.Condition { type = Events.ConditionType.Money, value = 1000 } }
+            });
+
+            game.Config.events.Add(gameEvent);
+            try
+            {
+                game.NewGame();
+                yield return null;
+                Assert.AreEqual(GameState.Playing, game.State);
+
+                game.Session.Economy.AddMoney(5000);
+                yield return null;
+
+                Assert.AreEqual(GameState.Ending, game.State);
+                Assert.AreEqual("test_win", game.Result.endingId);
+                Assert.IsTrue(Find("GameResult/Content").gameObject.activeSelf);
+            }
+            finally
+            {
+                game.Config.events.Remove(gameEvent);
+                Object.Destroy(gameEvent);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HudCountsDownToAnEvent()
+        {
+            var gameEvent = ScriptableObject.CreateInstance<Events.GameEvent>();
+            gameEvent.id = "test_countdown";
+            gameEvent.countdownDays = 2;
+            gameEvent.countdownLabel = "บอสจะมา";
+            gameEvent.conditions.groups.Add(new Events.ConditionGroup
+            {
+                conditions = { new Events.Condition { type = Events.ConditionType.Day, value = 1 } }
+            });
+
+            game.Config.events.Add(gameEvent);
+            try
+            {
+                game.NewGame();
+                yield return null;
+                Assert.AreEqual("บอสจะมาในอีก 2 วัน", Text("HUD/Content/Countdown"));
+
+                string[] expected = { "บอสจะมาในอีก 1 วัน", "บอสจะมาวันนี้", "" };
+                foreach (string text in expected)
+                {
+                    for (int i = 0; i < DayPhases.Count; i++)
+                        yield return PressPhaseButton();
+                    Assert.AreEqual(text, Text("HUD/Content/Countdown"));
+                }
+            }
+            finally
+            {
+                game.Config.events.Remove(gameEvent);
+                Object.Destroy(gameEvent);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CorruptedSaveStaysInTheMenuAndNewGameKeepsACopy()
         {
             Directory.CreateDirectory(folder);

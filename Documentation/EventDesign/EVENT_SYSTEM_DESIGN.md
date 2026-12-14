@@ -1,6 +1,6 @@
 # Event System Design (KAN-78, documentation only)
 
-**Status:** draft for review. No code. Companions: [EVENT_CONDITION_SPECIFICATION.md](EVENT_CONDITION_SPECIFICATION.md), [BOSS_COUNTDOWN_DESIGN.md](BOSS_COUNTDOWN_DESIGN.md), [ENDING_AND_KAN68_INTEGRATION.md](ENDING_AND_KAN68_INTEGRATION.md).
+**Status:** stories E1 (conditions), E2 (runner), E7 (win effect) and the history part of E3 are built (2026-12-14, see [SCRIPT_GUIDE.md](../SCRIPT_GUIDE.md#story-events-events)). E4, E5, E6, E8 are not. Differences from this draft: conditions are two levels of All/Any with a per-condition NOT, not a free tree; phase-exit and after-battle timings are not built. Companions: [EVENT_CONDITION_SPECIFICATION.md](EVENT_CONDITION_SPECIFICATION.md), [BOSS_COUNTDOWN_DESIGN.md](BOSS_COUNTDOWN_DESIGN.md), [ENDING_AND_KAN68_INTEGRATION.md](ENDING_AND_KAN68_INTEGRATION.md).
 
 ## Sources and limits
 - The prototype has **no event system**. The nearest behavior: boss days 10/20/30, the main party every third day, warning toasts.

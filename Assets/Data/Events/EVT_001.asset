@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80173ef6f651aa542b7f89ecd4e0ae00, type: 3}
+  m_Name: EVT_001
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Events.GameEvent
+  id: EVT_001
+  enabled: 0
+  conditions:
+    match: 0
+    groups:
+    - match: 0
+      conditions:
+      - type: 4
+        comparison: 0
+        value: 2
+        id: 
+        not: 0
+  timing: 2
+  phases: 31
+  priority: 100
+  repeatable: 0
+  cooldownDays: 1
+  lastDay: 0
+  message: '[EVT_001: PENDING DESIGNER INPUT]'
+  flagsToSet:
+  - evt001_seen
+  moneyChange: 0
+  reputationChange: 0
+  countdownDays: 3
+  countdownLabel: "\u0E40\u0E2B\u0E15\u0E38\u0E01\u0E32\u0E23\u0E13\u0E4C\u0E2A\u0E33\u0E04\u0E31\u0E0D"
+  endsRunAsWin: 0
+  endingId: 

@@ -55,3 +55,5 @@ MonoBehaviour:
     displayName: "\u0E44\u0E1B\u0E40\u0E21\u0E37\u0E2D\u0E07"
     allowedPhases: 2
     energyCost: 0
+  events:
+  - {fileID: 11400000, guid: 1b62a54a681decd42aad1dcd46d65238, type: 2}

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ThirtyDays.Core;
+using ThirtyDays.Events;
 using ThirtyDays.Save;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,6 +62,9 @@ namespace ThirtyDays.Flow
         /// <summary>The result of the run that just ended. Null otherwise.</summary>
         public GameResult Result { get; private set; }
 
+        /// <summary>The story events of the current run. Null in the main menu.</summary>
+        public EventRunner Events { get; private set; }
+
         public event Action<GameState> StateChanged;
         /// <summary>A run was started or loaded, or the run was left.</summary>
         public event Action SessionChanged;
@@ -74,7 +78,14 @@ namespace ThirtyDays.Flow
             saves = new SaveManager(SaveDirectoryOverride ?? Application.persistentDataPath, config);
         }
 
-        private void LateUpdate() => SaveIfNeeded();
+        // Events run here, after the input of this frame, never in the middle of a transition.
+        private void LateUpdate()
+        {
+            if (State == GameState.Playing && Events.Process())
+                needsSave = true;
+
+            SaveIfNeeded();
+        }
 
         private void OnApplicationPause(bool paused)
         {
@@ -97,7 +108,7 @@ namespace ThirtyDays.Flow
                 saves.KeepUnreadableRun();
 
             saves.DeleteRun();
-            Attach(new GameSession(RunState.CreateNew(config), config));
+            Attach(new GameSession(RunState.CreateNew(config), config), true);
             TrySetState(GameState.Playing);
             needsSave = true;
             SaveIfNeeded();
@@ -119,7 +130,7 @@ namespace ThirtyDays.Flow
                 return false;
             }
 
-            Attach(new GameSession(run, config));
+            Attach(new GameSession(run, config), false);
             TrySetState(GameState.Playing);
             if (status == LoadStatus.Recovered)
                 Show("กู้คืนจากไฟล์สำรอง");
@@ -138,6 +149,7 @@ namespace ThirtyDays.Flow
                 return false;
 
             Session = null;
+            Events = null;
             Result = null;
             SessionChanged?.Invoke();
             return true;
@@ -186,7 +198,7 @@ namespace ThirtyDays.Flow
                 Message?.Invoke(message);
         }
 
-        private void Attach(GameSession session)
+        private void Attach(GameSession session, bool isNewRun)
         {
             Session = session;
             Result = null;
@@ -201,6 +213,7 @@ namespace ThirtyDays.Flow
                     EndRun(GameOutcome.Lose, "");
             };
 
+            Events = new EventRunner(session, config.events, this, Show, isNewRun);
             SessionChanged?.Invoke();
         }
 

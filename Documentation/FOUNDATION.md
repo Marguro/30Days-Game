@@ -62,3 +62,8 @@ The copy omitted the AI, collab, learn and pipeline packages and the `Welcome` f
 
 ## Merging `mini-game` later
 It has its own `Energy`, `Wallet`, `Inventory`, `KitchenProgress` and `RecipeProgress` assets for data this branch keeps in `RunState`. Git should merge cleanly, but the game would have **two copies of energy and money**. Before using the pot in `Main`, its scripts must read and write `GameSession` instead. Its scripts have no assembly definition, so `ThirtyDays.Game` cannot reference them until one is added.
+
+## Story events (added 2026-12-14)
+`Events/` holds the condition evaluator and runner; see [SCRIPT_GUIDE.md](SCRIPT_GUIDE.md#story-events-events). `GameManager` creates one `EventRunner` per session and runs it in `LateUpdate`; `RunState.firedEvents` is saved.
+
+Test results after this change: EditMode 36 passed, PlayMode 9 passed, 0 failed (batch mode, project copy).

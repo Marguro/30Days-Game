@@ -78,6 +78,10 @@ namespace ThirtyDays.Save
 
         public void Delete()
         {
+            // Nothing to delete before the first save, and File.Delete would complain about the folder.
+            if (!Directory.Exists(Path.GetDirectoryName(path)))
+                return;
+
             try
             {
                 File.Delete(path);

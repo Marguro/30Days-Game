@@ -212,3 +212,51 @@ If your script listens to a session event, subscribe again on `game.SessionChang
 | **Data transfer object** | `RunState`, `GameResult` | exactly what is written to disk |
 
 **Deliberately not used:** Singleton (the scene holds the `GameManager` reference), object pooling (nothing is spawned often yet), command pattern, and one class per state (simple enums are enough here).
+
+---
+
+## Story events (`Events/`)
+
+An event is an asset that says **when** to check, **what must be true** and **what happens**.
+
+| Script | What it does |
+|---|---|
+| `Events/GameEvent.cs` | the asset: ID, conditions, timing, priority, repeat rules, effects |
+| `Events/EventCondition.cs` | condition types, comparisons, AND / OR groups |
+| `Events/EventRunner.cs` | notes changes, then in `LateUpdate` checks and runs due events |
+
+**Flow:** something changes → the runner notes it → `GameManager.LateUpdate` calls `Process()` → matching events are sorted by priority, then ID → each records itself in `RunState.firedEvents`, sets flags, changes money and reputation, shows its message, and may end the run as won.
+
+### Make an event
+1. **Create ▸ Thirty Days ▸ Game Event**, give it a unique `id`.
+2. Add at least one group with at least one condition. An event with none never fires.
+3. Choose `timing`:
+   - `DayStart`: checked when a new day begins (also day 1 of a new game).
+   - `PhaseEntry`: checked when a phase begins. This is the default.
+   - `ValueChanged`: checked right after money, reputation or energy changes. Use it for "as soon as money reaches 1000".
+4. Add it to **GameConfig ▸ Events**. An event that is not in the list does nothing.
+
+`Assets/Data/Events/EVT_001.asset` is a placeholder (day ≥ 2), **switched off**. Tick `enabled` to try it.
+
+**AND / OR:** `day ≥ 10 AND (money ≥ 500 OR reputation ≥ 60)` = set match **All**, group 1 (day ≥ 10), group 2 match **Any** (money, reputation).
+
+### Rules to know
+- A non-repeatable event fires once per run. A repeatable one fires at most once per day.
+- `lastDay` makes an event missable.
+- Gameplay that must not be interrupted calls `game.Events.AddHold(() => isBusy)`. Get `game.Events` again after `SessionChanged`.
+- Changing an event's `id` after release makes old saves forget it happened.
+- To add a condition type: add it at the **end** of `ConditionType` and handle it in `Condition.Read`.
+- To add an effect: add a field to `GameEvent` and apply it in `EventRunner.Fire`.
+
+**Not built yet:** boss countdown, an event popup (messages use the short message box), battle-end timing, inspector validation.
+
+## Countdown before an event
+An event can start a countdown that the HUD shows under the top bar.
+
+- On the event set **Countdown Days** (for example 7) and **Countdown Label** (for example `บอสจะมา`). The HUD reads `บอสจะมาในอีก 7 วัน`, then `บอสจะมาวันนี้`, then disappears.
+- The day it starts is not counted: started on day 2 with 7, it ends on day 9.
+- To make something happen on that day, make a second event with the condition **CountdownEnded** and `id` = the first event's ID, timing `DayStart`.
+- A running countdown is not restarted if its event fires again.
+- Saved in `RunState.countdowns`. Text is in `HudView.Countdowns`; the position is the `Countdown` object under `UI/HUD/Content` in `Main.unity`.
+
+The boss fight itself is not built; the countdown only counts and can trigger another event.

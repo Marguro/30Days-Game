@@ -52,6 +52,9 @@ namespace ThirtyDays.Core
             return CanPerform(activity, out message) && Energy.TrySpend(activity.energyCost);
         }
 
+        /// <summary>For changes made to the run data directly, such as an event's flags and countdowns.</summary>
+        internal void MarkChanged() => RaiseChanged();
+
         /// <summary>Closes the run: nothing can change after this.</summary>
         internal void End()
         {

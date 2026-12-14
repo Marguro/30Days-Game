@@ -8,6 +8,25 @@ namespace ThirtyDays.Core
     // Sections for systems that don't exist yet hold the data the prototype keeps, so those systems
     // only have to read and write them. Field names are part of the save format: don't rename them.
 
+    /// <summary>An event that has happened.</summary>
+    [Serializable]
+    public class EventRecord
+    {
+        public string id;
+        public int count;
+        public int lastDay;
+    }
+
+    /// <summary>A countdown an event started. Days left are calculated, never stored.</summary>
+    [Serializable]
+    public class Countdown
+    {
+        /// <summary>The event that started it.</summary>
+        public string id;
+        public string label;
+        public int targetDay;
+    }
+
     /// <summary>An item ID and how many.</summary>
     [Serializable]
     public class Stack
@@ -141,6 +160,8 @@ namespace ThirtyDays.Core
         public PendingParty party = new PendingParty();
         public BattleRecord battles = new BattleRecord();
         public List<string> flags = new List<string>();
+        public List<EventRecord> firedEvents = new List<EventRecord>();
+        public List<Countdown> countdowns = new List<Countdown>();
 
         public int Day => day;
         public DayPhase Phase => phase;
