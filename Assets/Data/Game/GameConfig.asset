@@ -40,6 +40,62 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 76d754fae7291e541838c95bb05c7626, type: 2}
   - {fileID: 11400000, guid: bbcc7cc8e61ed7944a7c28ca39356580, type: 2}
   - {fileID: 11400000, guid: ea431daa3ee950142852bf0fe8745802, type: 2}
+  vendors:
+  - {fileID: 11400000, guid: 40e0eaea1acc8034ebef34efa6e19076, type: 2}
+  - {fileID: 11400000, guid: 5cf2118aa3bdf90458d87f74ea9536f9, type: 2}
+  - {fileID: 11400000, guid: 4d8eca4b9286ea347b3690ef57bdc19c, type: 2}
+  - {fileID: 11400000, guid: ab791122a2f23f643aba8940a712935f, type: 2}
+  ingredients:
+  - {fileID: 11400000, guid: 7b798329336f7ab4eb8ac091c0a919fb, type: 2}
+  - {fileID: 11400000, guid: cfa0c3458b628cc448e76b7a5838b41d, type: 2}
+  - {fileID: 11400000, guid: 50e82b9ed57b3d74dbb6ba7775f9a48c, type: 2}
+  - {fileID: 11400000, guid: 1bdf2bd573d413240a50043724884930, type: 2}
+  - {fileID: 11400000, guid: 1f6b3554f5fdcb14eae16ab3e962138a, type: 2}
+  - {fileID: 11400000, guid: 2eddfa15a65708c438758919cb85c35b, type: 2}
+  - {fileID: 11400000, guid: d34e405007fce66469797b7ab9d2ddf5, type: 2}
+  - {fileID: 11400000, guid: 07d14bb758c04ec4eabfa93e17220fe6, type: 2}
+  inks:
+  - {fileID: 11400000, guid: 380a237ff475b3348b7c81a8ccfeb3a4, type: 2}
+  - {fileID: 11400000, guid: 85f524a8f1f1da643b9fe64250d936fd, type: 2}
+  - {fileID: 11400000, guid: 0e39e9c773bdb7a4e9e455b0a15ed473, type: 2}
+  - {fileID: 11400000, guid: b1dc70e70ef2578439314976f963c928, type: 2}
+  tomes:
+  - {fileID: 11400000, guid: 454195bbd632d684780ba26ca3bd282d, type: 2}
+  - {fileID: 11400000, guid: ec2e026608e14174eb0f2815ad86a636, type: 2}
+  - {fileID: 11400000, guid: f29a1c80250530443a24a203d09fae3b, type: 2}
+  - {fileID: 11400000, guid: 3f6bd6c3b34051e4a9f48cb253ba009d, type: 2}
+  - {fileID: 11400000, guid: d27072b1cf317494f9b7f3dd2fb97909, type: 2}
+  - {fileID: 11400000, guid: 72bbe569ee96fd049bfc8ebd81b5e9e9, type: 2}
+  - {fileID: 11400000, guid: a07c1ed8eaafc6746984c7086dc021ef, type: 2}
+  - {fileID: 11400000, guid: 518080dd190d5924f9fff0c50fe05f00, type: 2}
+  maxAffinity: 10
+  talkAffinity: 1
+  purchasesPerAffinity: 5
+  discountPerAffinity: 0.03
+  affinityTierStarts: 0300000007000000i
+  closerLines:
+  - "\"\u0E25\u0E14\u0E43\u0E2B\u0E49\u0E40\u0E1B\u0E47\u0E19\u0E1E\u0E34\u0E40\u0E28\u0E29\u0E40\u0E25\u0E22 \u0E16\u0E37\u0E2D\u0E27\u0E48\u0E32\u0E04\u0E19\u0E01\u0E31\u0E19\u0E40\u0E2D\u0E07!\""
+  - "\"\u0E40\u0E23\u0E32\u0E2A\u0E19\u0E34\u0E17\u0E01\u0E31\u0E19\u0E21\u0E32\u0E01\u0E02\u0E36\u0E49\u0E19\u0E41\u0E25\u0E49\u0E27\u0E19\u0E30 \u0E44\u0E14\u0E49\u0E2A\u0E48\u0E27\u0E19\u0E25\u0E14\u0E40\u0E1E\u0E34\u0E48\u0E21\""
+  startMaterials:
+  - id: meat
+    count: 2
+  - id: veg
+    count: 2
+  - id: grain
+    count: 2
+  - id: fruit
+    count: 1
+  - id: water
+    count: 3
+  - id: herbR
+    count: 2
+  - id: herbB
+    count: 1
+  - id: herbG
+    count: 1
+  startInks:
+  - id: common
+    count: 4
   customerArrivalSeconds: 1.7
   customerWalkInSeconds: 3.5
   customerBrowseSeconds: 0.6

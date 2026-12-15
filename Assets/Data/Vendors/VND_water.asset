@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da43b514a5e2fe4bab1ebf4c97f3894, type: 3}
+  m_Name: VND_water
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.VendorDefinition
+  id: water
+  npcName: "\u0E19\u0E49\u0E2D\u0E07\u0E18\u0E32\u0E23\u0E32"
+  stallName: "\u0E41\u0E1C\u0E07\u0E19\u0E49\u0E33\u0E41\u0E25\u0E30\u0E1C\u0E25\u0E44\u0E21\u0E49"
+  mapIcon: "\U0001FAD9"
+  face: "\U0001F467"
+  goodsOnCounter: "\U0001FAD9\U0001F34E\U0001F347\U0001F4A7"
+  mapPosition: {x: 0.7, y: 0.74}
+  backdropColor: {r: 0.7490196, g: 0.8901961, b: 0.9490196, a: 1}
+  awningColor: {r: 0.18431373, g: 0.49803922, b: 0.65882355, a: 1}
+  ingredients:
+  - {fileID: 11400000, guid: 1f6b3554f5fdcb14eae16ab3e962138a, type: 2}
+  - {fileID: 11400000, guid: 1bdf2bd573d413240a50043724884930, type: 2}
+  inks: []
+  tomes: []
+  greetings:
+  - lines:
+    - "\"\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35\u0E04\u0E48\u0E30! \u0E08\u0E30\u0E23\u0E31\u0E1A\u0E2D\u0E30\u0E44\u0E23\u0E14\u0E35\u0E04\u0E30\""
+  - lines:
+    - "\"\u0E21\u0E32\u0E2D\u0E35\u0E01\u0E41\u0E25\u0E49\u0E27\u0E40\u0E2B\u0E23\u0E2D\u0E04\u0E30 \u0E14\u0E35\u0E43\u0E08\u0E08\u0E31\u0E07!\""
+  - lines:
+    - "\"\u0E1E\u0E35\u0E48\u0E21\u0E32\u0E41\u0E25\u0E49\u0E27! \u0E18\u0E32\u0E23\u0E32\u0E41\u0E2D\u0E1A\u0E40\u0E01\u0E47\u0E1A\u0E1C\u0E25\u0E44\u0E21\u0E49\u0E25\u0E39\u0E01\u0E42\u0E15\u0E44\u0E27\u0E49\u0E43\u0E2B\u0E49\u0E14\u0E49\u0E27\u0E22\u0E19\u0E30\""
+  smallTalk:
+  - "\"\u0E19\u0E49\u0E33\u0E08\u0E32\u0E01\u0E15\u0E32\u0E19\u0E49\u0E33\u0E1A\u0E19\u0E40\u0E02\u0E32\u0E40\u0E25\u0E22\u0E04\u0E48\u0E30\""
+  - "\"\u0E18\u0E32\u0E15\u0E38\u0E19\u0E49\u0E33\u0E14\u0E31\u0E1A\u0E44\u0E1F\u0E44\u0E14\u0E49 \u0E43\u0E04\u0E23 \u0E46 \u0E01\u0E47\u0E23\u0E39\u0E49!\""
+  - "\"\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E2D\u0E32\u0E01\u0E32\u0E28\u0E14\u0E35\u0E08\u0E31\u0E07\u0E40\u0E25\u0E22\""
+  thanks:
+  - "\"\u0E02\u0E2D\u0E1A\u0E04\u0E38\u0E13\u0E04\u0E48\u0E30! \u0E02\u0E2D\u0E07\u0E2D\u0E23\u0E48\u0E2D\u0E22\u0E41\u0E19\u0E48\u0E19\u0E2D\u0E19\""
+  - "\"\u0E40\u0E22\u0E49 \u0E02\u0E32\u0E22\u0E44\u0E14\u0E49\u0E2D\u0E35\u0E01\u0E41\u0E25\u0E49\u0E27!\""
+  notEnoughMoney: "\"\u0E2D\u0E38\u0E4A\u0E22... \u0E40\u0E07\u0E34\u0E19\u0E44\u0E21\u0E48\u0E1E\u0E2D\u0E04\u0E48\u0E30 \u0E25\u0E2D\u0E07\u0E0B\u0E37\u0E49\u0E2D\u0E19\u0E49\u0E2D\u0E22\u0E25\u0E07\u0E44\u0E2B\u0E21\u0E04\u0E30\""

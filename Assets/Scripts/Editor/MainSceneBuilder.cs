@@ -76,6 +76,7 @@ namespace ThirtyDays.EditorTools
             BuildActivities(canvas, game);
             BuildPhaseButton(canvas, game);
             BuildShelfPanel(canvas, game);
+            BuildTown(canvas, game);
             BuildMainMenu(canvas, game);
             BuildResult(canvas, game);
             BuildDebug(canvas, game);
@@ -279,6 +280,202 @@ namespace ThirtyDays.EditorTools
             }
 
             return view;
+        }
+
+        // The town: a map window and, on top of it, the window of one stall.
+        private static void BuildTown(Transform canvas, GameManager game)
+        {
+            StallPanelView stall = BuildStall(canvas, game);
+            BuildTownMap(canvas, game, stall);
+            stall.transform.SetAsLastSibling();
+        }
+
+        private static void BuildTownMap(Transform canvas, GameManager game, StallPanelView stall)
+        {
+            var (view, content) = View<TownMapView>(canvas, "TownMap", game);
+            Stretch(Box(content, "Back", new Color(0f, 0f, 0f, 0.6f)).rectTransform);
+
+            Image window = Box(content, "Window", new Color32(0xf3, 0xe6, 0xc8, 0xff));
+            Place(window.rectTransform, new Vector2(0.18f, 0.12f), new Vector2(0.82f, 0.88f));
+
+            Color ink = new Color32(0x3b, 0x2a, 0x14, 0xff);
+            TMP_Text title = Free(window.transform, "Title", "🗺 แผนที่เมือง", 56, new Vector2(0.05f, 0.88f), new Vector2(0.95f, 0.98f));
+            title.color = ink;
+            TMP_Text hint = Free(window.transform, "Hint", "เลือกร้านที่จะไปดู/คุย/ซื้อของ", 30, new Vector2(0.05f, 0.8f), new Vector2(0.95f, 0.88f));
+            hint.color = ink;
+
+            Image area = Box(window.transform, "Map", new Color32(0xa9, 0xcf, 0x8a, 0xff));
+            Place(area.rectTransform, new Vector2(0.04f, 0.18f), new Vector2(0.96f, 0.78f));
+            Image road = Box(area.transform, "Road", new Color32(0xd9, 0xc0, 0x8f, 0xff));
+            Place(road.rectTransform, new Vector2(0f, 0.44f), new Vector2(1f, 0.56f));
+            TMP_Text home = Free(area.transform, "Home", "🏠\nร้านคุณ", 30, new Vector2(0.01f, 0.38f), new Vector2(0.15f, 0.62f));
+            home.color = ink;
+
+            Button template = MakeButton(area.transform, "StallTemplate", "-", 30);
+            var rect = (RectTransform)template.transform;
+            rect.sizeDelta = new Vector2(320f, 100f);
+            Set(view, "buttonArea", area.rectTransform);
+            Set(view, "buttonTemplate", template);
+
+            Button close = MakeButton(window.transform, "CloseButton", "กลับร้าน (Esc)", 38);
+            Place((RectTransform)close.transform, new Vector2(0.64f, 0.04f), new Vector2(0.96f, 0.14f));
+            Set(view, "closeButton", close);
+            Set(view, "stall", stall);
+        }
+
+        private static StallPanelView BuildStall(Transform canvas, GameManager game)
+        {
+            var (view, content) = View<StallPanelView>(canvas, "Stall", game);
+            Image backdrop = Box(content, "Backdrop", Panel);
+            Stretch(backdrop.rectTransform);
+            Image awning = Box(content, "Awning", Gold);
+            Place(awning.rectTransform, new Vector2(0f, 0.93f), new Vector2(1f, 1f));
+            Set(view, "backdrop", backdrop);
+            Set(view, "awning", awning);
+
+            Color ink = new Color32(0x3b, 0x2a, 0x14, 0xff);
+            Image bubble = Box(content, "Bubble", new Color32(0xff, 0xf6, 0xe0, 0xff));
+            Place(bubble.rectTransform, new Vector2(0.03f, 0.6f), new Vector2(0.44f, 0.84f));
+            TMP_Text speech = Free(bubble.transform, "Speech", "-", 38, new Vector2(0.04f, 0.06f), new Vector2(0.96f, 0.94f), TextAlignmentOptions.TopLeft);
+            speech.color = ink;
+            speech.textWrappingMode = TextWrappingModes.Normal;
+            Set(view, "speechText", speech);
+
+            Set(view, "faceText", Free(content, "Face", "🙂", 200, new Vector2(0.05f, 0.3f), new Vector2(0.3f, 0.58f)));
+            Set(view, "moodText", Free(content, "Mood", "😐", 64, new Vector2(0.27f, 0.46f), new Vector2(0.34f, 0.56f)));
+            Set(view, "goodsText", Free(content, "Goods", "", 70, new Vector2(0.08f, 0.22f), new Vector2(0.46f, 0.3f)));
+
+            Image bar = Box(content, "Bar", new Color(0.2f, 0.12f, 0.05f, 0.92f));
+            Place(bar.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.2f));
+            TMP_Text npc = Free(bar.transform, "Name", "-", 40, new Vector2(0.02f, 0.72f), new Vector2(0.3f, 0.98f), TextAlignmentOptions.Left);
+            npc.color = Gold;
+            Set(view, "nameText", npc);
+            TMP_Text hearts = Free(bar.transform, "Hearts", "", 36, new Vector2(0.02f, 0.46f), new Vector2(0.5f, 0.72f), TextAlignmentOptions.Left);
+            hearts.color = new Color32(0xff, 0x7a, 0x93, 0xff);
+            Set(view, "heartsText", hearts);
+            Set(view, "closenessText", Free(bar.transform, "Closeness", "", 28, new Vector2(0.02f, 0.26f), new Vector2(0.5f, 0.46f), TextAlignmentOptions.Left));
+
+            Button talk = MakeButton(bar.transform, "TalkButton", "💬 ชวนคุย", 28);
+            Place((RectTransform)talk.transform, new Vector2(0.02f, 0.03f), new Vector2(0.3f, 0.25f));
+            Set(view, "talkButton", talk);
+            Set(view, "talkButtonText", talk.GetComponentInChildren<TMP_Text>());
+
+            Set(view, "coinText", Free(content, "Coins", "💰", 44, new Vector2(0.52f, 0.86f), new Vector2(0.72f, 0.92f), TextAlignmentOptions.Left));
+            Button back = MakeButton(content, "BackButton", "🗺 กลับแผนที่ (Esc)", 30);
+            Place((RectTransform)back.transform, new Vector2(0.76f, 0.855f), new Vector2(0.97f, 0.925f));
+            Set(view, "backButton", back);
+
+            string[] tabNames = { "🥬 วัตถุดิบ", "🖋️ หมึก", "📕 ตำราเวท" };
+            var tabs = new Button[tabNames.Length];
+            float[] left = { 0.52f, 0.69f, 0.83f };
+            float[] right = { 0.68f, 0.82f, 0.97f };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i] = MakeButton(content, "Tab" + i, tabNames[i], 30);
+                Place((RectTransform)tabs[i].transform, new Vector2(left[i], 0.79f), new Vector2(right[i], 0.845f));
+            }
+
+            SetArray(view, "tabButtons", tabs);
+
+            Image scroll = Box(content, "Scroll", new Color(0f, 0f, 0f, 0.25f));
+            Place(scroll.rectTransform, new Vector2(0.52f, 0.23f), new Vector2(0.97f, 0.78f));
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            viewport.transform.SetParent(scroll.transform, false);
+            Stretch((RectTransform)viewport.transform);
+
+            var rows = new GameObject("Rows", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            rows.transform.SetParent(viewport.transform, false);
+            var rowsRect = (RectTransform)rows.transform;
+            rowsRect.anchorMin = new Vector2(0f, 1f);
+            rowsRect.anchorMax = new Vector2(1f, 1f);
+            rowsRect.pivot = new Vector2(0.5f, 1f);
+            rowsRect.offsetMin = rowsRect.offsetMax = Vector2.zero;
+            var layout = rows.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = 10f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            rows.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
+            scrollRect.horizontal = false;
+            scrollRect.viewport = (RectTransform)viewport.transform;
+            scrollRect.content = rowsRect;
+            scrollRect.scrollSensitivity = 40f;
+
+            Set(view, "rowArea", rows.transform);
+            Set(view, "rowTemplate", BuildStallRow(rows.transform));
+            return view;
+        }
+
+        private static StallRowView BuildStallRow(Transform parent)
+        {
+            Image row = Box(parent, "RowTemplate", Bar);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 100f;
+            var view = row.gameObject.AddComponent<StallRowView>();
+
+            Image picture = Box(row.transform, "Icon", Color.white);
+            picture.preserveAspect = true;
+            picture.raycastTarget = false;
+            Place(picture.rectTransform, new Vector2(0.02f, 0.1f), new Vector2(0.11f, 0.9f));
+            Set(view, "iconImage", picture);
+            Set(view, "iconText", Free(row.transform, "IconText", "", 54, new Vector2(0.02f, 0.05f), new Vector2(0.11f, 0.95f)));
+
+            Set(view, "nameText", Free(row.transform, "Name", "-", 32, new Vector2(0.12f, 0.5f), new Vector2(0.58f, 1f), TextAlignmentOptions.Left));
+            TMP_Text detail = Free(row.transform, "Detail", "", 26, new Vector2(0.12f, 0f), new Vector2(0.58f, 0.5f), TextAlignmentOptions.Left);
+            detail.color = new Color(Cream.r, Cream.g, Cream.b, 0.75f);
+            Set(view, "detailText", detail);
+
+            Button first = MakeButton(row.transform, "FirstButton", "ซื้อ", 28);
+            Place((RectTransform)first.transform, new Vector2(0.59f, 0.15f), new Vector2(0.78f, 0.85f));
+            Set(view, "firstButton", first);
+            Button second = MakeButton(row.transform, "SecondButton", "ซื้อ 5", 28);
+            Place((RectTransform)second.transform, new Vector2(0.8f, 0.15f), new Vector2(0.98f, 0.85f));
+            Set(view, "secondButton", second);
+            return view;
+        }
+
+        // A label placed anywhere in its parent.
+        private static TMP_Text Free(Transform parent, string name, string value, float size, Vector2 min, Vector2 max,
+            TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+        {
+            TMP_Text text = Label(parent, name, size, 0f, 1f);
+            Place(text.rectTransform, min, max);
+            text.alignment = alignment;
+            text.text = value;
+            return text;
+        }
+
+        private static void SetArray(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty array = serialized.FindProperty(field);
+            array.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // Adds the town windows to a Main scene that was built or edited by hand, without rebuilding it.
+        internal static void AddTownToOpenScene(Scene scene)
+        {
+            font = LoadOrCreateFont();
+            Transform canvas = null;
+            GameManager game = null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                game ??= root.GetComponentInChildren<GameManager>(true);
+                Transform found = FindDeep(root.transform, "MainCanvas");
+                if (found != null)
+                    canvas = found;
+            }
+
+            BuildTown(canvas, game);
+
+            // Messages and the debug panel stay on top of every window.
+            foreach (string name in new[] { "Debug", "Message" })
+                canvas.Find(name)?.SetAsLastSibling();
         }
 
         // The product's picture: a sprite in the Icon image, or its emoji in the IconText label.

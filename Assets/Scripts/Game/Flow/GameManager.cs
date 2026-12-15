@@ -76,6 +76,22 @@ namespace ThirtyDays.Flow
         public event Action SessionChanged;
         public event Action<string> Message;
 
+
+        private readonly Dictionary<string, Action> activityHandlers = new Dictionary<string, Action>();
+
+        /// <summary>
+        /// A window or system says what happens when an activity is done, for example the town map for "town".
+        /// An activity without a handler only pays its energy. Pass null to remove the handler.
+        /// </summary>
+        public void SetActivityHandler(string activityId, Action handler)
+        {
+            if (handler == null)
+                activityHandlers.Remove(activityId);
+            else
+                activityHandlers[activityId] = handler;
+        }
+
+        public bool HasActivityHandler(string activityId) => activityHandlers.ContainsKey(activityId);
         public GameResult Best => saves.LoadBest();
         public bool CanContinue => saves.CanContinue();
 
@@ -192,6 +208,10 @@ namespace ThirtyDays.Flow
 
             bool done = Session.TryPerform(activityId, out string message);
             Show(message);
+
+            if (done && activityHandlers.TryGetValue(activityId, out Action handler))
+                handler();
+
             return done;
         }
 

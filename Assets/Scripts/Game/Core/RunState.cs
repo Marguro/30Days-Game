@@ -236,7 +236,15 @@ namespace ThirtyDays.Core
             peakReputation = config.startReputation,
             energy = config.MaxEnergy(1),
             kitchenLevel = 1,
-            shopLevel = 1
+            shopLevel = 1,
+            inventory = new InventoryData
+            {
+                materials = Copy(config.startMaterials),
+                ink = Copy(config.startInks)
+            }
         };
+
+        private static List<Stack> Copy(List<Stack> stacks) =>
+            stacks.ConvertAll(stack => new Stack { id = stack.id, count = stack.count });
     }
 }

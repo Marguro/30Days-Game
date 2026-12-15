@@ -393,3 +393,61 @@ Placeholder look: every item is an emoji (the product's `icon`), until real item
 - Only events (a customer comes, buys, gives up, leaves) are announced and saved; the passing of time alone is not. A save may therefore be up to one event old, which is fine.
 - Tests that walk through Opening without any customers set `customersBase = 0` (the PlayMode fixture does it for you). Otherwise the shop can't be closed.
 - `Main.unity` has the Message and Debug panels on top of the canvas, so windows don't hide messages.
+
+---
+
+## Town and stalls (`Core/TownSystem`, `UI/TownMapView`, `UI/StallPanelView`) — KAN-57, KAN-58
+
+Built from the web prototype (F-011 to F-017), checked against the live site.
+
+**The flow.** In the **Preparation** phase the "ไปเมือง" activity button (or the **M** key) opens the town map. The map has four stalls: ยายมะลิ (herbs), ลุงเบิ้ม (meat, vegetables, grain), น้องธารา (water, fruit) and จอมเวทโอม (inks and spell tomes). Each button shows the person and their closeness ("สนิท 2/10"). Pick one to go into the stall; "กลับแผนที่" or **Esc** goes back to the map, and "กลับร้าน" or **Esc** again goes back to the shop. The town is not available in any other phase (a message says why). The player never walks: it's a pop-up map, like the prototype.
+
+**In a stall.** The vendor greets you. What they say depends on the closeness (3 levels: 0–2, 3–6, 7+) and is picked at random from their lines. The window shows the closeness as hearts and the discount, a **💬 talk** button, your money, and the goods:
+- **Ingredients:** name, how many you have, and buy 1 / buy 5 with the price.
+- **Inks** (tab): a locked ink shows what it needs ("🔒 ชื่อเสียงถึง 40", the best one also "❤ 3/10").
+- **Tomes** (tab): "ซื้อตำราได้" or "🔒 ชื่อเสียงถึง 50", then "มีตำราแล้ว" once bought.
+- Not enough money: the vendor says so, nothing is bought.
+
+**Rules (numbers in `GameConfig`, under Town and stalls):**
+
+| Rule | Value |
+|---|---|
+| Talk to a vendor | +1 closeness, once per vendor per day (`talkAffinity`) |
+| Buy | +1 closeness for every 5 units bought from that vendor over the whole game (`purchasesPerAffinity`) |
+| Most closeness | 10 (`maxAffinity`) |
+| Discount | 3% per point (`discountPerAffinity`), so 30% at 10. Price = `max(1, round(base × (1 − closeness × 0.03)))` for each unit, then × the amount |
+| Inks | Common always. Rare: the highest reputation ever reached is 40. Epic: 60. Legendary: 80 **and** 10 closeness with the ink vendor. They never lock again when reputation drops. |
+| Tomes | Tier 2: highest reputation 20, 120 gold, 1 night to study. Tier 3: 50, 300 gold, 2 nights. They get the discount but do **not** count towards closeness. Each can be bought once. |
+| Start of a game | meat 2, veg 2, grain 2, fruit 1, water 3, red root 2, cool leaf 1, detox grass 1, and 4 Common ink (`startMaterials`, `startInks`) |
+
+| Script | Does | Does not |
+|---|---|---|
+| `TownSystem` | The only writer of vendor relations, ingredients and inks in the bag, and the tomes you own. Talks, buys, prices, unlocks. `session.Town` | Windows or words |
+| `VendorDefinition` | One stall as an asset: person, stall name, emoji, map position, colours, what it sells, and everything it says | Rules |
+| `IngredientDefinition`, `InkDefinition`, `TomeDefinition` | One item each, as assets, with prices and unlock numbers | |
+| `TownMapView` | The map window and its vendor buttons. Opens through `GameManager.SetActivityHandler("town", …)`, handles M and Esc. | Buying |
+| `StallPanelView`, `StallRowView` | The stall window. Sends requests to `TownSystem` and shows its answer and the vendor's line (typed out letter by letter). | Deciding a purchase |
+
+**Where the data lives.**
+- Vendors, ingredients, inks and tomes are assets in `Assets/Data/Vendors`, `Ingredients`, `Inks`, `Tomes`, listed in `GameConfig`.
+- The run keeps closeness, units bought and "talked today" in `RunState.vendors` (`VendorRelation`), the ingredients in `inventory.materials`, the inks in `inventory.ink`, and bought tomes in `spellbook.ownedTomes`.
+- The story events can already use the condition **VendorAffinity** with the vendor ID (`potion`, `food`, `water`, `ink`).
+- The phase the town is open in is the phase of the "town" activity in `GameConfig.activities`: change it there.
+
+| I want to… | Edit |
+|---|---|
+| Add a stall | New Vendor asset, add it to `GameConfig.vendors`; a button appears on the map by itself. Set its **Map Position** (0,0 bottom left, 1,1 top right) |
+| Add or change something a stall sells | The vendor's lists; the item's asset has its price |
+| Change what a vendor says | The Vendor asset (Greetings per closeness level, Small Talk, Thanks, Not Enough Money). What every vendor says when you get closer: `GameConfig.closerLines` |
+| Change closeness or discount rules | `GameConfig.asset` → Town and stalls |
+| Change unlock numbers of inks and tomes | The Ink or Tome asset |
+| Change the window words | `StallPanelView.Draw`, `TownMapView.Draw`, `TownSystem` (messages) |
+| Use a picture for an ingredient | The Ingredient asset's **Icon Sprite** |
+| Start with different goods | `GameConfig.startMaterials`, `startInks` |
+
+**Traps.**
+- Learning a tome (studying at night) is not built. A bought tome stays "มีตำราแล้ว"; `spellbook.studyingTome` and `learnedSpells` are what the future study feature will set, and the stall already shows "กำลังเรียน" and "เรียนแล้ว" from them.
+- Ingredients are not used yet: the cooking pot (Pairoj's branch) will take them from `inventory.materials`.
+- Prototype quirk kept on purpose: prices round per unit, so a cheap ingredient can show no discount (vegetables stay 6 at 6%).
+- The empty hearts and the heal icon use 🤍 and ➕ because the emoji font has no ♡ or ✚.
+- New runs get the prototype's starting stock from `GameConfig`. A save from before the town loads fine (no relations, the stock it had).

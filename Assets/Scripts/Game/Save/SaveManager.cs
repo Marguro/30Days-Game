@@ -158,6 +158,14 @@ namespace ThirtyDays.Save
             state.shopLevel = Mathf.Clamp(state.shopLevel, 1, config.MaxShopLevel);
             state.energy = Mathf.Clamp(state.energy, 0, config.MaxEnergy(state.kitchenLevel));
 
+            // Vendors: closeness stays between 0 and the maximum, even if the maximum was lowered.
+            state.vendors.RemoveAll(vendor => vendor == null || string.IsNullOrEmpty(vendor.vendorId));
+            foreach (VendorRelation vendor in state.vendors)
+            {
+                vendor.affinity = Mathf.Clamp(vendor.affinity, 0, config.maxAffinity);
+                vendor.purchases = Mathf.Max(0, vendor.purchases);
+            }
+
             // Customers: a save from before they existed has none; a save outside Opening has nobody in the shop.
             state.shopDay ??= new ShopDayData();
             state.shopDay.queue ??= new List<CustomerRequest>();

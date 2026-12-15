@@ -500,6 +500,184 @@ namespace ThirtyDays.Tests
             Assert.AreEqual(game.Session.Customers.InShop.Count, CustomerPictureCount(), "every customer has a picture again");
         }
 
+        private const string MapWindow = "TownMap/Content/Window/";
+
+        private static Transform StallRow(int index) => Find("Stall/Content/Scroll/Viewport/Rows").GetChild(index + 1);
+
+        private static string StallRowText(int index, string child) => StallRow(index).Find(child).GetComponent<TMP_Text>().text;
+
+        private static void PressStallRow(int index, string button) =>
+            StallRow(index).Find(button).GetComponent<Button>().onClick.Invoke();
+
+        private static bool StallShown => Find("Stall/Content").gameObject.activeSelf;
+
+        private static bool MapShown => Find("TownMap/Content").gameObject.activeSelf;
+
+        private IEnumerator OpenTheMap()
+        {
+            yield return ReachPreparation();
+            Click("Activities/Content/Area/town");
+            Assert.IsTrue(MapShown);
+        }
+
+        private static void EnterStall(string vendorId)
+        {
+            ButtonAt(MapWindow + "Map/" + vendorId).onClick.Invoke();
+            Assert.IsTrue(StallShown);
+            Assert.IsFalse(MapShown, "a stall takes the whole screen");
+        }
+
+        [UnityTest]
+        public IEnumerator TheTownMapOpensFromTheActivityOnlyBeforeTheShopOpens()
+        {
+            game.NewGame();
+            Assert.IsFalse(game.PerformActivity("town"), "not in the morning delivery");
+            yield return null;
+            Assert.AreEqual("ยังไม่สามารถไปเมืองได้ในช่วงเช้า", Text("Message/Content/Text"));
+            Assert.IsFalse(MapShown);
+
+            yield return PressPhaseButton();
+            Assert.IsTrue(ButtonAt("Activities/Content/Area/town").interactable);
+            Assert.IsTrue(game.PerformActivity("town"));
+            Assert.IsTrue(MapShown);
+
+            Click(MapWindow + "CloseButton");
+            Assert.IsFalse(MapShown);
+            yield return PressPhaseButton();
+            Assert.IsFalse(game.PerformActivity("town"), "not while the shop is open");
+        }
+
+        [UnityTest]
+        public IEnumerator TheMapShowsFourStallsWithTheirPeopleAndCloseness()
+        {
+            yield return OpenTheMap();
+
+            string[] expected =
+            {
+                "🌿 ยายมะลิ\nสนิท 0/10", "🥩 ลุงเบิ้ม\nสนิท 0/10", "🫙 น้องธารา\nสนิท 0/10", "🖋️ จอมเวทโอม\nสนิท 0/10"
+            };
+            string[] ids = { "potion", "food", "water", "ink" };
+            for (int i = 0; i < ids.Length; i++)
+                Assert.AreEqual(expected[i], Text(MapWindow + "Map/" + ids[i] + "/Label"));
+        }
+
+        [UnityTest]
+        public IEnumerator AStallGreetsTheVisitorAndOffersItsGoods()
+        {
+            yield return OpenTheMap();
+            EnterStall("food");
+
+            Assert.AreEqual("ลุงเบิ้ม", Text("Stall/Content/Bar/Name"));
+            Assert.AreEqual("\"เลือกตามสบาย ของลุงสดทุกอย่าง\"", Text("Stall/Content/Bubble/Speech"), "a stranger's greeting");
+            Assert.AreEqual("🥩🥬🌾🍎", Text("Stall/Content/Goods"));
+            Assert.AreEqual("ความสนิท 0/10 · ส่วนลด 0%", Text("Stall/Content/Bar/Closeness"));
+
+            Assert.AreEqual("เนื้อสัตว์", StallRowText(0, "Name"));
+            Assert.AreEqual("มี 2", StallRowText(0, "Detail"));
+            Assert.AreEqual("ซื้อ 💰12", StallRow(0).Find("FirstButton/Label").GetComponent<TMP_Text>().text);
+            Assert.AreEqual("ซื้อ 5 💰60", StallRow(0).Find("SecondButton/Label").GetComponent<TMP_Text>().text);
+            Assert.AreEqual("ผัก", StallRowText(1, "Name"));
+            Assert.AreEqual("ธัญพืช", StallRowText(2, "Name"));
+            Assert.IsFalse(StallRow(3).gameObject.activeSelf, "only three goods");
+
+            Click("Stall/Content/BackButton");
+            Assert.IsFalse(StallShown);
+            Assert.IsTrue(MapShown, "back to the map");
+        }
+
+        [UnityTest]
+        public IEnumerator BuyingAndTalkingChangeMoneyTheBagAndTheDiscount()
+        {
+            yield return OpenTheMap();
+            EnterStall("potion");
+            Assert.AreEqual("รากเลือด", StallRowText(0, "Name"));
+            Assert.AreEqual("มี 2", StallRowText(0, "Detail"));
+
+            PressStallRow(0, "SecondButton");
+            Assert.AreEqual(100, game.Session.Economy.Money);
+            Assert.AreEqual("มี 7", StallRowText(0, "Detail"));
+            Assert.AreEqual("ความสนิท 1/10 · ส่วนลด 3%", Text("Stall/Content/Bar/Closeness"), "5 units made the player closer");
+            Assert.AreEqual("💰 100", Text("Stall/Content/Coins"));
+
+            Click("Stall/Content/Bar/TalkButton");
+            Assert.AreEqual("ความสนิท 2/10 · ส่วนลด 6%", Text("Stall/Content/Bar/Closeness"));
+            Assert.IsFalse(ButtonAt("Stall/Content/Bar/TalkButton").interactable, "once a day");
+            Assert.AreEqual("💬 วันนี้คุยแล้ว", Text("Stall/Content/Bar/TalkButton/Label"));
+            Assert.AreEqual("ซื้อ 💰9", StallRow(0).Find("FirstButton/Label").GetComponent<TMP_Text>().text, "6% off 10");
+
+            Click("Stall/Content/BackButton");
+            Assert.AreEqual("🌿 ยายมะลิ\nสนิท 2/10", Text(MapWindow + "Map/potion/Label"));
+        }
+
+        [UnityTest]
+        public IEnumerator TooLittleMoneyGivesTheVendorsLineAndBuysNothing()
+        {
+            yield return OpenTheMap();
+            game.Session.Economy.TrySpendMoney(140);
+            EnterStall("potion");
+
+            PressStallRow(0, "SecondButton");
+
+            Assert.AreEqual(10, game.Session.Economy.Money);
+            Assert.AreEqual("มี 2", StallRowText(0, "Detail"));
+            Assert.AreEqual("\"โอ๊ะ เงินไม่พอจ้ะหลาน เอาน้อยลงหน่อยนะ\"", Text("Stall/Content/Bubble/Speech"));
+            yield return null;
+            Assert.AreEqual("เงินไม่พอ", Text("Message/Content/Text"));
+        }
+
+        [UnityTest]
+        public IEnumerator TheInkStallSellsInksAndTomesInTabs()
+        {
+            yield return OpenTheMap();
+            EnterStall("ink");
+
+            Assert.IsTrue(Find("Stall/Content/Tab1").gameObject.activeSelf, "inks");
+            Assert.IsTrue(Find("Stall/Content/Tab2").gameObject.activeSelf, "tomes");
+            Assert.IsFalse(Find("Stall/Content/Tab0").gameObject.activeSelf, "no ingredients here");
+
+            Assert.AreEqual("<color=#444444>●</color> Common", StallRowText(0, "Name"));
+            Assert.AreEqual("พลัง ×1 · มี 4", StallRowText(0, "Detail"));
+            Assert.AreEqual("🔒 ชื่อเสียงถึง 40", StallRowText(1, "Detail"));
+            Assert.IsFalse(StallRow(1).Find("FirstButton").gameObject.activeSelf, "locked inks have no buy button");
+            Assert.AreEqual("🔒 ชื่อเสียงถึง 80 · ❤ 0/10", StallRowText(3, "Detail"));
+
+            PressStallRow(0, "FirstButton");
+            Assert.AreEqual(142, game.Session.Economy.Money);
+            Assert.AreEqual("พลัง ×1 · มี 5", StallRowText(0, "Detail"));
+
+            ButtonAt("Stall/Content/Tab2").onClick.Invoke();
+            Assert.AreEqual("Fireball…", StallRowText(0, "Name").Split(' ')[1]);
+            Assert.AreEqual("ซื้อตำราได้ · เรียน 1 คืน", StallRowText(0, "Detail"));
+            Assert.AreEqual("🔒 ชื่อเสียงถึง 50 · เรียน 2 คืน", StallRowText(1, "Detail"));
+            Assert.AreEqual("ซื้อ 💰120", StallRow(0).Find("FirstButton/Label").GetComponent<TMP_Text>().text);
+
+            PressStallRow(0, "FirstButton");
+            Assert.AreEqual(22, game.Session.Economy.Money);
+            Assert.AreEqual("มีตำราแล้ว · ยังไม่ได้เรียน · เรียน 1 คืน", StallRowText(0, "Detail"));
+            Assert.IsFalse(StallRow(0).Find("FirstButton").gameObject.activeSelf, "bought once");
+            Assert.Contains("dmg_2", game.Session.State.spellbook.ownedTomes);
+        }
+
+        [UnityTest]
+        public IEnumerator TownPurchasesSurviveContinue()
+        {
+            yield return OpenTheMap();
+            EnterStall("potion");
+            PressStallRow(0, "SecondButton");
+            Click("Stall/Content/Bar/TalkButton");
+            yield return null;
+
+            game.ReturnToMenu();
+            yield return Reopen();
+            game.ContinueGame();
+            yield return null;
+
+            Assert.AreEqual(100, game.Session.Economy.Money);
+            Assert.AreEqual(7, game.Session.Town.Count(game.Config.FindIngredient("herbR")));
+            Assert.AreEqual(2, game.Session.Town.Affinity("potion"));
+            Assert.IsTrue(game.Session.Town.HasTalkedToday("potion"));
+        }
+
         [UnityTest]
         public IEnumerator PartyLeaderWalksInAtDeliveryAndOutWhenItEnds()
         {

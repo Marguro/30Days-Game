@@ -80,6 +80,37 @@ namespace ThirtyDays.Core
         [Tooltip("Everything the shop can sell. \"Fill all\" stocks the shelf in this order.")]
         public List<ProductDefinition> products = new List<ProductDefinition>();
 
+        [Header("Town and stalls")]
+        [Tooltip("Everything sold in the stalls, and the vendors who sell it.")]
+        public List<VendorDefinition> vendors = new List<VendorDefinition>();
+        public List<IngredientDefinition> ingredients = new List<IngredientDefinition>();
+        public List<InkDefinition> inks = new List<InkDefinition>();
+        public List<TomeDefinition> tomes = new List<TomeDefinition>();
+        [Tooltip("Closeness with a vendor goes up to this.")]
+        [Min(1)] public int maxAffinity = 10;
+        [Tooltip("Closeness gained by talking to a vendor, once a day.")]
+        [Min(0)] public int talkAffinity = 1;
+        [Tooltip("One point of closeness for every this many units bought from a vendor.")]
+        [Min(1)] public int purchasesPerAffinity = 5;
+        [Tooltip("Price discount for each point of closeness: 0.03 is 3%.")]
+        [Range(0f, 0.1f)] public float discountPerAffinity = 0.03f;
+        [Tooltip("The closeness at which a vendor starts using the second and the third group of greetings.")]
+        public int[] affinityTierStarts = { 3, 7 };
+        [Tooltip("What a vendor says when a purchase made the player closer.")]
+        public string[] closerLines =
+        {
+            "\"ลดให้เป็นพิเศษเลย ถือว่าคนกันเอง!\"",
+            "\"เราสนิทกันมากขึ้นแล้วนะ ได้ส่วนลดเพิ่ม\""
+        };
+        [Tooltip("What the player starts the game with.")]
+        public List<Stack> startMaterials = new List<Stack>
+        {
+            new Stack { id = "meat", count = 2 }, new Stack { id = "veg", count = 2 }, new Stack { id = "grain", count = 2 },
+            new Stack { id = "fruit", count = 1 }, new Stack { id = "water", count = 3 }, new Stack { id = "herbR", count = 2 },
+            new Stack { id = "herbB", count = 1 }, new Stack { id = "herbG", count = 1 }
+        };
+        public List<Stack> startInks = new List<Stack> { new Stack { id = "common", count = 4 } };
+
         [Header("Customers: time (seconds, like the web prototype)")]
         [Tooltip("A new customer comes in this often.")]
         [Min(0.1f)] public float customerArrivalSeconds = 1.7f;
@@ -144,6 +175,22 @@ namespace ThirtyDays.Core
         public PhaseInfo Phase(DayPhase phase) => phases[(int)phase];
 
         public ActivityDefinition FindActivity(string id) => activities.Find(activity => activity.id == id);
+
+        public VendorDefinition FindVendor(string id) => vendors.Find(vendor => vendor != null && vendor.id == id);
+        public IngredientDefinition FindIngredient(string id) => ingredients.Find(item => item != null && item.id == id);
+        public InkDefinition FindInk(string id) => inks.Find(item => item != null && item.id == id);
+        public TomeDefinition FindTome(string id) => tomes.Find(item => item != null && item.id == id);
+
+        /// <summary>0, 1 or 2: how well the vendor greets the player at this closeness.</summary>
+        public int AffinityTier(int affinity)
+        {
+            int tier = 0;
+            foreach (int start in affinityTierStarts)
+                if (affinity >= start)
+                    tier++;
+
+            return tier;
+        }
 
         public ProductDefinition FindProduct(string id) => products.Find(product => product != null && product.id == id);
 

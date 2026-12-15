@@ -18,11 +18,13 @@ namespace ThirtyDays.Core
             Days = new DayCycle(state, Energy);
             Shop = new ShopSystem(state, config, Days, Economy);
             Customers = new CustomerQueue(state, config, Days, Economy, Shop, random ?? new Random());
+            Town = new TownSystem(state, config, Days, Economy);
 
             Economy.Changed += RaiseChanged;
             Energy.Changed += RaiseChanged;
             Shop.Changed += RaiseChanged;
             Customers.Changed += RaiseChanged;
+            Town.Changed += RaiseChanged;
             Days.PhaseEntered += _ => RaiseChanged();
         }
 
@@ -33,6 +35,7 @@ namespace ThirtyDays.Core
         public EnergySystem Energy { get; }
         public ShopSystem Shop { get; }
         public CustomerQueue Customers { get; }
+        public TownSystem Town { get; }
 
         /// <summary>Something in the run changed: redraw, and save soon.</summary>
         public event Action Changed;

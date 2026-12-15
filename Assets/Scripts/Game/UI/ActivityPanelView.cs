@@ -64,7 +64,7 @@ namespace ThirtyDays.UI
 
         private void Perform(string id)
         {
-            if (game.PerformActivity(id))
+            if (game.PerformActivity(id) && !game.HasActivityHandler(id))
                 game.Show($"{game.Config.FindActivity(id).displayName} (ระบบนี้ยังไม่พร้อม)");
         }
     }

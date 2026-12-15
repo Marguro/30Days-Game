@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf5ba0e3aa16d9941ba3c1b0ddd36e4c, type: 3}
+  m_Name: ING_grain
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.IngredientDefinition
+  id: grain
+  displayName: "\u0E18\u0E31\u0E0D\u0E1E\u0E37\u0E0A"
+  icon: "\U0001F33E"
+  iconSprite: {fileID: 0}
+  basePrice: 5
