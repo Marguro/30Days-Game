@@ -1,0 +1,56 @@
+# Architecture Decisions
+
+Status values: **Proposed**, **Accepted**, **Replaced**.
+
+## ADR-001 Reuse `mini-game` ScriptableObject state
+- **Status:** Replaced by ADR-005 (the owner chose not to merge that branch).
+
+## ADR-002 Two Managers only: GameManager and SaveManager
+- **Status:** Accepted
+- **Decision:** `GameManager` coordinates the lifecycle; `SaveManager` coordinates persistence (a plain class, owned by `GameManager`). Gameplay rules live in small classes inside `GameSession`.
+- **Consequences:** no giant coordinator; a further Manager only when a system needs per-frame coordination.
+
+## ADR-003 DayCycle is the only writer of day and phase
+- **Status:** Accepted
+- **Decision:** forward-only `TryCompletePhase(expected)`; phase-limited activities are data, checked in `GameSession`.
+- **Consequences:** phases cannot be skipped. A short press cooldown in `GameManager` stops double presses.
+
+## ADR-004 Versioned, sectioned JSON save
+- **Status:** Accepted
+- **Decision:** one run file (`RunState` with a section per system) and a separate records file. No PlayerPrefs.
+- **Consequences:** new data is a new field; field names are part of the format.
+
+## ADR-005 Run data is one plain C# object, not assets
+- **Status:** Accepted (2026-12-14, work in `day-cycle` only)
+- **Context:** no merge of `mini-game`; assets would keep values between runs in a build.
+- **Decision:** `RunState` holds the run; New Game creates a new one. `GameConfig` holds only settings.
+- **Consequences:** reset and load are simple and testable. `mini-game` duplicates energy, money, kitchen and inventory and must be adapted when merged.
+
+## ADR-006 Game code in its own assemblies
+- **Status:** Accepted
+- **Decision:** `ThirtyDays.Game`, `.Editor`, `.Tests.EditMode`, `.Tests.PlayMode`, scoped to the new folders.
+- **Consequences:** testable; code in these assemblies cannot reference scripts that have no assembly definition.
+
+## ADR-007 Day 1 starts at Delivery
+- **Status:** Accepted
+- **Decision:** every day has the same five phases; the prototype starts day 1 at preparation. Change `GameConfig.startPhase` to switch.
+
+## ADR-008 Best record ranking
+- **Status:** Accepted
+- **Decision:** win over loss, then score (grade formula), then days.
+
+## ADR-009 The shop is scene objects; views only read the run
+- **Status:** Accepted (KAN-47)
+- **Context:** the shop (background, player, counter, shelves, visitors) must be separate from the UI.
+- **Decision:** the shop is sprites under `=== ENVIRONMENT ===`. `ShelvesView` extends `ScreenView` and only reads `RunState`; `CustomerWalker` only moves. Rules for stocking, upgrading and selling go in `Core` (KAN-56, KAN-55) and the views redraw from `GameSession.Changed`.
+- **Consequences:** art can be replaced in the scene without code changes. The run data (`inventory.shelf`, `shopLevel`) is unchanged, so saves are not affected.
+
+## ADR-010 Products are assets; ShopSystem owns the shelf and shop level
+- **Status:** Accepted (KAN-56)
+- **Decision:** goods are `ProductDefinition` assets listed in `GameConfig.products`; the run only stores IDs and counts (`Stack`). `ShopSystem` is the single writer of `inventory.shelf` and `shopLevel`. Capacity, upgrade prices and allowed phases are `GameConfig` data. `GameConfig.maxShopLevel` was removed in favour of `shelfCapacity.Length`, so there is one source of truth.
+- **Consequences:** a new product or a new shop level needs no code. A deleted product leaves its ID in old saves and is shown as 📦. Selling (KAN-55) takes prices from `ProductDefinition.sellPrice`. The Debug panel still writes `inventory.warehouse` directly until cooking exists.
+
+## ADR-011 CustomerQueue runs the Opening phase; customers shop by themselves
+- **Status:** Accepted (KAN-55). An earlier version, where the player served one customer at a time at the counter, was replaced by this on the owner's request.
+- **Decision:** `CustomerQueue` (Core) lines up the customers when Opening starts and is driven by `Tick(seconds)`. Customers are in a stage (entering, browsing, leaving) with the time spent in it. They take goods from the shelf through `ShopSystem` and pay through `Economy`. The queue blocks closing the shop while anyone is coming or inside, and ends the phase when the last customer has left. `GameManager.Update` is the clock and can pause it (`ShopPaused`). The queue is saved in `RunState.shopDay` (additive, save version stays 1). `ShopFloor` only draws, from the saved stage and time.
+- **Consequences:** several customers at once, pause, save/load and tests need no pictures. A day cannot be skipped through Opening, so tests that pass through it use a config with no customers. Customer art, more looks and animation can change without touching the rules.

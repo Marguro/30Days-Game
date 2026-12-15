@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24cd7be6c82b4464f9a1c3cbcd5076d1, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.GameConfig
+  startMoney: 150
+  startReputation: 30
+  maxReputation: 100
+  startPhase: 1
+  energyPerKitchenLevel: 06000000090000000c00000010000000i
+  kitchenUpgradeCosts: c8000000c201000084030000i
+  shelfCapacity: 0a0000001000000018000000i
+  shopUpgradeCosts: fa00000058020000i
+  stockPhases: 6
+  upgradePhases: 2
+  products:
+  - {fileID: 11400000, guid: a4980a9e8fb10b3469604e1943ae57f0, type: 2}
+  - {fileID: 11400000, guid: 3d989fb8a1b774a4283e14a06161e297, type: 2}
+  - {fileID: 11400000, guid: febf77c1be277844ea95cd91e26b5e52, type: 2}
+  - {fileID: 11400000, guid: 925b4dfb20d34d0498ce66bad07f453a, type: 2}
+  - {fileID: 11400000, guid: b756ce7ee18a3eb4896ba96d92c26069, type: 2}
+  - {fileID: 11400000, guid: 1fb9b0f974d8cb2488b929ad3aeb684d, type: 2}
+  - {fileID: 11400000, guid: 69ac77b3a727e8447a60016d630a6522, type: 2}
+  - {fileID: 11400000, guid: 0bc295375d3db11468ba15a89b47dbf5, type: 2}
+  - {fileID: 11400000, guid: 1be77e22710340142883b38dee09749a, type: 2}
+  - {fileID: 11400000, guid: 6c4f18bf07934fa4e9dd6e295c9a8b6a, type: 2}
+  - {fileID: 11400000, guid: f32972e3fcbca5a4fb320ecaa7cf069f, type: 2}
+  - {fileID: 11400000, guid: 7dcb7eb45fd5e4042805a6c9c85d2e03, type: 2}
+  - {fileID: 11400000, guid: 7b99cca094cbed44b83c2ae193f860ec, type: 2}
+  - {fileID: 11400000, guid: dec980b2a5c386740a309e3d1da16517, type: 2}
+  - {fileID: 11400000, guid: 76d754fae7291e541838c95bb05c7626, type: 2}
+  - {fileID: 11400000, guid: bbcc7cc8e61ed7944a7c28ca39356580, type: 2}
+  - {fileID: 11400000, guid: ea431daa3ee950142852bf0fe8745802, type: 2}
+  customerArrivalSeconds: 1.7
+  customerWalkInSeconds: 3.5
+  customerBrowseSeconds: 0.6
+  customerPatienceSeconds: 2.2
+  customerWalkOutSeconds: 3
+  customersBase: 3
+  reputationPerExtraCustomer: 10
+  customersRandomExtra: 2
+  foodChance: 0.67
+  minQuantity: 1
+  maxQuantity: 2
+  salesPerReputationPoint: 3
+  missedReputationPenalty: 1
+  scorePerWin: 3
+  moneyPerScorePoint: 100
+  moneyScoreCap: 50
+  gradeS: 170
+  gradeA: 130
+  gradeB: 90
+  advanceCooldownSeconds: 0.4
+  phases:
+  - displayName: "\u0E2A\u0E48\u0E07\u0E21\u0E2D\u0E1A"
+    actionLabel: "\u0E2A\u0E48\u0E07\u0E21\u0E2D\u0E1A\u0E40\u0E2A\u0E23\u0E47\u0E08"
+    periodName: "\u0E40\u0E0A\u0E49\u0E32"
+  - displayName: "\u0E40\u0E15\u0E23\u0E35\u0E22\u0E21\u0E23\u0E49\u0E32\u0E19"
+    actionLabel: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    periodName: "\u0E40\u0E0A\u0E49\u0E32"
+  - displayName: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    actionLabel: "\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+    periodName: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19"
+  - displayName: "\u0E1B\u0E25\u0E32\u0E22\u0E27\u0E31\u0E19"
+    actionLabel: "\u0E40\u0E02\u0E49\u0E32\u0E2A\u0E39\u0E48\u0E0A\u0E48\u0E27\u0E07\u0E04\u0E48\u0E33"
+    periodName: "\u0E1B\u0E25\u0E32\u0E22\u0E27\u0E31\u0E19"
+  - displayName: "\u0E04\u0E48\u0E33"
+    actionLabel: "\u0E40\u0E02\u0E49\u0E32\u0E19\u0E2D\u0E19 (\u0E27\u0E31\u0E19\u0E43\u0E2B\u0E21\u0E48)"
+    periodName: "\u0E04\u0E48\u0E33"
+  activities:
+  - id: write_scroll
+    displayName: "\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E31\u0E21\u0E20\u0E35\u0E23\u0E4C"
+    allowedPhases: 16
+    energyCost: 0
+  - id: cook
+    displayName: "\u0E15\u0E49\u0E21\u0E2B\u0E21\u0E49\u0E2D"
+    allowedPhases: 6
+    energyCost: 1
+  - id: town
+    displayName: "\u0E44\u0E1B\u0E40\u0E21\u0E37\u0E2D\u0E07"
+    allowedPhases: 2
+    energyCost: 0
+  events:
+  - {fileID: 11400000, guid: 1b62a54a681decd42aad1dcd46d65238, type: 2}
