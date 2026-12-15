@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using ThirtyDays.Core;
 using UnityEngine;
@@ -156,6 +157,20 @@ namespace ThirtyDays.Save
             state.kitchenLevel = Mathf.Clamp(state.kitchenLevel, 1, config.MaxKitchenLevel);
             state.shopLevel = Mathf.Clamp(state.shopLevel, 1, config.MaxShopLevel);
             state.energy = Mathf.Clamp(state.energy, 0, config.MaxEnergy(state.kitchenLevel));
+
+            // Customers: a save from before they existed has none; a save outside Opening has nobody in the shop.
+            state.shopDay ??= new ShopDayData();
+            state.shopDay.queue ??= new List<CustomerRequest>();
+            state.shopDay.inShop ??= new List<ShopCustomer>();
+            state.shopDay.queue.RemoveAll(customer => customer == null);
+            state.shopDay.inShop.RemoveAll(customer => customer == null || customer.request == null);
+            state.shopDay.nextId = Math.Max(1, state.shopDay.nextId);
+            if (state.phase != DayPhase.Opening)
+            {
+                state.shopDay.started = false;
+                state.shopDay.queue.Clear();
+                state.shopDay.inShop.Clear();
+            }
         }
     }
 }

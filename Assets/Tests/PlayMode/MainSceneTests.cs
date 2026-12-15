@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using ThirtyDays.Core;
@@ -18,6 +20,8 @@ namespace ThirtyDays.Tests
         private GameManager game;
         private GameConfig config;
         private DayPhase savedStartPhase;
+        private int savedCustomersBase, savedCustomersExtra, savedReputationPerCustomer;
+        private float savedFoodChance;
         private readonly System.Collections.Generic.List<ThirtyDays.Events.GameEvent> savedEvents =
             new System.Collections.Generic.List<ThirtyDays.Events.GameEvent>();
 
@@ -35,6 +39,11 @@ namespace ThirtyDays.Tests
             savedEvents.Clear();
             savedEvents.AddRange(config.events);
             config.startPhase = DayPhase.Delivery;
+            savedCustomersBase = config.customersBase;
+            savedCustomersExtra = config.customersRandomExtra;
+            savedReputationPerCustomer = config.reputationPerExtraCustomer;
+            savedFoodChance = config.foodChance;
+            NoCustomers();
             config.events.Clear();
         }
 
@@ -42,6 +51,10 @@ namespace ThirtyDays.Tests
         public IEnumerator TearDown()
         {
             config.startPhase = savedStartPhase;
+            config.customersBase = savedCustomersBase;
+            config.customersRandomExtra = savedCustomersExtra;
+            config.reputationPerExtraCustomer = savedReputationPerCustomer;
+            config.foodChance = savedFoodChance;
             config.events.Clear();
             config.events.AddRange(savedEvents);
             Time.timeScale = 1f;
@@ -275,10 +288,222 @@ namespace ThirtyDays.Tests
             Assert.IsTrue(done(), what);
         }
 
+        // Most tests walk through Opening with nobody in the shop; the customer tests turn customers on.
+        private void NoCustomers()
+        {
+            config.customersBase = 0;
+            config.customersRandomExtra = 0;
+            config.reputationPerExtraCustomer = 100000;
+        }
+
+        // Exactly three customers who all want food.
+        private void ThreeFoodCustomers()
+        {
+            config.customersBase = 3;
+            config.customersRandomExtra = 0;
+            config.reputationPerExtraCustomer = 100000;
+            config.foodChance = 1f;
+        }
+
+        private static IEnumerable<Transform> CustomerPictures()
+        {
+            foreach (Transform child in Environment("Character/Shop Floor"))
+                if (child.gameObject.activeSelf && child.name.StartsWith("Customer "))
+                    yield return child;
+        }
+
+        private static int CustomerPictureCount()
+        {
+            int count = 0;
+            foreach (Transform unused in CustomerPictures())
+                count++;
+
+            return count;
+        }
+
+        // Stocks the shelf with food and starts the Opening phase.
+        private IEnumerator OpenTheShop(bool stock)
+        {
+            yield return ReachPreparation();
+            if (stock)
+            {
+                for (int i = 0; i < 3; i++)
+                    ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+
+                game.Session.Shop.StockAll(out _);
+            }
+
+            yield return PressPhaseButton();
+            Assert.AreEqual(DayPhase.Opening, game.Session.Days.Phase);
+        }
+
+        [UnityTest]
+        public IEnumerator CustomersWalkInTakeGoodsFromTheShelfAndLeaveBySeveralAtATime()
+        {
+            ThreeFoodCustomers();
+            yield return OpenTheShop(true);
+            int onShelf = game.Session.Shop.Used;
+            int money = game.Session.Economy.Money;
+            Assert.AreEqual(3, game.Session.Customers.Waiting + game.Session.Customers.InShop.Count);
+
+            // The shop can't be closed while customers are coming.
+            Click("PhaseAction/Content/PhaseButton");
+            Assert.AreEqual(DayPhase.Opening, game.Session.Days.Phase);
+            yield return null;
+            Assert.AreEqual("ยังมีลูกค้าอยู่ รอให้ลูกค้าออกจากร้านก่อน", Text("Message/Content/Text"));
+
+            int most = 0;
+            float firstX = float.NaN, firstStart = float.NaN;
+            bool sawWanted = false, sawTaken = false;
+            Time.timeScale = 8f;
+            try
+            {
+                float end = Time.realtimeSinceStartup + 20f;
+                while (game.Session.Days.Phase == DayPhase.Opening && Time.realtimeSinceStartup < end)
+                {
+                    yield return null;
+                    most = Mathf.Max(most, CustomerPictureCount());
+
+                    foreach (Transform picture in CustomerPictures())
+                    {
+                        string bubble = picture.Find("Bubble/Text").GetComponent<TMP_Text>().text;
+                        int id = int.Parse(picture.name.Substring("Customer ".Length));
+                        ShopCustomer customer = game.Session.Customers.InShop.FirstOrDefault(c => c.id == id);
+                        if (customer != null && customer.stage != CustomerStage.Leaving)
+                            sawWanted |= bubble == $"🍲×{customer.request.quantity}";
+                        else if (customer != null && customer.bought)
+                            sawTaken |= bubble == $"{game.Config.FindProduct(customer.productId).icon}×{customer.boughtQuantity}";
+
+                        if (picture.name == "Customer 1")
+                        {
+                            if (float.IsNaN(firstStart))
+                                firstStart = picture.position.x;
+
+                            firstX = float.IsNaN(firstX) ? picture.position.x : Mathf.Max(firstX, picture.position.x);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
+
+            Assert.AreEqual(DayPhase.EndOfDay, game.Session.Days.Phase);
+            Assert.GreaterOrEqual(most, 2, "several customers were in the shop together");
+            Assert.IsTrue(sawWanted, "a customer showed what they look for");
+            Assert.IsTrue(sawTaken, "a customer showed what they took");
+            Assert.Less(firstStart, -9f, "the first customer came in from the left");
+            Assert.Greater(firstX, firstStart + 2f, "and walked to a shelf");
+
+            Assert.AreEqual(3, game.Session.Customers.Sold);
+            Assert.That(game.Session.Shop.Used, Is.InRange(onShelf - 6, onShelf - 3), "they took the goods off the shelf themselves (1 or 2 each)");
+            Assert.Greater(game.Session.Economy.Money, money);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, CustomerPictureCount(), "everybody has left");
+            yield return null;
+            Assert.That(Text("Message/Content/Text"), Does.StartWith("ปิดร้าน: ขายได้ 3 · พลาด 0 · รายได้ "));
+        }
+
+        [UnityTest]
+        public IEnumerator CustomersWithNothingToBuyLeaveAndCostReputation()
+        {
+            ThreeFoodCustomers();
+            game.NewGame();
+            game.Session.Economy.ChangeReputation(10);
+            int reputation = game.Session.Economy.Reputation;
+            yield return PressPhaseButton();
+            yield return PressPhaseButton();
+            Assert.AreEqual(DayPhase.Opening, game.Session.Days.Phase);
+
+            Time.timeScale = 8f;
+            try
+            {
+                float end = Time.realtimeSinceStartup + 20f;
+                while (game.Session.Days.Phase == DayPhase.Opening && Time.realtimeSinceStartup < end)
+                    yield return null;
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
+
+            Assert.AreEqual(DayPhase.EndOfDay, game.Session.Days.Phase);
+            Assert.AreEqual(3, game.Session.Customers.Missed);
+            Assert.AreEqual(reputation - 3, game.Session.Economy.Reputation);
+        }
+
+        [UnityTest]
+        public IEnumerator TheShelfWindowStopsTheCustomersWhileItIsOpen()
+        {
+            ThreeFoodCustomers();
+            yield return OpenTheShop(true);
+
+            Time.timeScale = 8f;
+            try
+            {
+                float end = Time.realtimeSinceStartup + 10f;
+                while (game.Session.Customers.InShop.Count == 0 && Time.realtimeSinceStartup < end)
+                    yield return null;
+
+                Click("PhaseAction/Content/ShelfButton");
+                Assert.IsTrue(game.ShopPaused);
+                float time = game.Session.Customers.InShop[0].stageTime;
+                int waiting = game.Session.Customers.Waiting;
+
+                yield return new WaitForSecondsRealtime(0.5f);
+                Assert.AreEqual(time, game.Session.Customers.InShop[0].stageTime, 0.0001f, "time stands still");
+                Assert.AreEqual(waiting, game.Session.Customers.Waiting, "nobody new comes in");
+
+                Click(ShelfWindow + "CloseButton");
+                Assert.IsFalse(game.ShopPaused);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Assert.Greater(game.Session.Customers.InShop[0].stageTime, time, "time runs again");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ContinueKeepsTheCustomersWhoAreInTheShop()
+        {
+            ThreeFoodCustomers();
+            yield return OpenTheShop(true);
+            Time.timeScale = 8f;
+            try
+            {
+                float end = Time.realtimeSinceStartup + 10f;
+                while (game.Session.Customers.InShop.Count < 2 && Time.realtimeSinceStartup < end)
+                    yield return null;
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
+
+            int inShop = game.Session.Customers.InShop.Count;
+            int waiting = game.Session.Customers.Waiting;
+            Assert.GreaterOrEqual(inShop, 2);
+
+            game.ReturnToMenu();
+            yield return Reopen();
+            game.ContinueGame();
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(DayPhase.Opening, game.Session.Days.Phase);
+            Assert.AreEqual(inShop, game.Session.Customers.InShop.Count);
+            Assert.AreEqual(waiting, game.Session.Customers.Waiting, "the line is not made again");
+            Assert.AreEqual(game.Session.Customers.InShop.Count, CustomerPictureCount(), "every customer has a picture again");
+        }
+
         [UnityTest]
         public IEnumerator PartyLeaderWalksInAtDeliveryAndOutWhenItEnds()
         {
-            var leader = Object.FindAnyObjectByType<ThirtyDays.Shop.CustomerWalker>();
+            var leader = Object.FindAnyObjectByType<ThirtyDays.Shop.LeaderVisit>().GetComponent<ThirtyDays.Shop.CustomerWalker>();
             var picture = leader.GetComponent<SpriteRenderer>();
             Assert.AreEqual(ThirtyDays.Shop.WalkerState.Away, leader.State);
             Assert.IsFalse(picture.enabled);

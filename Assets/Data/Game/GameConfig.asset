@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.GameConfig
   startMoney: 150
-  startReputation: 1
+  startReputation: 30
   maxReputation: 100
   startPhase: 1
   energyPerKitchenLevel: 06000000090000000c00000010000000i
@@ -40,6 +40,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 76d754fae7291e541838c95bb05c7626, type: 2}
   - {fileID: 11400000, guid: bbcc7cc8e61ed7944a7c28ca39356580, type: 2}
   - {fileID: 11400000, guid: ea431daa3ee950142852bf0fe8745802, type: 2}
+  customerArrivalSeconds: 1.7
+  customerWalkInSeconds: 3.5
+  customerBrowseSeconds: 0.6
+  customerPatienceSeconds: 2.2
+  customerWalkOutSeconds: 3
+  customersBase: 3
+  reputationPerExtraCustomer: 10
+  customersRandomExtra: 2
+  foodChance: 0.67
+  minQuantity: 1
+  maxQuantity: 2
+  salesPerReputationPoint: 3
+  missedReputationPenalty: 1
   scorePerWin: 3
   moneyPerScorePoint: 100
   moneyScoreCap: 50

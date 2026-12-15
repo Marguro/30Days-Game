@@ -86,6 +86,57 @@ namespace ThirtyDays.Core
         public List<string> seenMonsters = new List<string>();
     }
 
+    public enum CustomerStage
+    {
+        /// <summary>Walking in from the entrance to a shelf.</summary>
+        Entering,
+        /// <summary>At the shelf, looking for something.</summary>
+        Browsing,
+        /// <summary>Walking out, with something or without.</summary>
+        Leaving
+    }
+
+    /// <summary>What a customer wants: one kind of product, a number of times.</summary>
+    [Serializable]
+    public class CustomerRequest
+    {
+        public ProductCategory wants;
+        public int quantity = 1;
+    }
+
+    /// <summary>A customer who is in the shop right now.</summary>
+    [Serializable]
+    public class ShopCustomer
+    {
+        public int id;
+        public CustomerRequest request = new CustomerRequest();
+        public CustomerStage stage;
+        /// <summary>Seconds spent in the current stage.</summary>
+        public float stageTime;
+        /// <summary>Set when leaving: what they took, or nothing.</summary>
+        public bool bought;
+        public string productId;
+        public int boughtQuantity;
+    }
+
+    /// <summary>The Opening phase in progress: who is still to come, who is in the shop, and the day's totals.</summary>
+    [Serializable]
+    public class ShopDayData
+    {
+        /// <summary>This Opening phase has its customers. False in every other phase.</summary>
+        public bool started;
+        /// <summary>Customers who have not come in yet, in order.</summary>
+        public List<CustomerRequest> queue = new List<CustomerRequest>();
+        public List<ShopCustomer> inShop = new List<ShopCustomer>();
+        /// <summary>Seconds until the next customer comes in.</summary>
+        public float nextArrival;
+        public int nextId = 1;
+        public int sold;
+        public int missed;
+        public int income;
+        public int reputationChange;
+    }
+
     [Serializable]
     public class VendorRelation
     {
@@ -162,6 +213,7 @@ namespace ThirtyDays.Core
         public List<string> flags = new List<string>();
         public List<EventRecord> firedEvents = new List<EventRecord>();
         public List<Countdown> countdowns = new List<Countdown>();
+        public ShopDayData shopDay = new ShopDayData();
 
         public int Day => day;
         public DayPhase Phase => phase;

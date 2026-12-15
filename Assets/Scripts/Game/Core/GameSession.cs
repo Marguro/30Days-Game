@@ -8,7 +8,8 @@ namespace ThirtyDays.Core
     /// </summary>
     public class GameSession
     {
-        public GameSession(RunState state, GameConfig config)
+        /// <param name="random">Picks the customers. Tests pass a seeded one.</param>
+        public GameSession(RunState state, GameConfig config, Random random = null)
         {
             State = state;
             Config = config;
@@ -16,10 +17,12 @@ namespace ThirtyDays.Core
             Energy = new EnergySystem(state, config);
             Days = new DayCycle(state, Energy);
             Shop = new ShopSystem(state, config, Days, Economy);
+            Customers = new CustomerQueue(state, config, Days, Economy, Shop, random ?? new Random());
 
             Economy.Changed += RaiseChanged;
             Energy.Changed += RaiseChanged;
             Shop.Changed += RaiseChanged;
+            Customers.Changed += RaiseChanged;
             Days.PhaseEntered += _ => RaiseChanged();
         }
 
@@ -29,6 +32,7 @@ namespace ThirtyDays.Core
         public Economy Economy { get; }
         public EnergySystem Energy { get; }
         public ShopSystem Shop { get; }
+        public CustomerQueue Customers { get; }
 
         /// <summary>Something in the run changed: redraw, and save soon.</summary>
         public event Action Changed;

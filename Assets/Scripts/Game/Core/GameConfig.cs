@@ -80,6 +80,34 @@ namespace ThirtyDays.Core
         [Tooltip("Everything the shop can sell. \"Fill all\" stocks the shelf in this order.")]
         public List<ProductDefinition> products = new List<ProductDefinition>();
 
+        [Header("Customers: time (seconds, like the web prototype)")]
+        [Tooltip("A new customer comes in this often.")]
+        [Min(0.1f)] public float customerArrivalSeconds = 1.7f;
+        [Tooltip("Time to walk from the entrance to a shelf.")]
+        [Min(0.1f)] public float customerWalkInSeconds = 3.5f;
+        [Tooltip("Time to look at the shelf before taking something.")]
+        [Min(0f)] public float customerBrowseSeconds = 0.6f;
+        [Tooltip("How long a customer waits at the shelf for what they want before giving up. Counted from arriving.")]
+        [Min(0.1f)] public float customerPatienceSeconds = 2.2f;
+        [Tooltip("Time to walk from the shelf out of the shop.")]
+        [Min(0.1f)] public float customerWalkOutSeconds = 3f;
+
+        [Header("Customers (one Opening phase)")]
+        [Tooltip("Customers every day, before reputation counts.")]
+        [Min(0)] public int customersBase = 3;
+        [Tooltip("One more customer for every this many reputation points.")]
+        [Min(1)] public int reputationPerExtraCustomer = 10;
+        [Tooltip("Up to this many more customers, at random.")]
+        [Min(0)] public int customersRandomExtra = 2;
+        [Tooltip("Chance that a customer wants food. Otherwise a potion.")]
+        [Range(0f, 1f)] public float foodChance = 0.67f;
+        [Min(1)] public int minQuantity = 1;
+        [Min(1)] public int maxQuantity = 2;
+        [Tooltip("Reputation +1 for every this many sales in a day.")]
+        [Min(1)] public int salesPerReputationPoint = 3;
+        [Tooltip("Reputation lost when a customer leaves with nothing.")]
+        [Min(0)] public int missedReputationPenalty = 1;
+
         [Header("Grade: reputation + wins x perWin + min(money / moneyPerPoint, moneyCap)")]
         public float scorePerWin = 3f;
         public float moneyPerScorePoint = 100f;

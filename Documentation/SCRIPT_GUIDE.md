@@ -344,3 +344,52 @@ Placeholder look: every item is an emoji (the product's `icon`), until real item
 - The Thai SDF font asset stores glyphs it drew at runtime, so it changes whenever you play. Expect it in `git status`.
 
 **Product pictures.** A product shows its `iconSprite` if one is set, otherwise its `icon` emoji. This applies on the shelves in the shop (`ShelfUnit`: a sprite is scaled down to fit `Sprite Box`, 0.4 × 0.4 units) and in the shelf window (`ShelfRowView`: the `Icon` image, or the `IconText` emoji label). To change the size of the picture on the shelf edit `Sprite Box` on the shelf units. To add art: import the PNG as a Sprite and drag it into the product asset.
+
+
+---
+
+## Customers and selling (`Core/CustomerQueue`, `Shop/ShopFloor`, `Shop/CustomerAgent`) — KAN-55
+
+**The flow.** When the Opening phase starts, the day's customers are lined up. One comes in every 1.7 seconds from the left, so **several are in the shop at once**. Each walks to a shelf, looks for 0.6 seconds, **takes what they want from the shelf by themselves**, pays, and walks out. The player does not serve anyone: the player keeps the shelf stocked. When the last customer has left the day moves to End of Day by itself, with a summary ("ปิดร้าน: ขายได้ 4 · พลาด 2 · รายได้ 136 · ชื่อเสียง -1"). This is how the web prototype worked.
+
+**Rules (numbers are in `GameConfig`, under Customers):**
+
+| Rule | Setting |
+|---|---|
+| Customers per day = base + reputation / N + random extra | `customersBase` 3, `reputationPerExtraCustomer` 10, `customersRandomExtra` 0..2 |
+| A customer wants food, otherwise a potion; how many | `foodChance` 0.67, `minQuantity`/`maxQuantity` 1..2 |
+| A new customer comes in every | `customerArrivalSeconds` 1.7 |
+| Walking in, looking, giving up, walking out | `customerWalkInSeconds` 3.5, `customerBrowseSeconds` 0.6, `customerPatienceSeconds` 2.2 (from arriving), `customerWalkOutSeconds` 3 |
+| Reputation +1 for every Nth sale in a day | `salesPerReputationPoint` 3 |
+| Reputation lost when a customer finds nothing | `missedReputationPenalty` 1 |
+
+- A customer takes one product of the kind they want, chosen at random among those on the shelf, at its `sellPrice`. They take `min(wanted, on the shelf)`. A partial sale still counts as a sale.
+- If the shelf has nothing they want, they wait until `customerPatienceSeconds` and then leave. That costs reputation. **Goods put on the shelf while they wait still sell.**
+- The shelf window **pauses the customers** while it is open (`GameManager.ShopPaused`), like the prototype, so there is time to restock.
+- You can't close the shop while customers are coming or inside ("ยังมีลูกค้าอยู่ รอให้ลูกค้าออกจากร้านก่อน"). This is a `DayCycle` blocker added by `CustomerQueue`.
+- Reputation 0 ends the run as usual. With a very low start reputation a few misses are enough.
+
+| Script | Does | Does not |
+|---|---|---|
+| `CustomerQueue` | The rules: lines up the customers, lets time pass (`Tick`), sells, pays money and reputation, ends the phase. `session.Customers` | Pictures |
+| `ShopDayData` / `ShopCustomer` (in `RunState`) | Who is still to come, who is in the shop (stage and time in it) and the day's totals. Saved, so Continue works in the middle of Opening. | Rules |
+| `GameManager.Update` | The clock: calls `Customers.Tick(Time.deltaTime)` unless `ShopPaused`. | Rules |
+| `ShopFloor` | One picture per customer in the shop. Places each from its stage and time: walking in, at the shelf, walking out. Never changes the queue. | Rules, time |
+| `CustomerAgent` | One customer picture and its bubble: what they look for (`🍲×2`), then what they took (the product's emoji or sprite), or `💭❌` when they found nothing. | |
+
+**Time.** Walking is a duration, not a distance. A customer is placed from `stage` and `stageTime`, so pausing, saving and loading need nothing special and the game doesn't depend on the pictures. If a scene has no `ShopFloor` the shop still works, just without pictures.
+
+**Scene.** `Character/Shop Floor` has `ShopFloor` and an inactive child `Customer Template`. Every customer is a copy of the template, tinted a different colour by its id. They appear at `Leader Entrance` (off screen left), walk to a random visible shelf, and leave the same way.
+
+| I want to… | Edit |
+|---|---|
+| Change how many customers come, what they want, the reputation rules | `GameConfig.asset` → Customers |
+| Make customers faster or more patient | `GameConfig.asset` → Customers: time |
+| Change the customer picture or bubble | `Character/Shop Floor/Customer Template` |
+| Change where they stand | `Shop Floor` → Stand Height, Stand Spread |
+| Test quickly | F1 "ของเข้าคลัง +2", open the shelf window, stock food, close it, press the phase button until Opening |
+
+**Traps.**
+- Only events (a customer comes, buys, gives up, leaves) are announced and saved; the passing of time alone is not. A save may therefore be up to one event old, which is fine.
+- Tests that walk through Opening without any customers set `customersBase = 0` (the PlayMode fixture does it for you). Otherwise the shop can't be closed.
+- `Main.unity` has the Message and Debug panels on top of the canvas, so windows don't hide messages.

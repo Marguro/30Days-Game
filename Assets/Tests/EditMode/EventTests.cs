@@ -26,6 +26,9 @@ namespace ThirtyDays.Tests
         public void SetUp()
         {
             config = ScriptableObject.CreateInstance<GameConfig>();
+            config.customersBase = 0; // these tests walk through Opening without serving anyone
+            config.customersRandomExtra = 0;
+            config.reputationPerExtraCustomer = 100000;
             session = new GameSession(RunState.CreateNew(config), config);
             events.Clear();
             fired.Clear();

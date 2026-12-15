@@ -53,6 +53,12 @@ namespace ThirtyDays.Flow
         private bool needsSave;
         private float lastAdvance = float.NegativeInfinity;
 
+        /// <summary>
+        /// While true the customers' time stands still, as in the web prototype when a window is open.
+        /// Set by the window that wants it, and reset whenever the game state changes.
+        /// </summary>
+        public bool ShopPaused { get; set; }
+
         public GameState State { get; private set; } = GameState.MainMenu;
         public GameConfig Config => config;
 
@@ -85,6 +91,13 @@ namespace ThirtyDays.Flow
                 needsSave = true;
 
             SaveIfNeeded();
+        }
+
+        // The customers' clock. A window that stops the shop sets ShopPaused.
+        private void Update()
+        {
+            if (State == GameState.Playing && !ShopPaused)
+                Session.Customers.Tick(Time.deltaTime);
         }
 
         private void OnApplicationPause(bool paused)
@@ -213,6 +226,12 @@ namespace ThirtyDays.Flow
                     EndRun(GameOutcome.Lose, "");
             };
 
+            session.Customers.Closed += summary =>
+            {
+                if (ReferenceEquals(Session, session))
+                    Show(summary.ToText());
+            };
+
             Events = new EventRunner(session, config.events, this, Show, isNewRun);
             SessionChanged?.Invoke();
         }
@@ -245,6 +264,7 @@ namespace ThirtyDays.Flow
                 return false;
 
             State = next;
+            ShopPaused = false;
             StateChanged?.Invoke(next);
             return true;
         }

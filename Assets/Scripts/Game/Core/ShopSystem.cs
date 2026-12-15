@@ -92,6 +92,16 @@ namespace ThirtyDays.Core
             return true;
         }
 
+        /// <summary>Takes goods off the shelf because they were sold. Returns how many were taken.</summary>
+        internal int RemoveFromShelf(string productId, int amount)
+        {
+            int taken = state.active ? Stacks.Take(state.inventory.shelf, productId, amount) : 0;
+            if (taken > 0)
+                Changed?.Invoke();
+
+            return taken;
+        }
+
         /// <summary>Fills the shelf with everything in the warehouse, in the order of GameConfig.products.</summary>
         public bool StockAll(out string message)
         {

@@ -110,12 +110,14 @@ namespace ThirtyDays.UI
             }
 
             isOpen = true;
+            game.ShopPaused = true; // customers wait while the shelf is being arranged
             Redraw();
         }
 
         private void Close()
         {
             isOpen = false;
+            game.ShopPaused = false;
             Redraw();
         }
 

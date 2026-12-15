@@ -16,6 +16,18 @@ namespace ThirtyDays.Shop
 
         [SerializeField] private ShelfUnit[] units;
 
+        /// <summary>The shelves in use at the current shop level, in order. Customers walk to these.</summary>
+        public IEnumerable<ShelfUnit> VisibleUnits
+        {
+            get
+            {
+                int level = game.Session != null ? game.Session.State.ShopLevel : 1;
+                foreach (ShelfUnit unit in units)
+                    if (unit.VisibleFromLevel <= level)
+                        yield return unit;
+            }
+        }
+
         protected override bool IsVisible(GameState state) => state == GameState.Playing;
 
         protected override void Draw()
