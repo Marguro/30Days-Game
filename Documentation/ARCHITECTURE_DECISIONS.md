@@ -38,3 +38,14 @@ Status values: **Proposed**, **Accepted**, **Replaced**.
 ## ADR-008 Best record ranking
 - **Status:** Accepted
 - **Decision:** win over loss, then score (grade formula), then days.
+
+## ADR-009 The shop is scene objects; views only read the run
+- **Status:** Accepted (KAN-47)
+- **Context:** the shop (background, player, counter, shelves, visitors) must be separate from the UI.
+- **Decision:** the shop is sprites under `=== ENVIRONMENT ===`. `ShelvesView` extends `ScreenView` and only reads `RunState`; `CustomerWalker` only moves. Rules for stocking, upgrading and selling go in `Core` (KAN-56, KAN-55) and the views redraw from `GameSession.Changed`.
+- **Consequences:** art can be replaced in the scene without code changes. The run data (`inventory.shelf`, `shopLevel`) is unchanged, so saves are not affected.
+
+## ADR-010 Products are assets; ShopSystem owns the shelf and shop level
+- **Status:** Accepted (KAN-56)
+- **Decision:** goods are `ProductDefinition` assets listed in `GameConfig.products`; the run only stores IDs and counts (`Stack`). `ShopSystem` is the single writer of `inventory.shelf` and `shopLevel`. Capacity, upgrade prices and allowed phases are `GameConfig` data. `GameConfig.maxShopLevel` was removed in favour of `shelfCapacity.Length`, so there is one source of truth.
+- **Consequences:** a new product or a new shop level needs no code. A deleted product leaves its ID in old saves and is shown as 📦. Selling (KAN-55) takes prices from `ProductDefinition.sellPrice`. The Debug panel still writes `inventory.warehouse` directly until cooking exists.

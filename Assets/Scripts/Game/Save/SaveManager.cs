@@ -154,7 +154,7 @@ namespace ThirtyDays.Save
             state.reputation = Math.Min(state.reputation, config.maxReputation);
             state.peakReputation = Math.Max(state.peakReputation, state.reputation);
             state.kitchenLevel = Mathf.Clamp(state.kitchenLevel, 1, config.MaxKitchenLevel);
-            state.shopLevel = Mathf.Clamp(state.shopLevel, 1, config.maxShopLevel);
+            state.shopLevel = Mathf.Clamp(state.shopLevel, 1, config.MaxShopLevel);
             state.energy = Mathf.Clamp(state.energy, 0, config.MaxEnergy(state.kitchenLevel));
         }
     }

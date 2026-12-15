@@ -58,7 +58,8 @@ namespace ThirtyDays.UI
                 watched.Changed += Redraw;
         }
 
-        private void Redraw()
+        /// <summary>Draws again now. Views call it when something other than the game changes, such as opening a window.</summary>
+        protected void Redraw()
         {
             bool visible = IsVisible(game.State);
             content.SetActive(visible);

@@ -69,7 +69,16 @@ namespace ThirtyDays.Core
         public int[] kitchenUpgradeCosts = { 200, 450, 900 };
 
         [Header("Shop")]
-        [Min(1)] public int maxShopLevel = 3;
+        [Tooltip("Shelf slots at each shop level, level 1 first. The number of rows is the highest shop level.")]
+        public int[] shelfCapacity = { 10, 16, 24 };
+        [Tooltip("Price of going from level 1 to 2, 2 to 3, and so on.")]
+        public int[] shopUpgradeCosts = { 250, 600 };
+        [Tooltip("Phases in which goods can be put on the shelf or taken off it.")]
+        public PhaseMask stockPhases = PhaseMask.Preparation | PhaseMask.Opening;
+        [Tooltip("Phases in which the shop can be upgraded.")]
+        public PhaseMask upgradePhases = PhaseMask.Preparation;
+        [Tooltip("Everything the shop can sell. \"Fill all\" stocks the shelf in this order.")]
+        public List<ProductDefinition> products = new List<ProductDefinition>();
 
         [Header("Grade: reputation + wins x perWin + min(money / moneyPerPoint, moneyCap)")]
         public float scorePerWin = 3f;
@@ -107,6 +116,19 @@ namespace ThirtyDays.Core
         public PhaseInfo Phase(DayPhase phase) => phases[(int)phase];
 
         public ActivityDefinition FindActivity(string id) => activities.Find(activity => activity.id == id);
+
+        public ProductDefinition FindProduct(string id) => products.Find(product => product != null && product.id == id);
+
+        public int MaxShopLevel => shelfCapacity.Length;
+
+        public int ShelfCapacity(int shopLevel) => shelfCapacity[Mathf.Clamp(shopLevel, 1, MaxShopLevel) - 1];
+
+        /// <summary>Price of leaving <paramref name="shopLevel"/> for the next one. 0 if there is no next level.</summary>
+        public int ShopUpgradeCost(int shopLevel)
+        {
+            int index = shopLevel - 1;
+            return index >= 0 && index < shopUpgradeCosts.Length ? shopUpgradeCosts[index] : 0;
+        }
 
         public int MaxKitchenLevel => energyPerKitchenLevel.Length;
 

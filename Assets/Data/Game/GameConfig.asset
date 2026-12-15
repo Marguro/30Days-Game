@@ -18,7 +18,28 @@ MonoBehaviour:
   startPhase: 1
   energyPerKitchenLevel: 06000000090000000c00000010000000i
   kitchenUpgradeCosts: c8000000c201000084030000i
-  maxShopLevel: 3
+  shelfCapacity: 0a0000001000000018000000i
+  shopUpgradeCosts: fa00000058020000i
+  stockPhases: 6
+  upgradePhases: 2
+  products:
+  - {fileID: 11400000, guid: a4980a9e8fb10b3469604e1943ae57f0, type: 2}
+  - {fileID: 11400000, guid: 3d989fb8a1b774a4283e14a06161e297, type: 2}
+  - {fileID: 11400000, guid: febf77c1be277844ea95cd91e26b5e52, type: 2}
+  - {fileID: 11400000, guid: 925b4dfb20d34d0498ce66bad07f453a, type: 2}
+  - {fileID: 11400000, guid: b756ce7ee18a3eb4896ba96d92c26069, type: 2}
+  - {fileID: 11400000, guid: 1fb9b0f974d8cb2488b929ad3aeb684d, type: 2}
+  - {fileID: 11400000, guid: 69ac77b3a727e8447a60016d630a6522, type: 2}
+  - {fileID: 11400000, guid: 0bc295375d3db11468ba15a89b47dbf5, type: 2}
+  - {fileID: 11400000, guid: 1be77e22710340142883b38dee09749a, type: 2}
+  - {fileID: 11400000, guid: 6c4f18bf07934fa4e9dd6e295c9a8b6a, type: 2}
+  - {fileID: 11400000, guid: f32972e3fcbca5a4fb320ecaa7cf069f, type: 2}
+  - {fileID: 11400000, guid: 7dcb7eb45fd5e4042805a6c9c85d2e03, type: 2}
+  - {fileID: 11400000, guid: 7b99cca094cbed44b83c2ae193f860ec, type: 2}
+  - {fileID: 11400000, guid: dec980b2a5c386740a309e3d1da16517, type: 2}
+  - {fileID: 11400000, guid: 76d754fae7291e541838c95bb05c7626, type: 2}
+  - {fileID: 11400000, guid: bbcc7cc8e61ed7944a7c28ca39356580, type: 2}
+  - {fileID: 11400000, guid: ea431daa3ee950142852bf0fe8745802, type: 2}
   scorePerWin: 3
   moneyPerScorePoint: 100
   moneyScoreCap: 50

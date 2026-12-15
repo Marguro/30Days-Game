@@ -260,3 +260,87 @@ An event can start a countdown that the HUD shows under the top bar.
 - Saved in `RunState.countdowns`. Text is in `HudView.Countdowns`; the position is the `Countdown` object under `UI/HUD/Content` in `Main.unity`.
 
 The boss fight itself is not built; the countdown only counts and can trigger another event.
+
+---
+
+## Shop scene (`Shop/`) — KAN-47, part of KAN-44
+
+The shop you see is **objects in the scene** under `=== ENVIRONMENT ===`, separate from the UI canvas (`MainCanvas`, under `=== UI ===`). Art is from `Assets/Sprites/InProduction`.
+
+```
+=== ENVIRONMENT ===
+  Bg/ShopBg                       background
+  Character/Player                the player, stands still behind the counter
+  Character/Leader                the party leader (placeholder: Customer.png)
+  Character/Leader Entrance       where the leader appears, off screen LEFT
+  Character/Leader Counter Spot   where the leader stops, on the rug
+  Furniture/Table (+Star)         the counter, drawn over the player
+  Furniture/Shelves/Units/Shelf 1..5
+```
+
+Drawing order uses the sorting layer `PlayableArea`: Player 0, Table 1, Star 2, Leader 3. Shelves are 0 and their item icons 1.
+
+| Script | Does | Does not |
+|---|---|---|
+| `ShelvesView` | Shows the shelf units for the current shop level and what is on them. Redraws when the run changes (same base class as the UI views). | Change the shelf. |
+| `ShelfUnit` | One shelf: a grid of item emoji (3 columns × 4 rows = 12 slots, like the prototype). `Visible From Level` says from which shop level it exists (1, 2, 2, 3, 3 = 1, 3, 5 shelves). | Know any rules. |
+| `ShelfLayout` | Plain C#. Deals the items out one shelf at a time. Tested in EditMode. | Anything with scenes. |
+| `CustomerWalker` | A visitor that walks in, stops in front of the counter, walks out. `WalkToCounter()`, `WalkOut()`, events `Arrived`, `Left`. Reused later for customers who buy (KAN-55). | Decide who visits or why. |
+| `LeaderVisit` | The leader walks in when the **Delivery** phase starts and out when it ends. A run loaded during Delivery shows the leader already there. | What the leader says or takes. |
+
+Placeholder look: every item is an emoji (the product's `icon`), until real item art exists.
+
+**Change it:**
+
+| I want to… | Edit |
+|---|---|
+| Move or add a shelf | Move a `Shelf N` object. A new one: copy a shelf, set `Visible From Level` and add it to the list on `Shelves`. |
+| Change where items sit on a shelf | `ShelfUnit` → Item grid fields |
+| Change where the leader stands or enters | Move `Leader Counter Spot` or `Leader Entrance` |
+| Change walking speed | `Leader` → `CustomerWalker` speeds (units per second) |
+| Use a picture instead of an emoji for a product | Drag a sprite into the product asset's `Icon Sprite`. Empty = the emoji is used |
+
+**Debug button (F1 panel):** "ของเข้าคลัง +2" puts 2 of the next product in the warehouse, as cooking will later. See the shelf section below.
+
+**Trap:** `=== UI ===` is switched off in `Main.unity` right now, so the whole canvas is hidden when you press Play. Switch it back on to play. The PlayMode tests also need it on.
+
+---
+
+## Shelf, products and shop upgrade (`Core/ShopSystem`, `UI/ShelfPanelView`) — KAN-56
+
+**Where the goods are.** Finished goods live in `RunState.inventory.warehouse` (the bag) and `inventory.shelf`. Both are lists of `Stack { id, count }`; the `Stacks` helper adds, counts and takes. Nothing makes goods yet (cooking comes later), so the F1 button "ของเข้าคลัง +2" is the only way to get some.
+
+| Script | Does |
+|---|---|
+| `ProductDefinition` | One product: `id`, `displayName`, `icon` (an emoji), `iconSprite` (optional picture), `category` (Food/Potion), `sellPrice`. A new product = a new asset in `Assets/Data/Products`, added to `GameConfig.products`. 17 exist, copied from the web prototype. |
+| `ShopSystem` | The only writer of the shelf and the shop level. `TryStock`, `TryUnstock`, `StockAll` ("fill all"), `TryUpgrade`. Every refusal returns a short Thai message. `session.Shop` |
+| `ShelfPanelView` | The window. One row per product that is in the warehouse or on the shelf, with -1, +1, +5. Also "เติมทั้งหมด", the upgrade button and ปิด (or Esc). Sends requests to `ShopSystem` and shows its message. |
+| `ShelfRowView` | One row of that window. |
+
+**Rules (numbers are in `GameConfig`, under Shop):**
+- Shelf slots per level: 10 / 16 / 24 (`shelfCapacity`). The highest shop level is the number of entries.
+- Upgrade price: 250 (1 to 2), 600 (2 to 3) (`shopUpgradeCosts`). The top level shows "ร้านใหญ่สุดแล้ว".
+- The shelf can be changed in Preparation and Opening (`stockPhases`). The upgrade only in Preparation (`upgradePhases`). Otherwise a message such as "ยังไม่สามารถจัดชั้นวางได้ในช่วงเช้า".
+- "Fill all" stocks in the order of `GameConfig.products`.
+- Unsold goods stay on the shelf overnight (nothing clears the shelf).
+
+**Open the window:** the "📦 ชั้นวาง" button next to the phase button. It refuses outside the stocking phases.
+
+| I want to… | Edit |
+|---|---|
+| Change capacity or upgrade price | `GameConfig.asset` → Shop |
+| Add a shop level | Add one number to both `shelfCapacity` and one to `shopUpgradeCosts`, and add a shelf with the matching `Visible From Level` in the scene |
+| Change which phases allow stocking or upgrading | `GameConfig.asset` → Stock Phases, Upgrade Phases |
+| Add a product | Create a Product asset, add it to `GameConfig.products` |
+| Change the order of "fill all" | The order of `GameConfig.products` |
+| Change window text | `ShelfPanelView.Draw`, `ShopSystem` (messages) |
+
+**Emoji.** Emoji need a font that has them. `Assets/Fonts/NotoEmoji.ttf` (Noto Emoji, open licence, one colour) is a fallback of the Thai font asset, so any text can hold emoji. Real colour emoji or art would replace this.
+
+**Traps.**
+- The shop level lives in `RunState.shopLevel`; only `ShopSystem` should change it. The old debug "ระดับร้าน +1" is gone.
+- `GameConfig.maxShopLevel` was removed. The highest level is now `shelfCapacity.Length`. An old `GameConfig.asset` just ignores the leftover value.
+- `MainSceneBuilder` builds the UI (including the shelf window) but not the shop objects (they are hand-made in `Main.unity`).
+- The Thai SDF font asset stores glyphs it drew at runtime, so it changes whenever you play. Expect it in `git status`.
+
+**Product pictures.** A product shows its `iconSprite` if one is set, otherwise its `icon` emoji. This applies on the shelves in the shop (`ShelfUnit`: a sprite is scaled down to fit `Sprite Box`, 0.4 × 0.4 units) and in the shelf window (`ShelfRowView`: the `Icon` image, or the `IconText` emoji label). To change the size of the picture on the shelf edit `Sprite Box` on the shelf units. To add art: import the PNG as a Sprite and drag it into the product asset.

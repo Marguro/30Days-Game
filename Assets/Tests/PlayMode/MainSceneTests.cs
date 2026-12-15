@@ -16,6 +16,10 @@ namespace ThirtyDays.Tests
     {
         private string folder;
         private GameManager game;
+        private GameConfig config;
+        private DayPhase savedStartPhase;
+        private readonly System.Collections.Generic.List<ThirtyDays.Events.GameEvent> savedEvents =
+            new System.Collections.Generic.List<ThirtyDays.Events.GameEvent>();
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -23,11 +27,24 @@ namespace ThirtyDays.Tests
             folder = Path.Combine(Path.GetTempPath(), "thirtydays-tests", Path.GetRandomFileName());
             GameManager.SaveDirectoryOverride = folder;
             yield return Reopen();
+
+            // The designers tune the real config (start phase, story events). These tests need known values,
+            // so they set them here and put the designers' values back afterwards.
+            config = game.Config;
+            savedStartPhase = config.startPhase;
+            savedEvents.Clear();
+            savedEvents.AddRange(config.events);
+            config.startPhase = DayPhase.Delivery;
+            config.events.Clear();
         }
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            config.startPhase = savedStartPhase;
+            config.events.Clear();
+            config.events.AddRange(savedEvents);
+            Time.timeScale = 1f;
             yield return SceneManager.LoadSceneAsync("Main");
             GameManager.SaveDirectoryOverride = null;
             if (Directory.Exists(folder))
@@ -44,7 +61,7 @@ namespace ThirtyDays.Tests
 
         private static Transform Find(string path)
         {
-            Transform found = GameObject.Find("UI").transform.Find(path);
+            Transform found = GameObject.Find("MainCanvas").transform.Find(path);
             Assert.IsNotNull(found, path);
             return found;
         }
@@ -64,6 +81,240 @@ namespace ThirtyDays.Tests
         {
             Click("PhaseAction/Content/PhaseButton");
             yield return new WaitForSecondsRealtime(game.Config.advanceCooldownSeconds + 0.05f);
+        }
+
+        private static Transform Environment(string path)
+        {
+            Transform found = GameObject.Find("=== ENVIRONMENT ===").transform.Find(path);
+            Assert.IsNotNull(found, path);
+            return found;
+        }
+
+        private static int ShownItems(string shelf)
+        {
+            int shown = 0;
+            foreach (Transform item in Environment("Furniture/Shelves/Units/" + shelf))
+                if (item.gameObject.activeSelf)
+                    shown++;
+
+            return shown;
+        }
+
+        private static string ShelfIcon(string shelf, int slot) =>
+            Environment($"Furniture/Shelves/Units/{shelf}/Item {slot}/Emoji").GetComponent<TMP_Text>().text;
+
+        private const string ShelfWindow = "Shelf/Content/Window/";
+
+        private static string Row(string id, string button) => $"{ShelfWindow}Scroll/Viewport/Rows/{id}/{button}";
+
+        private IEnumerator ReachPreparation()
+        {
+            game.NewGame();
+            yield return PressPhaseButton();
+            Assert.AreEqual(DayPhase.Preparation, game.Session.Days.Phase);
+        }
+
+        [UnityTest]
+        public IEnumerator ShelfWindowIsRefusedOutsideThePreparationAndOpeningPhases()
+        {
+            game.NewGame();
+            Click("PhaseAction/Content/ShelfButton");
+            yield return null;
+
+            Assert.IsFalse(Find("Shelf/Content").gameObject.activeSelf);
+            Assert.AreEqual("ยังไม่สามารถจัดชั้นวางได้ในช่วงเช้า", Text("Message/Content/Text"));
+        }
+
+        [UnityTest]
+        public IEnumerator StockingTheShelfShowsTheGoodsInTheShop()
+        {
+            yield return ReachPreparation();
+            Assert.IsTrue(Environment("Furniture/Shelves/Units/Shelf 1").gameObject.activeSelf);
+            Assert.IsFalse(Environment("Furniture/Shelves/Units/Shelf 2").gameObject.activeSelf);
+
+            // Two stew, then two porridge, into the warehouse.
+            ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+            ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+
+            Click("PhaseAction/Content/ShelfButton");
+            Assert.IsTrue(Find("Shelf/Content").gameObject.activeSelf);
+            Assert.AreEqual("📦 ชั้นวาง 0/10", Text(ShelfWindow + "Title"));
+            Assert.AreEqual("สตูว์เนื้อผัก", Text(Row("stew", "Name")));
+            Assert.AreEqual("🍲", Text(Row("stew", "IconText")));
+            Assert.IsFalse(Find(Row("stew", "Icon")).gameObject.activeSelf);
+            Assert.AreEqual("คลัง 2  ชั้น 0", Text(Row("stew", "Amount")));
+
+            Click(Row("stew", "addOneButton"));
+            Assert.AreEqual("📦 ชั้นวาง 1/10", Text(ShelfWindow + "Title"));
+            Assert.AreEqual("คลัง 1  ชั้น 1", Text(Row("stew", "Amount")));
+            Assert.AreEqual("🍲", ShelfIcon("Shelf 1", 0));
+            Assert.AreEqual(1, ShownItems("Shelf 1"));
+
+            Click(ShelfWindow + "FillAllButton");
+            Assert.AreEqual("📦 ชั้นวาง 4/10", Text(ShelfWindow + "Title"));
+            Assert.AreEqual(4, ShownItems("Shelf 1"));
+            Assert.AreEqual("🍲", ShelfIcon("Shelf 1", 0));
+            Assert.AreEqual("🥣", ShelfIcon("Shelf 1", 2));
+
+            Click(Row("stew", "removeButton"));
+            Assert.AreEqual(3, ShownItems("Shelf 1"));
+
+            Click(ShelfWindow + "CloseButton");
+            Assert.IsFalse(Find("Shelf/Content").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator AProductSpriteReplacesItsEmoji()
+        {
+            var stew = game.Config.FindProduct("stew");
+            Sprite original = stew.iconSprite;
+            var texture = new Texture2D(40, 20);
+            stew.iconSprite = Sprite.Create(texture, new Rect(0, 0, 40, 20), new Vector2(0.5f, 0.5f), 100f);
+            try
+            {
+                yield return ReachPreparation();
+                ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+                Click("PhaseAction/Content/ShelfButton");
+                Click(Row("stew", "addOneButton"));
+
+                // The window: the picture instead of the emoji.
+                Assert.IsTrue(Find(Row("stew", "Icon")).gameObject.activeSelf);
+                Assert.AreSame(stew.iconSprite, Find(Row("stew", "Icon")).GetComponent<Image>().sprite);
+                Assert.IsFalse(Find(Row("stew", "IconText")).gameObject.activeSelf);
+
+                // The shop: the picture too, scaled to fit the slot, and the emoji is hidden.
+                Transform slot = Environment("Furniture/Shelves/Units/Shelf 1/Item 0");
+                Assert.IsTrue(slot.gameObject.activeSelf);
+                Assert.IsTrue(slot.Find("Sprite").gameObject.activeSelf);
+                Assert.IsFalse(slot.Find("Emoji").gameObject.activeSelf);
+                Assert.AreSame(stew.iconSprite, slot.Find("Sprite").GetComponent<SpriteRenderer>().sprite);
+                Assert.AreEqual(0.4f, slot.Find("Sprite").GetComponent<SpriteRenderer>().bounds.size.x, 0.01f);
+
+                // A product without a sprite still shows its emoji.
+                game.Session.Shop.TryUnstock("stew", 1, out _);
+                ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+                game.Session.Shop.TryStock("porridge", 1, out _);
+                Assert.IsTrue(Environment("Furniture/Shelves/Units/Shelf 1/Item 0/Emoji").gameObject.activeSelf);
+                Assert.AreEqual("🥣", ShelfIcon("Shelf 1", 0));
+            }
+            finally
+            {
+                stew.iconSprite = original;
+                Object.Destroy(texture);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FullShelfRefusesMoreGoods()
+        {
+            yield return ReachPreparation();
+            for (int i = 0; i < 12; i++)
+                ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+
+            Click("PhaseAction/Content/ShelfButton");
+            Click(ShelfWindow + "FillAllButton");
+            Assert.AreEqual(10, game.Session.Shop.Used);
+            Assert.IsFalse(ButtonAt(ShelfWindow + "FillAllButton").interactable);
+            yield return null;
+            Assert.AreEqual("เติมชั้น +10", Text("Message/Content/Text"));
+        }
+
+        [UnityTest]
+        public IEnumerator UpgradingTheShopFromTheWindowGrowsTheShelves()
+        {
+            yield return ReachPreparation();
+            Click("PhaseAction/Content/ShelfButton");
+
+            Assert.AreEqual("ขยายร้าน (250 💰)", Text(ShelfWindow + "UpgradeButton/Label"));
+            Assert.IsFalse(ButtonAt(ShelfWindow + "UpgradeButton").interactable, "150 gold is not enough");
+
+            game.Session.Economy.AddMoney(500);
+            Click(ShelfWindow + "UpgradeButton");
+            Assert.AreEqual(2, game.Session.Shop.Level);
+            Assert.AreEqual(400, game.Session.Economy.Money);
+            Assert.AreEqual("ระดับร้าน 2/3 · ชั้นวางจุได้ 16 ช่อง", Text(ShelfWindow + "UpgradeText"));
+            Assert.IsTrue(Environment("Furniture/Shelves/Units/Shelf 3").gameObject.activeSelf);
+            Assert.IsFalse(Environment("Furniture/Shelves/Units/Shelf 4").gameObject.activeSelf);
+            Assert.IsFalse(ButtonAt(ShelfWindow + "UpgradeButton").interactable, "400 gold is not enough for 600");
+
+            game.Session.Economy.AddMoney(500);
+            Click(ShelfWindow + "UpgradeButton");
+            Assert.AreEqual(3, game.Session.Shop.Level);
+            Assert.IsTrue(Environment("Furniture/Shelves/Units/Shelf 5").gameObject.activeSelf);
+            Assert.AreEqual("ร้านใหญ่สุดแล้ว", Text(ShelfWindow + "UpgradeButton/Label"));
+            Assert.IsFalse(ButtonAt(ShelfWindow + "UpgradeButton").interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator TheShelfSurvivesContinue()
+        {
+            yield return ReachPreparation();
+            ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+            game.Session.Shop.TryStock("stew", 2, out _);
+            game.Session.Economy.AddMoney(500);
+            game.Session.Shop.TryUpgrade(out _);
+            yield return null;
+
+            game.ReturnToMenu();
+            yield return Reopen();
+            game.ContinueGame();
+            yield return null;
+
+            Assert.AreEqual(2, game.Session.Shop.Level);
+            Assert.AreEqual(2, game.Session.Shop.OnShelf("stew"));
+            Assert.AreEqual(2, ShownItems("Shelf 1") + ShownItems("Shelf 2") + ShownItems("Shelf 3"));
+        }
+
+
+        private static IEnumerator Until(System.Func<bool> done, string what)
+        {
+            float end = Time.realtimeSinceStartup + 10f;
+            while (!done() && Time.realtimeSinceStartup < end)
+                yield return null;
+
+            Assert.IsTrue(done(), what);
+        }
+
+        [UnityTest]
+        public IEnumerator PartyLeaderWalksInAtDeliveryAndOutWhenItEnds()
+        {
+            var leader = Object.FindAnyObjectByType<ThirtyDays.Shop.CustomerWalker>();
+            var picture = leader.GetComponent<SpriteRenderer>();
+            Assert.AreEqual(ThirtyDays.Shop.WalkerState.Away, leader.State);
+            Assert.IsFalse(picture.enabled);
+
+            game.NewGame();
+            Assert.AreEqual(ThirtyDays.Shop.WalkerState.AtCounter, leader.State);
+            Assert.IsTrue(picture.enabled);
+
+            try
+            {
+                // Checked straight after the press, before the walk has had time to finish.
+                Click("PhaseAction/Content/PhaseButton");
+                Assert.AreEqual(ThirtyDays.Shop.WalkerState.Leaving, leader.State);
+                yield return new WaitForSecondsRealtime(game.Config.advanceCooldownSeconds + 0.05f);
+
+                Time.timeScale = 40f;
+                yield return Until(() => leader.State == ThirtyDays.Shop.WalkerState.Away, "leader leaves");
+                Time.timeScale = 1f;
+                Assert.IsFalse(picture.enabled);
+
+                // Preparation, Opening, End of day, Night.
+                for (int i = 0; i < 3; i++)
+                    yield return PressPhaseButton();
+
+                Click("PhaseAction/Content/PhaseButton");
+                Assert.AreEqual(DayPhase.Delivery, game.Session.Days.Phase);
+                Assert.AreEqual(ThirtyDays.Shop.WalkerState.Arriving, leader.State);
+                Assert.IsTrue(picture.enabled);
+
+                Time.timeScale = 40f;
+                yield return Until(() => leader.State == ThirtyDays.Shop.WalkerState.AtCounter, "leader arrives");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
         }
 
         [UnityTest]
