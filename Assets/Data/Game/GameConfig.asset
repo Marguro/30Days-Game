@@ -15,7 +15,7 @@ MonoBehaviour:
   startMoney: 150
   startReputation: 1
   maxReputation: 100
-  startPhase: 0
+  startPhase: 1
   energyPerKitchenLevel: 06000000090000000c00000010000000i
   kitchenUpgradeCosts: c8000000c201000084030000i
   maxShopLevel: 3

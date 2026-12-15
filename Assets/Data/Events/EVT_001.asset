@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EVT_001
   m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Events.GameEvent
   id: EVT_001
-  enabled: 0
+  enabled: 1
   conditions:
     match: 0
     groups:
