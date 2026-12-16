@@ -91,9 +91,10 @@ namespace Scrolls
             mesh.SetTriangles(triangles, 0);
         }
 
-        // Only changes this line. Changing the material would change every object that uses it.
-        private void SetColor(Color color)
+        /// <summary>Changes the color without drawing the line again. Only this line changes.</summary>
+        public void SetColor(Color color)
         {
+            // Changing the material would change every object that uses it.
             var properties = new MaterialPropertyBlock();
             properties.SetColor(ColorId, color);
             GetComponent<MeshRenderer>().SetPropertyBlock(properties);

@@ -336,6 +336,59 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &3719912755244096254
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1168076198820323899}
+  - component: {fileID: 8670480566082444028}
+  m_Layer: 0
+  m_Name: Inks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1168076198820323899
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3719912755244096254}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4675902911871957989}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8670480566082444028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3719912755244096254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0bd90cf92635d140aaffef993628443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.InkBag
+  inks:
+  - ink: {fileID: 11400000, guid: b213aaf121ac0f545972d9307ac89456, type: 2}
+    count: 4
+  - ink: {fileID: 11400000, guid: 736298d5c9d48644baca7fbfee49f2b8, type: 2}
+    count: 0
+  - ink: {fileID: 11400000, guid: bb1eba6424dab9240ac3dcdb1c56a612, type: 2}
+    count: 0
+  - ink: {fileID: 11400000, guid: db043577046acdc4b9515139acaa9e4d, type: 2}
+    count: 0
 --- !u!1 &4432794426926639748
 GameObject:
   m_ObjectHideFlags: 0
@@ -529,6 +582,7 @@ MonoBehaviour:
   picker: {fileID: 6174775690565534123}
   drawer: {fileID: 4157660250512718406}
   score: {fileID: 1234913457078358046}
+  inkBag: {fileID: 8670480566082444028}
 --- !u!1 &7791680964664032303
 GameObject:
   m_ObjectHideFlags: 0
@@ -721,6 +775,7 @@ Transform:
   - {fileID: 6565070935410578}
   - {fileID: 3256341637710490769}
   - {fileID: 6646638607417250684}
+  - {fileID: 1168076198820323899}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3590459727713132328

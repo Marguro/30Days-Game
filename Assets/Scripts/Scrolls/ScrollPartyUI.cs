@@ -94,10 +94,12 @@ namespace Scrolls
                     return "Scroll is full";
                 case SealState.CantMix:
                     return "Pick another type";
+                case SealState.NoInk:
+                    return "No ink";
                 case SealState.AccuracyTooLow:
                     return $"Needs {party.MinimumAccuracy}%";
                 default:
-                    return "Ready";
+                    return "Uses 1 ink";
             }
         }
     }

@@ -11,12 +11,13 @@ namespace Scrolls
         NothingDrawn,
         ScrollFull,
         CantMix,
+        NoInk,
         AccuracyTooLow
     }
 
     /// <summary>
     /// The characters who need scrolls, and which one the player is writing for.
-    /// Sealing puts the drawn spell on that character's scroll.
+    /// Sealing puts the drawn spell on that character's scroll and uses 1 ink.
     /// </summary>
     public class ScrollParty : MonoBehaviour
     {
@@ -33,10 +34,11 @@ namespace Scrolls
         [SerializeField] private SpellPicker picker;
         [SerializeField] private ScrollDrawer drawer;
         [SerializeField] private ScrollScore score;
+        [SerializeField] private InkBag inkBag;
 
         private readonly List<ScrollCharacter> characters = new List<ScrollCharacter>();
 
-        /// <summary>The character, a scroll or the drawing changed, so the screen has to be updated.</summary>
+        /// <summary>The character, a scroll, the ink or the drawing changed, so the screen has to be updated.</summary>
         public event Action Changed;
 
         /// <summary>A spell was just put on a scroll.</summary>
@@ -65,11 +67,18 @@ namespace Scrolls
         private void OnEnable()
         {
             score.ScoreChanged += SendChanged;
+            inkBag.Changed += UseInk;
         }
 
         private void OnDisable()
         {
             score.ScoreChanged -= SendChanged;
+            inkBag.Changed -= UseInk;
+        }
+
+        private void Start()
+        {
+            UseInk();
         }
 
         public void PickCharacter(ScrollCharacter character)
@@ -86,6 +95,9 @@ namespace Scrolls
             if (!Current.CanMix(picker.Type))
                 return SealState.CantMix;
 
+            if (!inkBag.HasPickedInk)
+                return SealState.NoInk;
+
             if (drawer.Points.Count == 0)
                 return SealState.NothingDrawn;
 
@@ -101,12 +113,22 @@ namespace Scrolls
             if (GetSealState() != SealState.Ready)
                 return;
 
-            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, score.Total);
+            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, inkBag.Picked, score.Total);
             Current.AddSpell(spell);
+            inkBag.UsePicked();
 
             // This also sends Changed, because the score goes back to 0.
             drawer.Clear();
             SpellSealed?.Invoke(spell);
+        }
+
+        // The drawing gets the color of the picked ink.
+        private void UseInk()
+        {
+            if (inkBag.Picked != null)
+                drawer.SetInkColor(inkBag.Picked.color);
+
+            SendChanged();
         }
 
         private void SendChanged()

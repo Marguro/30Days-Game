@@ -14,8 +14,6 @@ namespace Scrolls
         [Header("Ink")]
         [Tooltip("A change here is used for the next line.")]
         [SerializeField, Min(0.01f)] private float inkWidth = 0.18f;
-        [Tooltip("It can't be see-through. A change here is used for the next line.")]
-        [SerializeField, ColorUsage(false)] private Color inkColor = Color.black;
 
         [Header("Paper")]
         [Tooltip("The part of the paper the player can draw on. It is the yellow box in the Scene view.")]
@@ -37,6 +35,7 @@ namespace Scrolls
         // The line the player is drawing now, or null.
         private RoundLine currentLine;
         private bool hasNewPoints;
+        private Color inkColor = Color.black;
 
         /// <summary>A line was finished, or everything was removed.</summary>
         public event Action DrawingChanged;
@@ -63,6 +62,14 @@ namespace Scrolls
         {
             if (hasNewPoints)
                 DrawCurrentLine();
+        }
+
+        /// <summary>Changes the color of everything on the paper, and of the next lines.</summary>
+        public void SetInkColor(Color color)
+        {
+            inkColor = color;
+            foreach (RoundLine line in lines)
+                line.SetColor(color);
         }
 
         /// <summary>Removes everything the player has drawn.</summary>
