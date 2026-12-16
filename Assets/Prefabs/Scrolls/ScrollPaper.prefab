@@ -195,6 +195,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 142ca773c21e468439e162ca20c57dab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.RoundLine
+--- !u!1 &2643760951395830718
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6565070935410578}
+  - component: {fileID: 1234913457078358046}
+  m_Layer: 0
+  m_Name: Score
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6565070935410578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2643760951395830718}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4675902911871957989}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1234913457078358046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2643760951395830718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a82bd25e48eb37242b448bb93172276e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollScore
+  fullScoreDistance: 0.03
+  noScoreDistance: 0.25
+  coverDistance: 0.15
+  guide: {fileID: 4385372309588982243}
+  drawer: {fileID: 4157660250512718406}
 --- !u!1 &3326324857686103808
 GameObject:
   m_ObjectHideFlags: 0
@@ -570,6 +619,7 @@ Transform:
   - {fileID: 5278411438461848707}
   - {fileID: 6618522154741887330}
   - {fileID: 6004105011008163117}
+  - {fileID: 6565070935410578}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9104640025900642922

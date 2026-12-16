@@ -1042,6 +1042,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 862404095952893377, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: score
+      value: 
+      objectReference: {fileID: 2138663161587519046}
+    - target: {fileID: 1091603338928314589, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279771962
+      objectReference: {fileID: 0}
+    - target: {fileID: 1091603338928314589, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4649714820577959841, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_Name
       value: ScrollUI
@@ -1050,6 +1062,10 @@ PrefabInstance:
       propertyPath: drawer
       value: 
       objectReference: {fileID: 2138663161587519045}
+    - target: {fileID: 5944626477097686449, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 9012809257981518102, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1494,6 +1510,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 532fe73f5c059664aa0f4eee5b84b758, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollDrawer
+--- !u!114 &2138663161587519046 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1234913457078358046, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+  m_PrefabInstance: {fileID: 2138663161587519043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a82bd25e48eb37242b448bb93172276e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollScore
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

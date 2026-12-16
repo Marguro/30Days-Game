@@ -36,7 +36,16 @@ namespace Scrolls
         [SerializeField] private RoundLine outerLine;
         [SerializeField] private RoundLine innerLine;
 
+        private readonly List<Vector2> outerPoints = new List<Vector2>();
+        private readonly List<Vector2> innerPoints = new List<Vector2>();
+
         private bool needsRedraw;
+
+        /// <summary>The big shape as points, evenly spaced and local to this object.</summary>
+        public IReadOnlyList<Vector2> OuterPoints => outerPoints;
+
+        /// <summary>The small shape as points, evenly spaced and local to this object.</summary>
+        public IReadOnlyList<Vector2> InnerPoints => innerPoints;
 
         private void OnEnable()
         {
@@ -67,17 +76,17 @@ namespace Scrolls
         private void Redraw()
         {
             needsRedraw = false;
-            DrawShape(outerLine, outerPattern, outerSize);
-            DrawShape(innerLine, innerPattern, innerSize);
+            DrawShape(outerLine, outerPoints, outerPattern, outerSize);
+            DrawShape(innerLine, innerPoints, innerPattern, innerSize);
         }
 
-        private void DrawShape(RoundLine line, ShapePattern pattern, float size)
+        private void DrawShape(RoundLine line, List<Vector2> points, ShapePattern pattern, float size)
         {
             // Not linked yet.
             if (line == null)
                 return;
 
-            var points = new List<Vector2>();
+            points.Clear();
             if (pattern != null)
             {
                 ShapePath path = ShapePath.Create(pattern);

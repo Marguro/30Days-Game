@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ShapeDrawing;
 using UnityEngine;
@@ -30,9 +31,18 @@ namespace Scrolls
         // The points of the line the player is drawing now.
         private readonly List<Vector2> points = new List<Vector2>();
 
+        // The points of all the lines together.
+        private readonly List<Vector2> allPoints = new List<Vector2>();
+
         // The line the player is drawing now, or null.
         private RoundLine currentLine;
         private bool hasNewPoints;
+
+        /// <summary>A line was finished, or everything was removed.</summary>
+        public event Action DrawingChanged;
+
+        /// <summary>Everything the player has drawn, as points. They are local to this object.</summary>
+        public IReadOnlyList<Vector2> Points => allPoints;
 
         private void OnEnable()
         {
@@ -63,8 +73,10 @@ namespace Scrolls
 
             lines.Clear();
             points.Clear();
+            allPoints.Clear();
             currentLine = null;
             hasNewPoints = false;
+            DrawingChanged?.Invoke();
         }
 
         private void AddPoint(Vector2 point)
@@ -80,6 +92,7 @@ namespace Scrolls
                 StartLine();
 
             points.Add(point);
+            allPoints.Add(point);
             hasNewPoints = true;
         }
 
@@ -92,11 +105,16 @@ namespace Scrolls
 
         private void StopLine()
         {
+            // Nothing to stop, for example when the player lets go outside the paper.
+            if (currentLine == null)
+                return;
+
             // The last points may not be drawn yet.
             if (hasNewPoints)
                 DrawCurrentLine();
 
             currentLine = null;
+            DrawingChanged?.Invoke();
         }
 
         private void DrawCurrentLine()
