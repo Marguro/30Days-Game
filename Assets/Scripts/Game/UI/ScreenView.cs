@@ -42,9 +42,18 @@ namespace ThirtyDays.UI
 
         private void OnSessionChanged()
         {
+            bool replaced = game.Session != watched;
             Watch(game.Session);
+            if (replaced)
+                OnRunReplaced();
+
             if (didStart)
                 Redraw();
+        }
+
+        /// <summary>Another run is now being played, or none. Windows that were open for the old one close here.</summary>
+        protected virtual void OnRunReplaced()
+        {
         }
 
         private void Watch(Core.GameSession session)

@@ -61,7 +61,8 @@ namespace ThirtyDays.UI
             if (!isOpen)
                 return;
 
-            if (game.State != GameState.Playing || Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (game.State != GameState.Playing
+                || !game.ModalOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 Close();
         }
 
@@ -97,6 +98,8 @@ namespace ThirtyDays.UI
                 ? "ร้านใหญ่สุดแล้ว"
                 : $"ขยายร้าน ({shop.UpgradeCost} 💰)";
         }
+
+        protected override void OnRunReplaced() => isOpen = false;
 
         private void Open()
         {

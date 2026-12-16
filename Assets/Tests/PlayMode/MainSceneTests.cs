@@ -513,6 +513,139 @@ namespace ThirtyDays.Tests
 
         private static bool MapShown => Find("TownMap/Content").gameObject.activeSelf;
 
+        private const string SlotRows = "SaveSlots/Content/Window/Scroll/Viewport/Rows/";
+
+        private static void OpenSlots() => Click("SaveSlots/OpenButton");
+
+        private static void PressSlot(int slot, string button) => Click($"{SlotRows}Slot {slot}/{button}");
+
+        private static bool SlotsShown => Find("SaveSlots/Content").gameObject.activeSelf;
+
+        [UnityTest]
+        public IEnumerator ARunIsSavedToASlotAndLoadedBack()
+        {
+            yield return ReachPreparation();
+            game.Session.Economy.AddMoney(100);
+            int money = game.Session.Economy.Money;
+            yield return null;
+
+            OpenSlots();
+            Assert.IsTrue(game.ShopPaused);
+            PressSlot(1, "SaveButton");
+            StringAssert.Contains($"💰 {money}", Text(SlotRows + "Slot 1/Detail"));
+            Click("SaveSlots/Content/Window/CloseButton");
+            Assert.IsFalse(game.ShopPaused);
+
+            game.Session.Economy.AddMoney(999);
+            yield return null;
+            OpenSlots();
+            PressSlot(1, "LoadButton");
+            Assert.AreEqual("กดอีกครั้ง", Text(SlotRows + "Slot 1/LoadButton/Label"), "loading asks first");
+            Assert.AreEqual(money + 999, game.Session.Economy.Money);
+            PressSlot(1, "LoadButton");
+            yield return null;
+
+            Assert.AreEqual(money, game.Session.Economy.Money);
+            Assert.AreEqual(DayPhase.Preparation, game.Session.Days.Phase);
+            Assert.IsFalse(SlotsShown);
+            Assert.IsFalse(game.ShopPaused);
+
+            game.ReturnToMenu();
+            game.ContinueGame();
+            Assert.AreEqual(money, game.Session.Economy.Money, "continue leads to the loaded run");
+        }
+
+        [UnityTest]
+        public IEnumerator WritingOverASlotAndDeletingItAskFirst()
+        {
+            yield return ReachPreparation();
+            int money = game.Session.Economy.Money;
+            yield return null;
+            OpenSlots();
+            PressSlot(2, "SaveButton");
+            game.Session.Economy.AddMoney(50);
+
+            PressSlot(2, "SaveButton");
+            Assert.AreEqual(money, game.Slot(2).money, "not yet");
+            PressSlot(2, "SaveButton");
+            Assert.AreEqual(money + 50, game.Slot(2).money);
+
+            PressSlot(2, "DeleteButton");
+            Assert.IsFalse(game.Slot(2).IsEmpty);
+            PressSlot(2, "DeleteButton");
+            Assert.IsTrue(game.Slot(2).IsEmpty);
+            Assert.AreEqual("ว่าง", Text(SlotRows + "Slot 2/Detail"));
+            Assert.IsFalse(Find(SlotRows + "Slot 0/LoadButton").gameObject.activeSelf, "the autosave is this run");
+            Assert.IsFalse(Find(SlotRows + "Slot 0/SaveButton").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator LoadingInsideAStallReturnsToTheShop()
+        {
+            yield return OpenTheMap();
+            game.SaveToSlot(1);
+            EnterStall("food");
+            yield return null;
+
+            OpenSlots();
+            PressSlot(1, "LoadButton");
+            PressSlot(1, "LoadButton");
+            yield return null;
+
+            Assert.IsFalse(StallShown);
+            Assert.IsFalse(MapShown);
+            Assert.IsFalse(StallParts.gameObject.activeSelf);
+            Assert.IsTrue(Find("HUD/Content").gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator TheMenuLoadsASlotThatOutlivesAGameOver()
+        {
+            yield return ReachPreparation();
+            game.SaveToSlot(3);
+            game.Session.Economy.ChangeReputation(-1000);
+            Assert.AreEqual(GameState.GameOver, game.State);
+            Assert.IsFalse(game.CanContinue, "the autosave is gone");
+
+            game.ReturnToMenu();
+            yield return null;
+            Click("MainMenu/Content/LoadButton");
+            Assert.IsTrue(SlotsShown);
+            Assert.IsFalse(Find(SlotRows + "Slot 3/SaveButton").gameObject.activeSelf, "no saving from the menu");
+            PressSlot(3, "LoadButton");
+            PressSlot(3, "LoadButton");
+            yield return null;
+
+            Assert.AreEqual(GameState.Playing, game.State);
+            Assert.AreEqual(DayPhase.Preparation, game.Session.Days.Phase);
+            Assert.IsFalse(SlotsShown);
+            Assert.IsTrue(game.CanContinue);
+        }
+
+        [UnityTest]
+        public IEnumerator ASlotBringsBackTheCustomersInTheShop()
+        {
+            ThreeFoodCustomers();
+            yield return OpenTheShop(true);
+            Time.timeScale = 8f;
+            yield return Until(() => game.Session.Customers.InShop.Count >= 2, "two customers");
+            Time.timeScale = 1f;
+
+            OpenSlots();
+            int inShop = game.Session.Customers.InShop.Count;
+            int waiting = game.Session.Customers.Waiting;
+            PressSlot(1, "SaveButton");
+            PressSlot(1, "LoadButton");
+            PressSlot(1, "LoadButton");
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(DayPhase.Opening, game.Session.Days.Phase);
+            Assert.AreEqual(inShop, game.Session.Customers.InShop.Count);
+            Assert.AreEqual(waiting, game.Session.Customers.Waiting);
+            Assert.AreEqual(inShop, CustomerPictureCount());
+        }
+
         private IEnumerator OpenTheMap()
         {
             yield return ReachPreparation();

@@ -70,7 +70,7 @@ namespace ThirtyDays.UI
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || game.ModalOpen)
                 return;
 
             // M does what the activity button does, with the same checks and the same messages.
@@ -104,6 +104,8 @@ namespace ThirtyDays.UI
                     $"{vendor.mapIcon} {vendor.npcName}\nสนิท {closeness}/{game.Config.maxAffinity}";
             }
         }
+
+        protected override void OnRunReplaced() => isOpen = false;
 
         private void Open()
         {

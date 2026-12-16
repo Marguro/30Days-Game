@@ -29,16 +29,22 @@ namespace ThirtyDays.Shop
         private readonly Dictionary<int, CustomerAgent> agents = new Dictionary<int, CustomerAgent>();
         private readonly List<int> gone = new List<int>();
 
+        private GameSession shown;
+
         private void Awake() => template.gameObject.SetActive(false);
 
         private void LateUpdate()
         {
             GameSession session = game.State == GameState.Playing ? game.Session : null;
-            if (session == null)
+            // Another run was loaded: its customers get new pictures, even if their numbers match.
+            if (session != shown)
             {
                 RemoveAll();
-                return;
+                shown = session;
             }
+
+            if (session == null)
+                return;
 
             IReadOnlyList<ShopCustomer> customers = session.Customers.InShop;
             List<ShelfUnit> spots = new List<ShelfUnit>(shelves.VisibleUnits);

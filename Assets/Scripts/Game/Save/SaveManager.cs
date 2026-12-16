@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using ThirtyDays.Core;
 using UnityEngine;
@@ -21,6 +22,8 @@ namespace ThirtyDays.Save
     internal class RunFile
     {
         public int version;
+        /// <summary>UTC ticks. 0 in saves from before slots.</summary>
+        public long savedAt;
         public RunState run;
     }
 
@@ -32,7 +35,8 @@ namespace ThirtyDays.Save
     }
 
     /// <summary>
-    /// Persistence of the current run and, separately, of the permanent records.
+    /// Persistence of the save slots and, separately, of the permanent records.
+    /// Slot 0 is the autosave of the run being played; the others are saved by the player.
     /// No gameplay class touches files: it only fills RunState.
     /// </summary>
     public class SaveManager
@@ -40,27 +44,96 @@ namespace ThirtyDays.Save
         /// <summary>Raise it when the meaning of saved data changes, and convert older files in <see cref="Migrate"/>.</summary>
         public const int Version = 1;
 
+        public const int AutoSlot = 0;
+
         private readonly GameConfig config;
-        private readonly SaveService run;
+        private readonly string directory;
         private readonly SaveService records;
+        private readonly Dictionary<int, SaveService> files = new Dictionary<int, SaveService>();
+        // What the slot list shows, read from disk once and forgotten when that slot is written or deleted.
+        private readonly Dictionary<int, SaveSlotInfo> infos = new Dictionary<int, SaveSlotInfo>();
 
         public SaveManager(string directory, GameConfig config)
         {
             this.config = config;
-            run = new SaveService(Path.Combine(directory, "run.json"));
+            this.directory = directory;
             records = new SaveService(Path.Combine(directory, "records.json"));
         }
 
-        public bool SaveRun(RunState state) =>
-            run.Write(JsonUtility.ToJson(new RunFile { version = Version, run = state }, true));
-
-        public LoadStatus LoadRun(out RunState state)
+        // The autosave keeps the name the game has always used, so a run saved before slots carries on.
+        private SaveService File(int slot)
         {
-            state = null;
-            if (!run.Exists)
+            if (!files.TryGetValue(slot, out SaveService file))
+            {
+                string name = slot == AutoSlot ? "run.json" : $"slot{slot}.json";
+                files[slot] = file = new SaveService(Path.Combine(directory, name));
+            }
+
+            return file;
+        }
+
+        public bool Save(int slot, RunState state)
+        {
+            // A file that can't be loaded is copied before it is written over.
+            LoadStatus old = Info(slot).status;
+            if (old == LoadStatus.Corrupted || old == LoadStatus.Incompatible)
+                File(slot).SetAside(".unreadable");
+
+            infos.Remove(slot);
+            var content = new RunFile { version = Version, savedAt = DateTime.UtcNow.Ticks, run = state };
+            return File(slot).Write(JsonUtility.ToJson(content));
+        }
+
+        public LoadStatus Load(int slot, out RunState state)
+        {
+            LoadStatus status = Read(slot, out RunFile file);
+            state = file?.run;
+            return status;
+        }
+
+        public SaveSlotInfo Info(int slot)
+        {
+            if (infos.TryGetValue(slot, out SaveSlotInfo info))
+                return info;
+
+            info = new SaveSlotInfo { slot = slot, status = Read(slot, out RunFile file) };
+            if (file != null)
+            {
+                info.day = file.run.Day;
+                info.phase = file.run.Phase;
+                info.money = file.run.Money;
+                info.reputation = file.run.Reputation;
+                if (file.savedAt > 0)
+                    info.savedAt = new DateTime(file.savedAt, DateTimeKind.Utc).ToLocalTime();
+            }
+
+            infos[slot] = info;
+            return info;
+        }
+
+        public void Delete(int slot)
+        {
+            infos.Remove(slot);
+            File(slot).Delete();
+        }
+
+        public bool SaveRun(RunState state) => Save(AutoSlot, state);
+
+        public LoadStatus LoadRun(out RunState state) => Load(AutoSlot, out state);
+
+        public bool CanContinue() => Info(AutoSlot).CanLoad;
+
+        public void DeleteRun() => Delete(AutoSlot);
+
+        // The file is returned only when it can be loaded.
+        private LoadStatus Read(int slot, out RunFile file)
+        {
+            file = null;
+            SaveService source = File(slot);
+            if (!source.Exists)
                 return LoadStatus.Missing;
 
-            LoadStatus main = Parse(run.Read(), out state);
+            LoadStatus main = Parse(source.Read(), out file);
             if (main == LoadStatus.Ok)
                 return main;
 
@@ -68,19 +141,8 @@ namespace ThirtyDays.Save
             if (main == LoadStatus.Incompatible)
                 return main;
 
-            return Parse(run.ReadBackup(), out state) == LoadStatus.Ok ? LoadStatus.Recovered : LoadStatus.Corrupted;
+            return Parse(source.ReadBackup(), out file) == LoadStatus.Ok ? LoadStatus.Recovered : LoadStatus.Corrupted;
         }
-
-        public bool CanContinue()
-        {
-            LoadStatus status = LoadRun(out _);
-            return status == LoadStatus.Ok || status == LoadStatus.Recovered;
-        }
-
-        /// <summary>Call before writing over a run that could not be loaded.</summary>
-        public void KeepUnreadableRun() => run.SetAside(".unreadable");
-
-        public void DeleteRun() => run.Delete();
 
         public GameResult LoadBest() => ReadRecords(records.Read()) ?? ReadRecords(records.ReadBackup());
 
@@ -90,7 +152,7 @@ namespace ThirtyDays.Save
             if (!result.IsBetterThan(LoadBest()))
                 return false;
 
-            records.Write(JsonUtility.ToJson(new RecordsFile { version = Version, best = result }, true));
+            records.Write(JsonUtility.ToJson(new RecordsFile { version = Version, best = result }));
             return true;
         }
 
@@ -102,9 +164,9 @@ namespace ThirtyDays.Save
             return file != null && file.version > 0 && file.best != null && file.best.daysPlayed > 0 ? file.best : null;
         }
 
-        private LoadStatus Parse(string json, out RunState state)
+        private LoadStatus Parse(string json, out RunFile result)
         {
-            state = null;
+            result = null;
             RunFile file = FromJson<RunFile>(json);
             if (file == null || file.version <= 0)
                 return LoadStatus.Corrupted;
@@ -116,7 +178,7 @@ namespace ThirtyDays.Save
                 return LoadStatus.Corrupted;
 
             Repair(file.run);
-            state = file.run;
+            result = file;
             return LoadStatus.Ok;
         }
 

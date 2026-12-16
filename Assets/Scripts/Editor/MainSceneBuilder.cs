@@ -83,6 +83,7 @@ namespace ThirtyDays.EditorTools
             BuildMainMenu(canvas, game);
             BuildResult(canvas, game);
             BuildDebug(canvas, game);
+            BuildSaveSlots(canvas, game);
             BuildMessage(canvas, game);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -669,6 +670,87 @@ namespace ThirtyDays.EditorTools
             Set(view, "continueButton", resume);
             Set(view, "newGameButton", start);
             Set(view, "bestText", Text(content, "Best", "-", 34, 0.18f, 0.28f));
+        }
+
+        // The slot window, its always-there button, and the menu's "load game" button that opens it.
+        internal static void BuildSaveSlots(Transform canvas, GameManager game)
+        {
+            font = font != null ? font : LoadOrCreateFont();
+            var (view, content) = View<SaveSlotsView>(canvas, "SaveSlots", game);
+
+            Button open = MakeButton(view.transform, "OpenButton", "💾 เซฟ/โหลด", 30);
+            Place((RectTransform)open.transform, new Vector2(0.84f, 0.02f), new Vector2(0.99f, 0.095f));
+            Set(view, "openButton", open);
+
+            Stretch(Box(content, "Back", new Color(0f, 0f, 0f, 0.75f)).rectTransform);
+            Image window = Box(content, "Window", Panel);
+            Place(window.rectTransform, new Vector2(0.18f, 0.06f), new Vector2(0.82f, 0.94f));
+            Set(view, "titleText", Text(window.transform, "Title", "-", 52, 0.9f, 0.99f));
+
+            Image scroll = Box(window.transform, "Scroll", new Color(0f, 0f, 0f, 0.25f));
+            Place(scroll.rectTransform, new Vector2(0.03f, 0.12f), new Vector2(0.97f, 0.89f));
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            viewport.transform.SetParent(scroll.transform, false);
+            Stretch((RectTransform)viewport.transform);
+
+            var rows = new GameObject("Rows", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            rows.transform.SetParent(viewport.transform, false);
+            var rowsRect = (RectTransform)rows.transform;
+            rowsRect.anchorMin = new Vector2(0f, 1f);
+            rowsRect.anchorMax = new Vector2(1f, 1f);
+            rowsRect.pivot = new Vector2(0.5f, 1f);
+            rowsRect.offsetMin = rowsRect.offsetMax = Vector2.zero;
+            var layout = rows.GetComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            rows.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
+            scrollRect.horizontal = false;
+            scrollRect.viewport = (RectTransform)viewport.transform;
+            scrollRect.content = rowsRect;
+            scrollRect.scrollSensitivity = 40f;
+            Set(view, "rowArea", rows.transform);
+            Set(view, "rowTemplate", BuildSaveSlotRow(rows.transform));
+
+            Button close = MakeButton(window.transform, "CloseButton", "ปิด (Esc)", 36);
+            Place((RectTransform)close.transform, new Vector2(0.64f, 0.02f), new Vector2(0.97f, 0.1f));
+            Set(view, "closeButton", close);
+
+            // The menu: the new button takes the best score's place, which moves down.
+            Transform menu = canvas.Find("MainMenu/Content");
+            Button load = MakeButton(menu, "LoadButton", "โหลดเกม", 48);
+            Place((RectTransform)load.transform, new Vector2(0.38f, 0.21f), new Vector2(0.62f, 0.32f));
+            Place((RectTransform)menu.Find("Best"), new Vector2(0.05f, 0.09f), new Vector2(0.95f, 0.19f));
+            var menuView = menu.parent.GetComponent<MainMenuView>();
+            Set(menuView, "loadButton", load);
+            Set(menuView, "slots", view);
+        }
+
+        private static SaveSlotRowView BuildSaveSlotRow(Transform parent)
+        {
+            Image row = Box(parent, "RowTemplate", Bar);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 98f;
+            var view = row.gameObject.AddComponent<SaveSlotRowView>();
+
+            Set(view, "titleText", Free(row.transform, "Name", "-", 30, new Vector2(0.02f, 0.62f), new Vector2(0.55f, 0.98f), TextAlignmentOptions.Left));
+            TMP_Text detail = Free(row.transform, "Detail", "", 24, new Vector2(0.02f, 0.02f), new Vector2(0.55f, 0.64f), TextAlignmentOptions.Left);
+            detail.color = new Color(Cream.r, Cream.g, Cream.b, 0.75f);
+            Set(view, "detailText", detail);
+
+            string[] fields = { "saveButton", "loadButton", "deleteButton" };
+            string[] names = { "SaveButton", "LoadButton", "DeleteButton" };
+            float[] left = { 0.56f, 0.71f, 0.86f };
+            for (int i = 0; i < fields.Length; i++)
+            {
+                Button button = MakeButton(row.transform, names[i], "-", 26);
+                Place((RectTransform)button.transform, new Vector2(left[i], 0.15f), new Vector2(left[i] + 0.13f, 0.85f));
+                Set(view, fields[i], button);
+            }
+
+            return view;
         }
 
         private static void BuildResult(Transform canvas, GameManager game)

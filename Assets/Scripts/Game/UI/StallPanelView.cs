@@ -101,6 +101,12 @@ namespace ThirtyDays.UI
 
         protected override bool IsVisible(GameState state) => state == GameState.Playing && IsOpen;
 
+        protected override void OnRunReplaced()
+        {
+            if (IsOpen)
+                Leave();
+        }
+
         public void Open(VendorDefinition stall)
         {
             vendor = stall;

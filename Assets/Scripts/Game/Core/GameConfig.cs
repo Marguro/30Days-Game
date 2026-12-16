@@ -147,6 +147,12 @@ namespace ThirtyDays.Core
         public float gradeA = 130f;
         public float gradeB = 90f;
 
+        [Header("Saving")]
+        [Tooltip("Slots the player saves to, besides the autosave.")]
+        [Range(1, 20)] public int manualSaveSlots = 6;
+        [Tooltip("The autosave waits this long after a change, so many changes become one write.")]
+        [Min(0f)] public float autosaveDelaySeconds = 1f;
+
         [Header("Input")]
         [Tooltip("Presses of the phase button this close together count once.")]
         [Min(0f)] public float advanceCooldownSeconds = 0.4f;

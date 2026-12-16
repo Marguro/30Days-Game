@@ -65,3 +65,9 @@ The stall window used to draw its background, vendor and goods as UI images. The
 shared `StallScene`, the same split as the shop, so art can be added as sprites per vendor. The UI stays on the
 canvas and drives the scene (`Show`, `Hide`). Because an overlay canvas draws over the world, the shop's UI is
 switched off while a stall is open. A `Stall` sorting layer keeps the scene in front of the shop.
+
+## ADR-014 Save slots on the existing SaveManager
+One autosave plus player slots, each a whole `RunState` in its own file, so one broken file costs one slot.
+`SaveManager` and `GameManager` were extended; no new Manager. The autosave keeps the name `run.json`, so no migration.
+Player slots survive game over (chosen by the project owner). Writes stay on the main thread: files are a few KB.
+Loading makes a new `GameSession`; windows close through `ScreenView.OnRunReplaced`. See `SAVE_SYSTEM.md`.

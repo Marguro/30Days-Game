@@ -54,11 +54,11 @@ flowchart TD
 
 **Press an activity (or key 1–3).** `GameManager.PerformActivity(id)` → `GameSession.TryPerform` → checks run is active, then phase, then energy → spends energy. If refused, a Thai message is shown.
 
-**Save.** Anything that changes the run raises `GameSession.Changed`. `GameManager` marks "needs save" and writes once in `LateUpdate` (also on pause and quit).
+**Save.** Anything that changes the run raises `GameSession.Changed`. `GameManager` autosaves shortly after (also on leaving and quit). The player also saves to slots. See [SAVE_SYSTEM.md](SAVE_SYSTEM.md).
 
-**Continue.** `SaveManager.LoadRun` reads `run.json`; if broken, the backup. Then a new `GameSession` wraps the loaded data. Energy is not refilled.
+**Continue and load.** `GameManager.LoadSlot` reads a slot (Continue is slot 0, `run.json`); if broken, the backup. Then a new `GameSession` wraps the loaded data. Energy is not refilled.
 
-**Game over.** `Economy.ChangeReputation` reaches 0 → `ReputationDepleted` → `GameManager.EndRun` → locks the run, builds the `GameResult`, updates the best record, deletes the run save, state `GameOver`.
+**Game over.** `Economy.ChangeReputation` reaches 0 → `ReputationDepleted` → `GameManager.EndRun` → locks the run, builds the `GameResult`, updates the best record, deletes the autosave (player slots stay), state `GameOver`.
 
 ---
 
@@ -120,7 +120,7 @@ All paths are under `Assets/Scripts/Game/`.
 - Writes one file safely: temporary file first, then replace, keeping `.bak`. Errors are logged, never thrown.
 
 **`Save/SaveManager.cs`**
-- Two files in `Application.persistentDataPath`: `run.json` and `records.json`.
+- Files in `Application.persistentDataPath`: `run.json` (autosave), `slot1.json`… (player slots) and `records.json`. Details: [SAVE_SYSTEM.md](SAVE_SYSTEM.md).
 - `LoadRun` answers `Ok, Recovered, Missing, Corrupted` or `Incompatible`.
 - `IsValid` rejects impossible data; `Repair` pulls values back into range.
 - `Version` and `Migrate`: use these if the meaning of saved data ever changes.

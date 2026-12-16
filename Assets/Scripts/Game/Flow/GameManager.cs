@@ -44,13 +44,14 @@ namespace ThirtyDays.Flow
             { GameState.MainMenu, new[] { GameState.Initializing, GameState.Loading } },
             { GameState.Initializing, new[] { GameState.Playing } },
             { GameState.Loading, new[] { GameState.Playing, GameState.MainMenu } },
-            { GameState.Playing, new[] { GameState.GameOver, GameState.Ending, GameState.MainMenu } },
+            { GameState.Playing, new[] { GameState.GameOver, GameState.Ending, GameState.MainMenu, GameState.Loading } },
             { GameState.GameOver, new[] { GameState.MainMenu, GameState.Initializing } },
             { GameState.Ending, new[] { GameState.MainMenu, GameState.Initializing } }
         };
 
         private SaveManager saves;
         private bool needsSave;
+        private float autosaveAt;
         private float lastAdvance = float.NegativeInfinity;
 
         /// <summary>
@@ -58,6 +59,9 @@ namespace ThirtyDays.Flow
         /// Set by the window that wants it, and reset whenever the game state changes.
         /// </summary>
         public bool ShopPaused { get; set; }
+
+        /// <summary>A window on top of everything is open, so the windows under it ignore the keyboard.</summary>
+        public bool ModalOpen { get; set; }
 
         public GameState State { get; private set; } = GameState.MainMenu;
         public GameConfig Config => config;
@@ -94,6 +98,9 @@ namespace ThirtyDays.Flow
         public bool HasActivityHandler(string activityId) => activityHandlers.ContainsKey(activityId);
         public GameResult Best => saves.LoadBest();
         public bool CanContinue => saves.CanContinue();
+        /// <summary>How many slots the player can save to. They are numbered from 1; 0 is the autosave.</summary>
+        public int SlotCount => config.manualSaveSlots;
+        public SaveSlotInfo Slot(int slot) => saves.Info(slot);
 
         private void Awake()
         {
@@ -104,9 +111,10 @@ namespace ThirtyDays.Flow
         private void LateUpdate()
         {
             if (State == GameState.Playing && Events.Process())
-                needsSave = true;
+                MarkDirty();
 
-            SaveIfNeeded();
+            if (needsSave && Time.unscaledTime >= autosaveAt)
+                Autosave();
         }
 
         // The customers' clock. A window that stops the shop sets ShopPaused.
@@ -119,48 +127,55 @@ namespace ThirtyDays.Flow
         private void OnApplicationPause(bool paused)
         {
             if (paused)
-                SaveIfNeeded();
+                Flush();
         }
 
-        private void OnApplicationQuit() => SaveIfNeeded();
+        private void OnApplicationQuit() => Flush();
 
-        private void OnDestroy() => SaveIfNeeded();
+        private void OnDestroy() => Flush();
 
         public bool NewGame()
         {
-            // An unreadable or newer save is copied before the new run writes over it.
-            LoadStatus old = saves.LoadRun(out _);
             if (!TrySetState(GameState.Initializing))
                 return false;
 
-            if (old == LoadStatus.Corrupted || old == LoadStatus.Incompatible)
-                saves.KeepUnreadableRun();
+            // The old autosave goes. One that can't be loaded stays, and is copied aside when written over.
+            if (saves.CanContinue())
+                saves.DeleteRun();
 
-            saves.DeleteRun();
             Attach(new GameSession(RunState.CreateNew(config), config), true);
             TrySetState(GameState.Playing);
-            needsSave = true;
-            SaveIfNeeded();
+            Autosave();
             return true;
         }
 
-        public bool ContinueGame()
+        /// <summary>Loads the autosave.</summary>
+        public bool ContinueGame() => LoadSlot(SaveManager.AutoSlot);
+
+        /// <summary>Loads a slot, from the menu or in the middle of a run. A failed load changes nothing.</summary>
+        public bool LoadSlot(int slot)
         {
-            if (!TrySetState(GameState.Loading))
+            if (State != GameState.MainMenu && State != GameState.Playing)
                 return false;
 
-            LoadStatus status = saves.LoadRun(out RunState run);
+            Flush();
+            LoadStatus status = saves.Load(slot, out RunState run);
             if (run == null)
             {
-                TrySetState(GameState.MainMenu);
                 Show(status == LoadStatus.Incompatible
                     ? "เซฟนี้มาจากเกมเวอร์ชันใหม่กว่า"
                     : status == LoadStatus.Missing ? "ไม่มีเกมที่บันทึกไว้" : "ไฟล์เซฟเสียหาย กรุณาเริ่มเกมใหม่");
                 return false;
             }
 
+            TrySetState(GameState.Loading);
             Attach(new GameSession(run, config), false);
             TrySetState(GameState.Playing);
+
+            // The loaded run is now the one being played, so "continue" must lead to it.
+            if (slot != SaveManager.AutoSlot)
+                Autosave();
+
             if (status == LoadStatus.Recovered)
                 Show("กู้คืนจากไฟล์สำรอง");
 
@@ -171,9 +186,30 @@ namespace ThirtyDays.Flow
             return true;
         }
 
+        /// <summary>Saves the run being played, as it is now, to one of the player's slots.</summary>
+        public bool SaveToSlot(int slot)
+        {
+            if (State != GameState.Playing || slot < 1 || slot > SlotCount)
+                return false;
+
+            bool saved = saves.Save(slot, Session.State);
+            Show(saved ? $"บันทึกลงช่อง {slot} แล้ว" : "บันทึกไม่สำเร็จ");
+            return saved;
+        }
+
+        /// <summary>Deletes a slot. The autosave can't be deleted while its run is being played.</summary>
+        public bool DeleteSlot(int slot)
+        {
+            if (slot == SaveManager.AutoSlot && State == GameState.Playing)
+                return false;
+
+            saves.Delete(slot);
+            return true;
+        }
+
         public bool ReturnToMenu()
         {
-            SaveIfNeeded();
+            Flush();
             if (!TrySetState(GameState.MainMenu))
                 return false;
 
@@ -239,7 +275,11 @@ namespace ThirtyDays.Flow
             lastAdvance = float.NegativeInfinity;
 
             // The old session is dropped with its subscribers, so nothing needs to be unsubscribed.
-            session.Changed += () => needsSave |= ReferenceEquals(Session, session);
+            session.Changed += () =>
+            {
+                if (ReferenceEquals(Session, session))
+                    MarkDirty();
+            };
             session.Economy.ReputationDepleted += () =>
             {
                 if (ReferenceEquals(Session, session) && State == GameState.Playing)
@@ -269,13 +309,32 @@ namespace ThirtyDays.Flow
             TrySetState(outcome == GameOutcome.Win ? GameState.Ending : GameState.GameOver);
         }
 
-        private void SaveIfNeeded()
+        // The first change starts the wait; later ones ride along with it.
+        private void MarkDirty()
         {
-            if (!needsSave || State != GameState.Playing)
+            if (!needsSave)
+                autosaveAt = Time.unscaledTime + config.autosaveDelaySeconds;
+
+            needsSave = true;
+        }
+
+        // Called when the run is about to be left. Customers move without marking the run changed, so an open
+        // shop is always written.
+        private void Flush()
+        {
+            if (State == GameState.Playing && (needsSave || Session.Days.Phase == DayPhase.Opening))
+                Autosave();
+        }
+
+        private void Autosave()
+        {
+            if (State != GameState.Playing)
                 return;
 
-            // Stays true when writing fails, so it is tried again.
+            // Stays true when writing fails, so it is tried again after the same wait.
             needsSave = !saves.SaveRun(Session.State);
+            if (needsSave)
+                autosaveAt = Time.unscaledTime + config.autosaveDelaySeconds;
         }
 
         private bool TrySetState(GameState next)
@@ -285,6 +344,7 @@ namespace ThirtyDays.Flow
 
             State = next;
             ShopPaused = false;
+            ModalOpen = false;
             StateChanged?.Invoke(next);
             return true;
         }
