@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30139722f2142b649b1454f4666394d4, type: 3}
+  m_Name: SpellType_Damage
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.SpellType
+  id: dmg
+  displayName: Damage
+  pattern: {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
+  size: 2.55
+  offset: {x: 0, y: -0.2}

@@ -428,6 +428,54 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &5863255976504302034
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3256341637710490769}
+  - component: {fileID: 6174775690565534123}
+  m_Layer: 0
+  m_Name: Spell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3256341637710490769
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5863255976504302034}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4675902911871957989}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6174775690565534123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5863255976504302034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8a7e424725e65541b89a8f0d44c9a62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.SpellPicker
+  type: {fileID: 11400000, guid: 0d706fc5bc32e6f4e9b1bad689e090d7, type: 2}
+  element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
+  guide: {fileID: 4385372309588982243}
+  drawer: {fileID: 4157660250512718406}
 --- !u!1 &7791680964664032303
 GameObject:
   m_ObjectHideFlags: 0
@@ -577,12 +625,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca3f34cd469e7774fb534b8aa7a7c886, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollGuide
-  outerPattern: {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
-  innerPattern: {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
-  outerSize: 2.3
-  innerSize: 0.75
+  type: {fileID: 11400000, guid: 0d706fc5bc32e6f4e9b1bad689e090d7, type: 2}
+  element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
   lineWidth: 0.28
-  color: {r: 0.98039216, g: 0.83137256, b: 0.74509805, a: 1}
   outerLine: {fileID: 3216215485819698783}
   innerLine: {fileID: 1762919486959437313}
 --- !u!1 &8560551467366315784
@@ -594,6 +639,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4675902911871957989}
+  - component: {fileID: 3590459727713132328}
   m_Layer: 0
   m_Name: ScrollPaper
   m_TagString: Untagged
@@ -620,8 +666,23 @@ Transform:
   - {fileID: 6618522154741887330}
   - {fileID: 6004105011008163117}
   - {fileID: 6565070935410578}
+  - {fileID: 3256341637710490769}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3590459727713132328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8560551467366315784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f63b4ca81b07ae4aa48da0ff8281a24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.PaperPlacer
+  spot: {fileID: 0}
+  paperWidth: 5.86
 --- !u!1 &9104640025900642922
 GameObject:
   m_ObjectHideFlags: 0

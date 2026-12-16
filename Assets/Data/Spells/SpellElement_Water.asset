@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134edf87ca1e63c47b032526158c0873, type: 3}
+  m_Name: SpellElement_Water
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.SpellElement
+  id: water
+  displayName: Water
+  pattern: {fileID: 11400000, guid: af0bcffd124567049aa36f73aab24706, type: 2}
+  size: 0.78
+  offset: {x: 0, y: 0}
+  guideColor: {r: 0.8156863, g: 0.8666667, b: 0.8901961, a: 1}

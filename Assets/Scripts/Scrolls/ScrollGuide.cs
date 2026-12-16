@@ -6,9 +6,8 @@ namespace Scrolls
 {
     /// <summary>
     /// The light shapes on the paper that the player draws over. There are two:
-    /// the outer one is the type of the spell, and the inner one is its element.
-    /// It takes only the shape from a pattern. The sizes are set here, so one pattern can be used for both,
-    /// and changing them never changes the Melding Pot.
+    /// the big one is the type of the spell, and the small one is its element.
+    /// The shape, size, place and color come from the SpellType and SpellElement assets.
     /// It also runs outside Play mode, so you can see the guide in the Scene view.
     /// </summary>
     [ExecuteAlways]
@@ -17,20 +16,14 @@ namespace Scrolls
         // The same as the points in a ShapePath, so every corner stays sharp.
         private const int PointCount = 240;
 
-        [Header("Shapes")]
-        [Tooltip("The big shape: the type of the spell.")]
-        [SerializeField] private ShapePattern outerPattern;
-        [Tooltip("The small shape in the middle: the element.")]
-        [SerializeField] private ShapePattern innerPattern;
+        [Header("Spell")]
+        [Tooltip("Only to look at it before you press Play. In Play mode the Spell object picks it.")]
+        [SerializeField] private SpellType type;
+        [Tooltip("Only to look at it before you press Play. In Play mode the Spell object picks it.")]
+        [SerializeField] private SpellElement element;
 
         [Header("Look")]
-        [Tooltip("From the middle of the paper to the corners of the big shape.")]
-        [SerializeField, Min(0.1f)] private float outerSize = 2.3f;
-        [Tooltip("From the middle of the paper to the corners of the small shape.")]
-        [SerializeField, Min(0.1f)] private float innerSize = 0.75f;
         [SerializeField, Min(0.01f)] private float lineWidth = 0.28f;
-        [Tooltip("Both shapes use this color. It can't be see-through.")]
-        [SerializeField, ColorUsage(false)] private Color color = Color.gray;
 
         [Header("Parts of the prefab")]
         [SerializeField] private RoundLine outerLine;
@@ -40,6 +33,7 @@ namespace Scrolls
         private readonly List<Vector2> innerPoints = new List<Vector2>();
 
         private bool needsRedraw;
+        private int usedVersion;
 
         /// <summary>The big shape as points, evenly spaced and local to this object.</summary>
         public IReadOnlyList<Vector2> OuterPoints => outerPoints;
@@ -60,46 +54,53 @@ namespace Scrolls
 
         private void Update()
         {
-            if (needsRedraw)
+            if (needsRedraw || usedVersion != GetVersion())
                 Redraw();
         }
 
-        /// <summary>Shows other shapes, for example when the player picks another type or element.</summary>
-        public void Show(ShapePattern outer, ShapePattern inner, Color newColor)
+        /// <summary>Shows another spell.</summary>
+        public void Show(SpellType newType, SpellElement newElement)
         {
-            outerPattern = outer;
-            innerPattern = inner;
-            color = newColor;
+            type = newType;
+            element = newElement;
             Redraw();
         }
 
         private void Redraw()
         {
-            needsRedraw = false;
-            DrawShape(outerLine, outerPoints, outerPattern, outerSize);
-            DrawShape(innerLine, innerPoints, innerPattern, innerSize);
-        }
-
-        private void DrawShape(RoundLine line, List<Vector2> points, ShapePattern pattern, float size)
-        {
             // Not linked yet.
-            if (line == null)
+            if (type == null || element == null || outerLine == null || innerLine == null)
                 return;
 
+            needsRedraw = false;
+            usedVersion = GetVersion();
+
+            SetPoints(outerPoints, type.pattern, type.size, type.offset);
+            SetPoints(innerPoints, element.pattern, element.size, element.offset);
+            outerLine.Draw(outerPoints, lineWidth, element.guideColor);
+            innerLine.Draw(innerPoints, lineWidth, element.guideColor);
+        }
+
+        private static void SetPoints(List<Vector2> points, ShapePattern pattern, float size, Vector2 offset)
+        {
             points.Clear();
-            if (pattern != null)
-            {
-                ShapePath path = ShapePath.Create(pattern);
+            if (pattern == null)
+                return;
 
-                // The pattern has its own size, so change it to the size we want.
-                float scale = size / pattern.radius;
+            ShapePath path = ShapePath.Create(pattern);
 
-                // On a closed shape the last point is the first one again, so the line ends where it started.
-                for (int i = 0; i <= PointCount; i++)
-                    points.Add(path.GetPoint((float)i / PointCount) * scale);
-            }
+            // The pattern has its own size for the Melding Pot, so change it to the size we want.
+            float scale = size / pattern.radius;
 
-            line.Draw(points, lineWidth, color);
+            // On a closed shape the last point is the first one again, so the line ends where it started.
+            for (int i = 0; i <= PointCount; i++)
+                points.Add(path.GetPoint((float)i / PointCount) * scale + offset);
+        }
+
+        // Goes up when the type or the element is changed in the Inspector.
+        private int GetVersion()
+        {
+            return type == null || element == null ? 0 : type.Version + element.Version;
         }
     }
 }
