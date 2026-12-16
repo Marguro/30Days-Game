@@ -2,13 +2,21 @@ using UnityEngine;
 
 namespace ShapeDrawing
 {
+    /// <summary>Add new shapes at the end: patterns save the shape as a number, so a new one in the middle changes the others.</summary>
     public enum ShapeType
     {
         Circle,
         Triangle,
         Square,
         Star,
-        W
+        W,
+        /// <summary>A water drop.</summary>
+        Drop,
+        Spiral,
+        /// <summary>Flat at the top, with a point at the bottom.</summary>
+        Shield,
+        /// <summary>A square standing on its corner.</summary>
+        Diamond
     }
 
     public enum DrawDirection
@@ -30,7 +38,7 @@ namespace ShapeDrawing
         [Tooltip("Size of the guide, measured from the centre of the shape to the edge or corners.")]
         [Min(0.1f)] public float radius = 2f;
 
-        [Tooltip("The way the player has to move along the guide. For a W, Clockwise is left to right.")]
+        [Tooltip("The way the player has to move along the guide. For a W, Clockwise is left to right. A Spiral goes from the middle to the outside.")]
         public DrawDirection direction = DrawDirection.Clockwise;
 
         [Header("Guide")]

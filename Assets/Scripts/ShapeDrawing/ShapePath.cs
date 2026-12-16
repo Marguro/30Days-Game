@@ -5,7 +5,7 @@ namespace ShapeDrawing
     /// <summary>
     /// The shape the player has to follow, stored as evenly spaced points in order:
     /// point 0 is the start, and the order is the required direction.
-    /// A closed shape (circle, star) ends where it started. An open one (W) has its own end point.
+    /// A closed shape (circle, star) ends where it started. An open one (W, spiral) has its own end point.
     /// Plain C# (no MonoBehaviour), because it is only math.
     /// Points are local to the ShapeDrawer, so moving or scaling it moves the path with it.
     /// </summary>
@@ -22,6 +22,16 @@ namespace ShapeDrawing
             new Vector2(0f, 0.5f),
             new Vector2(0.433f, -0.6f),
             new Vector2(0.866f, 0.5f)
+        };
+
+        // Clockwise from the top left, for a radius of 1. The top corners are the furthest from the middle.
+        private static readonly Vector2[] ShieldCorners =
+        {
+            new Vector2(-0.67f, 0.74f),
+            new Vector2(0.67f, 0.74f),
+            new Vector2(0.67f, -0.11f),
+            new Vector2(0f, -0.85f),
+            new Vector2(-0.67f, -0.11f)
         };
 
         private readonly Vector2[] points;
@@ -61,6 +71,14 @@ namespace ShapeDrawing
                     return new ShapePath(CreatePolygon(10, 90f, settings, 0.5f), true);
                 case ShapeType.W:
                     return new ShapePath(CreateOpenLine(WCorners, settings), false);
+                case ShapeType.Drop:
+                    return new ShapePath(CreateDrop(settings), true);
+                case ShapeType.Spiral:
+                    return new ShapePath(CreateSpiral(settings), false);
+                case ShapeType.Shield:
+                    return new ShapePath(CreateClosedLine(ShieldCorners, settings), true);
+                case ShapeType.Diamond:
+                    return new ShapePath(CreatePolygon(4, 90f, settings, 1f), true);
                 case ShapeType.Circle:
                 default:
                     return new ShapePath(CreatePolygon(PointCount, 90f, settings, 1f), true);
@@ -163,6 +181,107 @@ namespace ShapeDrawing
 
             if (settings.direction == DrawDirection.CounterClockwise)
                 System.Array.Reverse(result);
+
+            return result;
+        }
+
+        /// <summary>A water drop: a point at the top, two straight sides, and a round bottom.</summary>
+        private static Vector2[] CreateDrop(ShapePattern settings)
+        {
+            // For a radius of 1, the point is at 1 and the round bottom reaches -1.
+            const float roundSize = 0.65f;
+            const float roundCentre = roundSize - 1f;
+            const int roundPoints = 60;
+
+            // The angle where the straight sides touch the round part without a corner.
+            float sideAngle = Mathf.Acos(roundSize / (1f - roundCentre));
+            float startAngle = Mathf.PI / 2f - sideAngle;
+            float turnAngle = 2f * Mathf.PI - 2f * sideAngle;
+
+            var corners = new Vector2[roundPoints + 2];
+            corners[0] = Vector2.up;
+            for (int i = 0; i <= roundPoints; i++)
+            {
+                float angle = startAngle - turnAngle * i / roundPoints;
+                float x = Mathf.Cos(angle) * roundSize;
+                float y = Mathf.Sin(angle) * roundSize + roundCentre;
+                corners[i + 1] = new Vector2(x, y);
+            }
+
+            return CreateClosedLine(corners, settings);
+        }
+
+        /// <summary>
+        /// Joins corners with straight lines and goes back to the first one. The corners are clockwise, for a radius of 1.
+        /// The shape has to be the same on both sides, because the other direction is only a flip.
+        /// </summary>
+        private static Vector2[] CreateClosedLine(Vector2[] corners, ShapePattern settings)
+        {
+            float side = settings.direction == DrawDirection.Clockwise ? 1f : -1f;
+
+            // One more than the corners, to go back to the start.
+            var line = new Vector2[corners.Length + 1];
+            for (int i = 0; i < line.Length; i++)
+            {
+                Vector2 corner = corners[i % corners.Length];
+                line[i] = new Vector2(corner.x * side, corner.y) * settings.radius;
+            }
+
+            // The last point is the first one again, and a closed shape doesn't need it twice.
+            Vector2[] result = SpaceEvenly(line);
+            System.Array.Resize(ref result, PointCount);
+            return result;
+        }
+
+        /// <summary>A line that turns around the middle and gets further away all the time.</summary>
+        private static Vector2[] CreateSpiral(ShapePattern settings)
+        {
+            const float turns = 2.25f;
+            const float endAngle = 110f; // just left of the top
+            const int cornerCount = 200;
+
+            float turn = settings.direction == DrawDirection.Clockwise ? -1f : 1f;
+
+            var corners = new Vector2[cornerCount];
+            for (int i = 0; i < cornerCount; i++)
+            {
+                float along = i / (cornerCount - 1f);
+                float angle = (endAngle - turn * 360f * turns * (1f - along)) * Mathf.Deg2Rad;
+                corners[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (along * settings.radius);
+            }
+
+            return SpaceEvenly(corners);
+        }
+
+        /// <summary>
+        /// Walks along the corners and puts a point after every same distance.
+        /// A curve has long and short pieces, and without this the dots would be closer together in some places.
+        /// </summary>
+        private static Vector2[] SpaceEvenly(Vector2[] corners)
+        {
+            float length = 0f;
+            for (int i = 1; i < corners.Length; i++)
+                length += Vector2.Distance(corners[i - 1], corners[i]);
+
+            var result = new Vector2[PointCount + 1];
+            int corner = 1;
+            float walked = 0f; // the distance up to the start of this piece
+
+            for (int i = 0; i <= PointCount; i++)
+            {
+                float target = length * i / PointCount;
+                float piece = Vector2.Distance(corners[corner - 1], corners[corner]);
+
+                // Go to the piece this point is on.
+                while (walked + piece < target && corner < corners.Length - 1)
+                {
+                    walked += piece;
+                    corner++;
+                    piece = Vector2.Distance(corners[corner - 1], corners[corner]);
+                }
+
+                result[i] = Vector2.Lerp(corners[corner - 1], corners[corner], (target - walked) / piece);
+            }
 
             return result;
         }
