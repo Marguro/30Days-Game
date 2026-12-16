@@ -790,6 +790,38 @@ namespace ThirtyDays.EditorTools
 
             Set(view, "game", game);
             Set(view, "content", box.gameObject);
+            AddDebugInventory(box.transform, game);
+        }
+
+        // The list of what the run owns, to the far left of the debug buttons.
+        internal static void AddDebugInventory(Transform debugBox, GameManager game)
+        {
+            font = font != null ? font : LoadOrCreateFont();
+            var (view, content) = View<DebugInventoryView>(debugBox, "Inventory", game);
+
+            // The debug box covers x 0.76-0.99 and y 0.3-0.86 of the screen; these anchors reach outside it.
+            Image panel = Box(content, "Panel", new Color(0f, 0f, 0f, 0.85f));
+            Place(panel.rectTransform, new Vector2(-3.26f, -0.36f), new Vector2(-1.8f, 0.86f));
+            panel.gameObject.AddComponent<RectMask2D>();
+
+            TMP_Text list = Label(panel.transform, "List", 28, 0f, 1f);
+            list.alignment = TextAlignmentOptions.TopLeft;
+            list.textWrappingMode = TextWrappingModes.Normal;
+            list.raycastTarget = false;
+            RectTransform rect = list.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(16f, 0f);
+            rect.offsetMax = new Vector2(-16f, 0f);
+            list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = panel.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.viewport = panel.rectTransform;
+            scroll.content = rect;
+            scroll.scrollSensitivity = 40f;
+            Set(view, "text", list);
         }
 
         private static void BuildMessage(Transform canvas, GameManager game)

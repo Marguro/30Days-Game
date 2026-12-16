@@ -646,6 +646,25 @@ namespace ThirtyDays.Tests
             Assert.AreEqual(inShop, CustomerPictureCount());
         }
 
+        [UnityTest]
+        public IEnumerator TheDebugListShowsWhatTheRunOwnsAndFollowsPurchases()
+        {
+            yield return OpenTheMap();
+            Find("Debug/Content").gameObject.SetActive(true);
+            yield return null;
+            const string list = "Debug/Content/Inventory/Content/Panel/List";
+            string meat = game.Config.FindIngredient("meat").displayName;
+            StringAssert.Contains(meat + " ×2", Text(list));
+
+            EnterStall("food");
+            PressStallRow(0, "FirstButton");
+            StringAssert.Contains(meat + " ×3", Text(list));
+            StringAssert.Contains(game.Config.FindVendor("food").npcName, Text(list));
+
+            ButtonAt("Debug/Content/addGoodsButton").onClick.Invoke();
+            StringAssert.Contains(game.Config.products[0].displayName + " ×2", Text(list));
+        }
+
         private IEnumerator OpenTheMap()
         {
             yield return ReachPreparation();

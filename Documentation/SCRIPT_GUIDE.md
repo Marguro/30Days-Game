@@ -475,3 +475,7 @@ Inside a stall, the surroundings are world objects and only the controls are UI.
 | Move or resize a part | Select it under `Parts`; change its position, and `Size` on `StallPart`. Tick `Parts` to preview. |
 
 Positions are laid out for a 16:9 screen.
+
+## Debug list of what the run owns (`UI/DebugInventoryView`)
+
+Press **F1** (editor and development builds). The list on the left shows money, ingredients, inks, tomes, storage, shelf and each stall's closeness and total items bought; scroll for the lower part. It only reads the run and redraws on `GameSession.Changed`. It lives under `UI/Debug/Content`, so release builds remove it with the debug panel. Ingredients include the starting stock. Single purchases are not recorded. A new kind of goods needs one more `Section` in `Draw`.
