@@ -479,3 +479,32 @@ Positions are laid out for a 16:9 screen.
 ## Debug list of what the run owns (`UI/DebugInventoryView`)
 
 Press **F1** (editor and development builds). The list on the left shows money, ingredients, inks, tomes, storage, shelf and each stall's closeness and total items bought; scroll for the lower part. It only reads the run and redraws on `GameSession.Changed`. It lives under `UI/Debug/Content`, so release builds remove it with the debug panel. Ingredients include the starting stock. Single purchases are not recorded. A new kind of goods needs one more `Section` in `Draw`.
+
+## Party fight (KAN-52; step 1 of 3, KAN-64)
+
+The party fights by itself. **So far only the debug button starts a fight** (F1, then `ทดสอบต่อสู้`): it uses `testParty` and `testMonsters` and pays and costs nothing. The fight in the Delivery phase, rewards and bosses on schedule are step 3 (KAN-66).
+
+### Scripts
+| Script | Job |
+|---|---|
+| `Core/Battle/BattleSystem` | All the rules. `Start`, `Tick`, `Close`, `CycleSpeed`; events `Changed` and `Effect`. Reached as `GameSession.Battle`. |
+| `Core/Battle/BattleState` | The fight as data, saved in `RunState.battle`. |
+| `Core/Battle/BattleConfig`, `SpellDefinition`, `MonsterDefinition` | Numbers, the 12 spells, the 12 monsters. Assets in `Assets/Data/Battle`. |
+| `Core/Battle/ScrollCodes` | The words scrolls are written with. |
+| `Battle/BattleScene` | Background and fighters as world objects under `=== ENVIRONMENT ===`. |
+| `UI/BattleView`, `UI/BattleCardView` | Cards with bars, floating numbers, speed, result. |
+
+`GameManager.Update` ticks the fight and `ShopPaused` pauses it. A fight blocks ending the phase and town activities. The background and fighters use `StallPart`, so a sprite replaces the emoji with no code.
+
+### For whoever writes scrolls (the drawing desk)
+The fight reads `PartyMember.spells`, a list of `ScrollSpell`: `type` = `dmg`, `shield`, `heal` or `debuff`; `element` = `fire`, `water`, `wind` or `earth`; `tier` = 1 to 3; `ink` = position in `GameConfig.inks` (0 = common); `accuracy` = 0 to 1.
+
+### Not built yet
+Element weakness, pressed (active) spells, Provoke, Revivify and choosing targets (KAN-65). Sunder is cast but changes nothing until elements exist.
+
+| To | Do this |
+|---|---|
+| Balance the fight | `Assets/Data/Battle/BattleConfig` and the `SPELL_*` assets. |
+| Add a monster | Create > Thirty Days > Battle > Monster, then add it to `BattleConfig.monsters`. |
+| Change the test fight | `BattleConfig.testParty` and `testMonsters`. |
+| Add art | `MON_*.sprite`; ally and background sprites on `Battle Scene`. |

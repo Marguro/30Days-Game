@@ -19,12 +19,15 @@ namespace ThirtyDays.Core
             Shop = new ShopSystem(state, config, Days, Economy);
             Customers = new CustomerQueue(state, config, Days, Economy, Shop, random ?? new Random());
             Town = new TownSystem(state, config, Days, Economy);
+            // Its own dice, so a fight never changes which customers come.
+            Battle = new BattleSystem(state, config, Days, new Random());
 
             Economy.Changed += RaiseChanged;
             Energy.Changed += RaiseChanged;
             Shop.Changed += RaiseChanged;
             Customers.Changed += RaiseChanged;
             Town.Changed += RaiseChanged;
+            Battle.Changed += RaiseChanged;
             Days.PhaseEntered += _ => RaiseChanged();
         }
 
@@ -36,6 +39,7 @@ namespace ThirtyDays.Core
         public ShopSystem Shop { get; }
         public CustomerQueue Customers { get; }
         public TownSystem Town { get; }
+        public BattleSystem Battle { get; }
 
         /// <summary>Something in the run changed: redraw, and save soon.</summary>
         public event Action Changed;

@@ -55,7 +55,7 @@ namespace ThirtyDays.Flow
         private float lastAdvance = float.NegativeInfinity;
 
         /// <summary>
-        /// While true the customers' time stands still, as in the web prototype when a window is open.
+        /// While true the customers and the party fight stand still, as in the web prototype when a window is open.
         /// Set by the window that wants it, and reset whenever the game state changes.
         /// </summary>
         public bool ShopPaused { get; set; }
@@ -117,11 +117,14 @@ namespace ThirtyDays.Flow
                 Autosave();
         }
 
-        // The customers' clock. A window that stops the shop sets ShopPaused.
+        // The clock of the customers and the fight. A window that stops the shop sets ShopPaused.
         private void Update()
         {
-            if (State == GameState.Playing && !ShopPaused)
-                Session.Customers.Tick(Time.deltaTime);
+            if (State != GameState.Playing || ShopPaused)
+                return;
+
+            Session.Customers.Tick(Time.deltaTime);
+            Session.Battle.Tick(Time.deltaTime);
         }
 
         private void OnApplicationPause(bool paused)
@@ -239,7 +242,7 @@ namespace ThirtyDays.Flow
         /// <summary>Does an activity if the phase and energy allow it, and explains if they don't.</summary>
         public bool PerformActivity(string activityId)
         {
-            if (State != GameState.Playing)
+            if (State != GameState.Playing || Session.State.battle.active)
                 return false;
 
             bool done = Session.TryPerform(activityId, out string message);
@@ -318,11 +321,11 @@ namespace ThirtyDays.Flow
             needsSave = true;
         }
 
-        // Called when the run is about to be left. Customers move without marking the run changed, so an open
-        // shop is always written.
+        // Called when the run is about to be left. Customers and fighters move without marking the run changed, so
+        // an open shop or a running fight is always written.
         private void Flush()
         {
-            if (State == GameState.Playing && (needsSave || Session.Days.Phase == DayPhase.Opening))
+            if (State == GameState.Playing && (needsSave || Session.Days.Phase == DayPhase.Opening || Session.State.battle.active))
                 Autosave();
         }
 

@@ -147,6 +147,10 @@ namespace ThirtyDays.Core
         public float gradeA = 130f;
         public float gradeB = 90f;
 
+        [Header("Fight")]
+        [Tooltip("The party fight: its numbers, spells and monsters.")]
+        public BattleConfig battle;
+
         [Header("Saving")]
         [Tooltip("Slots the player saves to, besides the autosave.")]
         [Range(1, 20)] public int manualSaveSlots = 6;

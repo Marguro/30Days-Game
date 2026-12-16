@@ -1144,5 +1144,77 @@ namespace ThirtyDays.Tests
             Assert.AreEqual(GameState.Playing, game.State);
             Assert.IsTrue(File.Exists(Path.Combine(folder, "run.json.unreadable")));
         }
+
+        private IEnumerator StartTestFight()
+        {
+            Click("MainMenu/Content/NewGameButton");
+            yield return null;
+            Find("Debug/Content").gameObject.SetActive(true);
+            Click("Debug/Content/testFightButton");
+            yield return null;
+        }
+
+        private static Transform BattleParts => Environment("Battle Scene/Parts");
+
+        [UnityTest]
+        public IEnumerator ATestFightShowsTheFightersRunsByItselfAndGivesTheShopBack()
+        {
+            yield return StartTestFight();
+
+            Assert.IsTrue(Find("Battle/Content").gameObject.activeInHierarchy);
+            Assert.IsTrue(BattleParts.gameObject.activeSelf);
+            Assert.IsFalse(Find("HUD").gameObject.activeSelf);
+            Assert.IsFalse(Find("PhaseAction").gameObject.activeSelf);
+            StringAssert.Contains("บอร์ก", Text("Battle/Content/Ally0/Name"));
+            StringAssert.Contains("Fire Bolt", Text("Battle/Content/Ally0/Detail"));
+            Assert.IsFalse(Find("Battle/Content/Ally3").gameObject.activeSelf);
+            Assert.IsFalse(Find("Battle/Content/Enemy2").gameObject.activeSelf);
+
+            int money = game.Session.State.Money;
+            int reputation = game.Session.State.Reputation;
+            Time.timeScale = 20f;
+            float limit = Time.realtimeSinceStartup + 30f;
+            while (game.Session.Battle.Running && Time.realtimeSinceStartup < limit)
+                yield return null;
+
+            Time.timeScale = 1f;
+            yield return null;
+            Assert.IsTrue(game.Session.State.battle.over);
+            Assert.IsTrue(Find("Battle/Content/Result").gameObject.activeSelf);
+
+            Click("Battle/Content/Result/CloseButton");
+            yield return null;
+            Assert.IsFalse(Find("Battle/Content").gameObject.activeSelf);
+            Assert.IsFalse(BattleParts.gameObject.activeSelf);
+            Assert.IsTrue(Find("HUD").gameObject.activeSelf);
+            Assert.IsTrue(Find("PhaseAction").gameObject.activeSelf);
+            Assert.AreEqual(money, game.Session.State.Money, "practice pays nothing");
+            Assert.AreEqual(reputation, game.Session.State.Reputation, "practice costs nothing");
+        }
+
+        [UnityTest]
+        public IEnumerator AFightSavedHalfwayComesBackFromTheMenu()
+        {
+            yield return StartTestFight();
+            Click("Battle/Content/SpeedButton");
+            Assert.AreEqual("×2", Text("Battle/Content/SpeedButton/Label"));
+            Time.timeScale = 4f;
+            yield return new WaitForSecondsRealtime(0.5f);
+            Time.timeScale = 1f;
+
+            game.ReturnToMenu();
+            yield return null;
+            Assert.IsFalse(BattleParts.gameObject.activeSelf);
+            yield return Reopen();
+            Click("MainMenu/Content/ContinueButton");
+            yield return null;
+
+            BattleState fight = game.Session.State.battle;
+            Assert.IsTrue(fight.active);
+            Assert.AreEqual(2, fight.speed);
+            Assert.Greater(fight.elapsed, 1f);
+            Assert.IsTrue(BattleParts.gameObject.activeSelf);
+            Assert.IsFalse(Find("HUD").gameObject.activeSelf);
+        }
     }
 }

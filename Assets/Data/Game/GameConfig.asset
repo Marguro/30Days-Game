@@ -115,6 +115,9 @@ MonoBehaviour:
   gradeS: 170
   gradeA: 130
   gradeB: 90
+  battle: {fileID: 11400000, guid: 0a1e0c4c2db021440804f590962e266d, type: 2}
+  manualSaveSlots: 6
+  autosaveDelaySeconds: 1
   advanceCooldownSeconds: 0.4
   phases:
   - displayName: "\u0E2A\u0E48\u0E07\u0E21\u0E2D\u0E1A"

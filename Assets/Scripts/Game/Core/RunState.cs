@@ -214,6 +214,7 @@ namespace ThirtyDays.Core
         public List<EventRecord> firedEvents = new List<EventRecord>();
         public List<Countdown> countdowns = new List<Countdown>();
         public ShopDayData shopDay = new ShopDayData();
+        public BattleState battle = new BattleState();
 
         public int Day => day;
         public DayPhase Phase => phase;

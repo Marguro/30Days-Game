@@ -19,7 +19,7 @@ namespace ThirtyDays.EditorTools
     /// Creates Assets/Scenes/Main.unity with placeholder UI. Run it again only to regenerate the scene from
     /// scratch: it overwrites hand edits.
     /// </summary>
-    public static class MainSceneBuilder
+    public static partial class MainSceneBuilder
     {
         private const string PlainSpritePath = "Assets/Sprites/Placeholder/White.png";
         private const string StallSortingLayer = "Stall";
@@ -80,6 +80,7 @@ namespace ThirtyDays.EditorTools
             BuildPhaseButton(canvas, game);
             BuildShelfPanel(canvas, game);
             BuildTown(canvas, game);
+            BuildBattle(canvas, game);
             BuildMainMenu(canvas, game);
             BuildResult(canvas, game);
             BuildDebug(canvas, game);
@@ -791,6 +792,7 @@ namespace ThirtyDays.EditorTools
             Set(view, "game", game);
             Set(view, "content", box.gameObject);
             AddDebugInventory(box.transform, game);
+            AddDebugTestFight(canvas, box.transform, view);
         }
 
         // The list of what the run owns, to the far left of the debug buttons.

@@ -71,3 +71,8 @@ One autosave plus player slots, each a whole `RunState` in its own file, so one 
 `SaveManager` and `GameManager` were extended; no new Manager. The autosave keeps the name `run.json`, so no migration.
 Player slots survive game over (chosen by the project owner). Writes stay on the main thread: files are a few KB.
 Loading makes a new `GameSession`; windows close through `ScreenView.OnRunReplaced`. See `SAVE_SYSTEM.md`.
+
+## ADR-015 The fight is data in the run, simulated in Core
+- **Status:** Accepted (KAN-52)
+- **Decision:** `BattleSystem` (Core, part of `GameSession`) holds every rule and works only on `RunState.battle`; there is no battle Manager. It advances in fixed steps of 0.05 s, so frame rate does not change the result. Spells, monsters and numbers are assets reached through `GameConfig.battle`. `BattleScene` (world) and `BattleView` (UI) only show it.
+- **Consequences:** a fight can be saved and continued, and tested without a scene. The save version stays 1 (the new field is optional). Scrolls are the existing `ScrollSpell` data, so the drawing desk needs no change in the fight.

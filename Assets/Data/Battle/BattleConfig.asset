@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55b671ac55d5e87499c8cc0fade8726d, type: 3}
+  m_Name: BattleConfig
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.BattleConfig
+  spells:
+  - {fileID: 11400000, guid: a68d644e9cf6c5145b2561d7914f059f, type: 2}
+  - {fileID: 11400000, guid: 81d23d86c54979945897104dccbd01cc, type: 2}
+  - {fileID: 11400000, guid: 294dc9c7baefcfa459e0cd4064ab03ca, type: 2}
+  - {fileID: 11400000, guid: 21abc6d028f01784aa92090e980f6797, type: 2}
+  - {fileID: 11400000, guid: 04e237215e84af244a3a9ffbc315c62f, type: 2}
+  - {fileID: 11400000, guid: 9959091fc3a717840972e5b839b7f5a2, type: 2}
+  - {fileID: 11400000, guid: c591966b644c38c4395d6960428a7a7a, type: 2}
+  - {fileID: 11400000, guid: 40d14b763386f6749b8bdf8915885922, type: 2}
+  - {fileID: 11400000, guid: 3e9accdef9041fe4abec4d2eed1d725a, type: 2}
+  - {fileID: 11400000, guid: 6928ada9bf69bb6409b2b0bdcf3271ac, type: 2}
+  - {fileID: 11400000, guid: 0d8a80a9b81a136449aaa0c2bbab2829, type: 2}
+  - {fileID: 11400000, guid: 3828dd2682c044a488023b5fbe7112ec, type: 2}
+  monsters:
+  - {fileID: 11400000, guid: 5f8776f028cfa68409dcc275b07abaf0, type: 2}
+  - {fileID: 11400000, guid: b7a68a1f3c56527438400ec7e8e2b01b, type: 2}
+  - {fileID: 11400000, guid: 52998aa10c8a32846b0f094d529c46cd, type: 2}
+  - {fileID: 11400000, guid: fea1474937c0b744c9769a0120c094e5, type: 2}
+  - {fileID: 11400000, guid: 795c12eae7135ae429d3074bd2c908fb, type: 2}
+  - {fileID: 11400000, guid: bdc5842ead5d2f941adbd0bda574c338, type: 2}
+  - {fileID: 11400000, guid: 5feaa74e0e8ed464fb89a1f0b78ce41c, type: 2}
+  - {fileID: 11400000, guid: 3f1e5ba150a19e947ab45877232c3e99, type: 2}
+  - {fileID: 11400000, guid: b93542bf27b9ef6489e0a73e060e8146, type: 2}
+  - {fileID: 11400000, guid: b801224aaa60d0a4c815d31bf062836e, type: 2}
+  - {fileID: 11400000, guid: 2a20750c64c23704c8d9a8462571ace6, type: 2}
+  - {fileID: 11400000, guid: 0fb1af61400719a4c9fdfd2787d2b662, type: 2}
+  damage: 17
+  heal: 20
+  shield: 18
+  accuracyFloor: 0.35
+  accuracyWeight: 0.85
+  allyHp: 100
+  allyHpPerDay: 3
+  globalCooldown: 0.6
+  retryDelay: 0.15
+  basicAttack: 3
+  basicAttackInterval: 2.2
+  enemyHpPerMember: 100
+  enemyHpGrowth: 0.18
+  enemyAttack: 14
+  enemyAttackGrowth: 0.11
+  enemyAttackInterval: 3
+  attackSpread: 0.15
+  bossAttackMultiplier: 1.5
+  groupAttackMultiplier: 0.75
+  bossAreaEvery: 3
+  bossAreaDamage: 0.8
+  enrageAfter: 60
+  enrageRamp: 30
+  shieldCap: 0.7
+  barrierDuration: 1
+  wardDuration: 2
+  wardPower: 3
+  slowDuration: 5
+  sunderDuration: 8
+  poisonDuration: 6
+  poisonShare: 0.25
+  speeds: 010000000200000003000000i
+  endDelay: 1.4
+  testParty:
+  - name: "\u0E1A\u0E2D\u0E23\u0E4C\u0E01"
+    spells:
+    - type: dmg
+      element: fire
+      tier: 1
+      ink: 0
+      accuracy: 0.7
+      name: 
+    - type: shield
+      element: water
+      tier: 1
+      ink: 0
+      accuracy: 0.7
+      name: 
+  - name: "\u0E25\u0E39\u0E19\u0E48\u0E32"
+    spells:
+    - type: heal
+      element: water
+      tier: 1
+      ink: 0
+      accuracy: 0.7
+      name: 
+    - type: heal
+      element: water
+      tier: 2
+      ink: 0
+      accuracy: 0.7
+      name: 
+  - name: "\u0E18\u0E2D\u0E23\u0E4C\u0E19"
+    spells:
+    - type: dmg
+      element: earth
+      tier: 1
+      ink: 0
+      accuracy: 0.7
+      name: 
+    - type: debuff
+      element: wind
+      tier: 1
+      ink: 0
+      accuracy: 0.7
+      name: 
+    - type: debuff
+      element: earth
+      tier: 3
+      ink: 0
+      accuracy: 0.7
+      name: 
+  testMonsters:
+  - slime
+  - imp

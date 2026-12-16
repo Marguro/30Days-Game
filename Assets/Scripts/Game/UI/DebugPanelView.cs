@@ -19,6 +19,9 @@ namespace ThirtyDays.UI
         [SerializeField] private Button upgradeKitchenButton;
         [SerializeField] private Button winButton;
         [SerializeField] private Button addGoodsButton;
+        [SerializeField] private Button testFightButton;
+        [Tooltip("A test fight doesn't start over these windows.")]
+        [SerializeField] private GameObject[] closeFirst;
 
         private int nextProduct;
 
@@ -40,6 +43,29 @@ namespace ThirtyDays.UI
             });
             winButton.onClick.AddListener(() => game.RequestEnding("debug"));
             addGoodsButton.onClick.AddListener(AddGoods);
+            testFightButton.onClick.AddListener(TestFight);
+        }
+
+        // A practice fight with the party and monsters of the battle config. It pays and costs nothing.
+        private void TestFight()
+        {
+            if (game.Session == null)
+                return;
+
+            foreach (GameObject window in closeFirst)
+            {
+                if (window.activeInHierarchy)
+                {
+                    game.Show("ปิดหน้าต่างก่อน");
+                    return;
+                }
+            }
+
+            BattleConfig rules = game.Config.battle;
+            if (rules == null || !game.Session.Battle.Start(rules.testParty, rules.testMonsters, false, practice: true))
+                game.Show("เริ่มต่อสู้ไม่ได้");
+            else
+                content.SetActive(false);
         }
 
         // Puts 2 of the next product in the warehouse, as cooking will later. The shelf window moves them to the shelf.

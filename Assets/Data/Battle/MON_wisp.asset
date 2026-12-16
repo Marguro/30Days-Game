@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 438dd19c9bab912468fc070b15dcda5a, type: 3}
+  m_Name: MON_wisp
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Core.MonsterDefinition
+  id: wisp
+  displayName: "\u0E20\u0E39\u0E15\u0E1E\u0E32\u0E22\u0E38"
+  element: 2
+  boss: 0
+  face: "\U0001F47B"
+  sprite: {fileID: 0}
