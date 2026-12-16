@@ -1309,6 +1309,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 6625948007330058330, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: tomes
+      value: 
+      objectReference: {fileID: 2138663161587519048}
+    - target: {fileID: 6625948007330058330, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: picker
+      value: 
+      objectReference: {fileID: 2138663161587519047}
     - target: {fileID: 6654130103651960153, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: party
       value: 
@@ -1861,6 +1869,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8a7e424725e65541b89a8f0d44c9a62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.SpellPicker
+--- !u!114 &2138663161587519048 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4864656241413601714, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+  m_PrefabInstance: {fileID: 2138663161587519043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dec934b508052de4f8be01721f955d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.TomeShelf
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -17,3 +17,14 @@ MonoBehaviour:
   pattern: {fileID: 11400000, guid: 908611173924b7e42a9077df55832c5c, type: 2}
   size: 2.36
   offset: {x: 0, y: 0}
+  needsOwnScroll: 0
+  levels:
+  - name: Slow
+    info: "AUTO \xB7 CD 6s"
+    elementNames: []
+  - name: Sunder
+    info: "AUTO \xB7 CD 14s"
+    elementNames: []
+  - name: Poison
+    info: "AUTO \xB7 CD 8s"
+    elementNames: []

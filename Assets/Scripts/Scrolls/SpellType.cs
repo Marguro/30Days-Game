@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ShapeDrawing;
 using UnityEngine;
 
@@ -24,6 +25,9 @@ namespace Scrolls
 
         [Tooltip("On for Heal: a scroll with this type can't have other types, and the other way around.")]
         public bool needsOwnScroll;
+
+        [Tooltip("The first one is level 1. All levels use the same shape.")]
+        public List<SpellLevel> levels = new List<SpellLevel>();
 
         /// <summary>Goes up every time a value changes in the Inspector, so the guide knows to redraw.</summary>
         public int Version { get; private set; }

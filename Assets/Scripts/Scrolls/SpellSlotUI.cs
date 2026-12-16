@@ -21,7 +21,7 @@ namespace Scrolls
             if (spell == null)
                 return;
 
-            nameText.text = $"{spell.Element.displayName}\n{spell.Type.displayName}";
+            nameText.text = $"{spell.Name}\n<size=80%>{spell.Element.displayName} {spell.Type.displayName}</size>";
             accuracyText.text = $"{spell.Accuracy}%";
         }
     }

@@ -18,3 +18,13 @@ MonoBehaviour:
   size: 2.62
   offset: {x: 0, y: 0}
   needsOwnScroll: 0
+  levels:
+  - name: Barrier
+    info: "AUTO \xB7 CD 2.5s"
+    elementNames: []
+  - name: Provoke
+    info: "ACTIVE \xB7 CD 12s"
+    elementNames: []
+  - name: Ward
+    info: "AUTO \xB7 CD 6s"
+    elementNames: []

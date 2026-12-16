@@ -18,3 +18,13 @@ MonoBehaviour:
   size: 2.18
   offset: {x: 0, y: 0}
   needsOwnScroll: 1
+  levels:
+  - name: Cure Wounds
+    info: "AUTO \xB7 CD 3s"
+    elementNames: []
+  - name: Mass Cure
+    info: "AUTO \xB7 CD 5s"
+    elementNames: []
+  - name: Revivify
+    info: "ACTIVE \xB7 CD 30s"
+    elementNames: []

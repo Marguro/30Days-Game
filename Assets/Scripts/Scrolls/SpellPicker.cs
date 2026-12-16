@@ -5,7 +5,7 @@ namespace Scrolls
 {
     /// <summary>
     /// Remembers which spell the player is drawing, and shows it on the guide.
-    /// A spell is one type and one element.
+    /// A spell is one type, one element and one level.
     /// </summary>
     public class SpellPicker : MonoBehaviour
     {
@@ -18,12 +18,16 @@ namespace Scrolls
         [Header("Parts of the prefab")]
         [SerializeField] private ScrollGuide guide;
         [SerializeField] private ScrollDrawer drawer;
+        [SerializeField] private TomeShelf tomes;
 
-        /// <summary>The player picked another type or element.</summary>
+        /// <summary>The player picked another type, element or level.</summary>
         public event Action SpellChanged;
 
         public SpellType Type => type;
         public SpellElement Element => element;
+
+        /// <summary>1 is the first level.</summary>
+        public int Level { get; private set; } = 1;
 
         private void Start()
         {
@@ -37,6 +41,11 @@ namespace Scrolls
                 return;
 
             type = newType;
+
+            // Every type has its own tomes, so this level can be locked for the new type.
+            if (!tomes.IsOpen(type, Level))
+                Level = 1;
+
             ShowSpell();
         }
 
@@ -47,6 +56,16 @@ namespace Scrolls
 
             element = newElement;
             ShowSpell();
+        }
+
+        // Every level has the same shape, so the drawing can stay.
+        public void PickLevel(int newLevel)
+        {
+            if (!tomes.IsOpen(type, newLevel))
+                return;
+
+            Level = newLevel;
+            SpellChanged?.Invoke();
         }
 
         private void ShowSpell()

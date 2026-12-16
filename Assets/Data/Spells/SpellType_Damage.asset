@@ -17,3 +17,38 @@ MonoBehaviour:
   pattern: {fileID: 11400000, guid: 138fd148bbc3d2a4bba6d6c3bb38bc31, type: 2}
   size: 2.55
   offset: {x: 0, y: -0.2}
+  needsOwnScroll: 0
+  levels:
+  - name: Fire Bolt
+    info: "AUTO \xB7 CD 3s"
+    elementNames:
+    - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
+      name: Fire Bolt
+    - element: {fileID: 11400000, guid: 57849a619c7a5ed4da0bdb4db2e9358b, type: 2}
+      name: Water Lance
+    - element: {fileID: 11400000, guid: 195eb2bb5ccf2054fa348c61906a1a0e, type: 2}
+      name: Gust Bolt
+    - element: {fileID: 11400000, guid: d73281adcdd1e754b964e0052cf7551a, type: 2}
+      name: Stone Shard
+  - name: Fireball
+    info: "ACTIVE \xB7 CD 10s"
+    elementNames:
+    - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
+      name: Fireball
+    - element: {fileID: 11400000, guid: 57849a619c7a5ed4da0bdb4db2e9358b, type: 2}
+      name: Tidal Wave
+    - element: {fileID: 11400000, guid: 195eb2bb5ccf2054fa348c61906a1a0e, type: 2}
+      name: Cyclone
+    - element: {fileID: 11400000, guid: d73281adcdd1e754b964e0052cf7551a, type: 2}
+      name: Earthquake
+  - name: Meteor
+    info: "ACTIVE \xB7 CD 20s"
+    elementNames:
+    - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
+      name: Meteor
+    - element: {fileID: 11400000, guid: 57849a619c7a5ed4da0bdb4db2e9358b, type: 2}
+      name: Maelstrom
+    - element: {fileID: 11400000, guid: 195eb2bb5ccf2054fa348c61906a1a0e, type: 2}
+      name: Tempest
+    - element: {fileID: 11400000, guid: d73281adcdd1e754b964e0052cf7551a, type: 2}
+      name: Landslide
