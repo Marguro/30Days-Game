@@ -76,7 +76,7 @@ namespace ShapeDrawing
                 case ShapeType.Spiral:
                     return new ShapePath(CreateSpiral(settings), false);
                 case ShapeType.Shield:
-                    return new ShapePath(CreateClosedLine(ShieldCorners, settings), true);
+                    return new ShapePath(CreateClosedLine(ShieldCorners, settings, true), true);
                 case ShapeType.Diamond:
                     return new ShapePath(CreatePolygon(4, 90f, settings, 1f), true);
                 case ShapeType.Circle:
@@ -208,14 +208,14 @@ namespace ShapeDrawing
                 corners[i + 1] = new Vector2(x, y);
             }
 
-            return CreateClosedLine(corners, settings);
+            return CreateClosedLine(corners, settings, false);
         }
 
         /// <summary>
         /// Joins corners with straight lines and goes back to the first one. The corners are clockwise, for a radius of 1.
         /// The shape has to be the same on both sides, because the other direction is only a flip.
         /// </summary>
-        private static Vector2[] CreateClosedLine(Vector2[] corners, ShapePattern settings)
+        private static Vector2[] CreateClosedLine(Vector2[] corners, ShapePattern settings, bool hasSharpCorners)
         {
             float side = settings.direction == DrawDirection.Clockwise ? 1f : -1f;
 
@@ -230,13 +230,34 @@ namespace ShapeDrawing
             // The last point is the first one again, and a closed shape doesn't need it twice.
             Vector2[] result = SpaceEvenly(line);
             System.Array.Resize(ref result, PointCount);
+
+            // Most corners are between two points. Move the closest point onto each one, so the corners stay sharp.
+            // A round part doesn't need this.
+            if (hasSharpCorners)
+            {
+                foreach (Vector2 corner in line)
+                    result[GetClosestIndex(result, corner)] = corner;
+            }
+
             return result;
+        }
+
+        private static int GetClosestIndex(Vector2[] points, Vector2 target)
+        {
+            int closest = 0;
+            for (int i = 1; i < points.Length; i++)
+            {
+                if ((points[i] - target).sqrMagnitude < (points[closest] - target).sqrMagnitude)
+                    closest = i;
+            }
+
+            return closest;
         }
 
         /// <summary>A line that turns around the middle and gets further away all the time.</summary>
         private static Vector2[] CreateSpiral(ShapePattern settings)
         {
-            const float turns = 2.25f;
+            const float turns = 1.75f;
             const float endAngle = 110f; // just left of the top
             const int cornerCount = 200;
 
