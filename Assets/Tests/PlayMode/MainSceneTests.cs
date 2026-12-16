@@ -520,6 +520,57 @@ namespace ThirtyDays.Tests
             Assert.IsTrue(MapShown);
         }
 
+        private static Transform StallParts => GameObject.Find("=== ENVIRONMENT ===").transform.Find("Stall Scene/Parts");
+
+        private static string StallEmoji(string part) => StallParts.Find(part + "/Emoji").GetComponent<TMP_Text>().text;
+
+        private static SpriteRenderer StallSprite(string part) =>
+            StallParts.Find(part + "/Sprite").GetComponent<SpriteRenderer>();
+
+        [UnityTest]
+        public IEnumerator AStallShowsItsSurroundingsInTheWorldAndHidesTheShopUi()
+        {
+            yield return OpenTheMap();
+            Assert.IsFalse(StallParts.gameObject.activeSelf);
+
+            EnterStall("food");
+            Assert.IsTrue(StallParts.gameObject.activeSelf);
+            Assert.AreEqual(game.Config.FindVendor("food").backdropColor, StallSprite("Background").color);
+            Assert.IsFalse(StallSprite("Character").gameObject.activeSelf, "no art yet, so the emoji stands in");
+            Assert.IsFalse(Find("HUD").gameObject.activeSelf);
+            Assert.IsFalse(Find("Activities").gameObject.activeSelf);
+            Assert.IsFalse(Find("PhaseAction").gameObject.activeSelf);
+
+            Click("Stall/Content/BackButton");
+            Assert.IsFalse(StallParts.gameObject.activeSelf);
+            Assert.IsTrue(Find("HUD/Content").gameObject.activeInHierarchy);
+            Assert.IsTrue(Find("PhaseAction/Content").gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
+        public IEnumerator AVendorSpriteReplacesThePlaceholder()
+        {
+            yield return OpenTheMap();
+            VendorDefinition food = game.Config.FindVendor("food");
+            Sprite art = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0f), 1f);
+            food.characterSprite = art;
+            try
+            {
+                EnterStall("food");
+                SpriteRenderer character = StallSprite("Character");
+                Assert.IsTrue(character.gameObject.activeSelf);
+                Assert.AreSame(art, character.sprite);
+                Assert.IsFalse(StallParts.Find("Character/Emoji").gameObject.activeSelf);
+                Assert.AreEqual(character.transform.parent.position.y, character.bounds.center.y, 0.001f,
+                    "centred on its place, whatever the sprite's pivot");
+            }
+            finally
+            {
+                food.characterSprite = null;
+                Object.Destroy(art);
+            }
+        }
+
         private static void EnterStall(string vendorId)
         {
             ButtonAt(MapWindow + "Map/" + vendorId).onClick.Invoke();
@@ -569,7 +620,7 @@ namespace ThirtyDays.Tests
 
             Assert.AreEqual("ลุงเบิ้ม", Text("Stall/Content/Bar/Name"));
             Assert.AreEqual("\"เลือกตามสบาย ของลุงสดทุกอย่าง\"", Text("Stall/Content/Bubble/Speech"), "a stranger's greeting");
-            Assert.AreEqual("🥩🥬🌾🍎", Text("Stall/Content/Goods"));
+            Assert.AreEqual("🥩🥬🌾🍎", StallEmoji("Goods"));
             Assert.AreEqual("ความสนิท 0/10 · ส่วนลด 0%", Text("Stall/Content/Bar/Closeness"));
 
             Assert.AreEqual("เนื้อสัตว์", StallRowText(0, "Name"));

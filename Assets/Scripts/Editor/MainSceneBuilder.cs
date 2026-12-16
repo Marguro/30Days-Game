@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Town;
 using ThirtyDays.UI;
 using TMPro;
 using UnityEditor;
@@ -20,6 +21,8 @@ namespace ThirtyDays.EditorTools
     /// </summary>
     public static class MainSceneBuilder
     {
+        private const string PlainSpritePath = "Assets/Sprites/Placeholder/White.png";
+        private const string StallSortingLayer = "Stall";
         private const string ScenePath = "Assets/Scenes/Main.unity";
         private const string ConfigPath = "Assets/Data/Game/GameConfig.asset";
         private const string FontPath = "Assets/Fonts/NotoSansThai.ttf";
@@ -326,12 +329,8 @@ namespace ThirtyDays.EditorTools
         private static StallPanelView BuildStall(Transform canvas, GameManager game)
         {
             var (view, content) = View<StallPanelView>(canvas, "Stall", game);
-            Image backdrop = Box(content, "Backdrop", Panel);
-            Stretch(backdrop.rectTransform);
-            Image awning = Box(content, "Awning", Gold);
-            Place(awning.rectTransform, new Vector2(0f, 0.93f), new Vector2(1f, 1f));
-            Set(view, "backdrop", backdrop);
-            Set(view, "awning", awning);
+            Set(view, "scene", BuildStallScene(canvas.gameObject.scene));
+            SetArray(view, "hideWhileOpen", ShopUi(canvas));
 
             Color ink = new Color32(0x3b, 0x2a, 0x14, 0xff);
             Image bubble = Box(content, "Bubble", new Color32(0xff, 0xf6, 0xe0, 0xff));
@@ -341,9 +340,7 @@ namespace ThirtyDays.EditorTools
             speech.textWrappingMode = TextWrappingModes.Normal;
             Set(view, "speechText", speech);
 
-            Set(view, "faceText", Free(content, "Face", "🙂", 200, new Vector2(0.05f, 0.3f), new Vector2(0.3f, 0.58f)));
             Set(view, "moodText", Free(content, "Mood", "😐", 64, new Vector2(0.27f, 0.46f), new Vector2(0.34f, 0.56f)));
-            Set(view, "goodsText", Free(content, "Goods", "", 70, new Vector2(0.08f, 0.22f), new Vector2(0.46f, 0.3f)));
 
             Image bar = Box(content, "Bar", new Color(0.2f, 0.12f, 0.05f, 0.92f));
             Place(bar.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.2f));
@@ -406,6 +403,122 @@ namespace ThirtyDays.EditorTools
             Set(view, "rowArea", rows.transform);
             Set(view, "rowTemplate", BuildStallRow(rows.transform));
             return view;
+        }
+
+        // The UI that a stall covers.
+        internal static Object[] ShopUi(Transform canvas) =>
+            new[] { "HUD", "Activities", "PhaseAction" }.Select(name => (Object)canvas.Find(name).gameObject).ToArray();
+
+        // The stall's surroundings, as world objects in front of the shop. Positions are for a 16:9 screen.
+        internal static StallScene BuildStallScene(Scene scene)
+        {
+            font = font != null ? font : LoadOrCreateFont();
+            EnsureSortingLayer(StallSortingLayer);
+            Sprite plain = LoadOrCreatePlainSprite();
+
+            GameObject[] roots = scene.GetRootGameObjects();
+            Camera camera = roots.Select(root => root.GetComponentInChildren<Camera>(true)).First(found => found != null);
+            Transform environment = roots.FirstOrDefault(root => root.name == "=== ENVIRONMENT ===")?.transform;
+
+            var holder = new GameObject("Stall Scene", typeof(StallScene));
+            SceneManager.MoveGameObjectToScene(holder, scene);
+            holder.transform.SetParent(environment, false);
+            holder.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, 0f);
+            var parts = new GameObject("Parts");
+            parts.transform.SetParent(holder.transform, false);
+
+            float height = camera.orthographicSize * 2f;
+            float width = height * 16f / 9f;
+            Vector2 At(float x, float y) => new Vector2((x - 0.5f) * width, (y - 0.5f) * height);
+
+            var view = holder.GetComponent<StallScene>();
+            Set(view, "view", camera);
+            Set(view, "parts", parts);
+            Set(view, "background", Part(parts.transform, "Background", plain, At(0.5f, 0.5f), new Vector2(width, height), 0, 0f, true));
+            Set(view, "awning", Part(parts.transform, "Awning", plain, At(0.5f, 0.965f), new Vector2(width, height * 0.07f), 1, 0f));
+            Set(view, "character", Part(parts.transform, "Character", plain, At(0.18f, 0.45f), new Vector2(width * 0.22f, height * 0.28f), 2, 20f));
+            Set(view, "counter", Part(parts.transform, "Counter", plain, At(0.25f, 0.255f), new Vector2(width * 0.46f, height * 0.11f), 3, 0f));
+            Set(view, "goods", Part(parts.transform, "Goods", plain, At(0.25f, 0.26f), new Vector2(width * 0.4f, height * 0.09f), 4, 7f));
+            return view;
+        }
+
+        // One part of the stall. An emoji size above zero gives it an emoji placeholder instead of a flat colour.
+        private static StallPart Part(Transform parent, string name, Sprite plain, Vector2 position, Vector2 size,
+            int order, float emojiSize, bool cover = false)
+        {
+            var root = new GameObject(name, typeof(StallPart));
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = position;
+            var part = root.GetComponent<StallPart>();
+
+            var picture = new GameObject("Sprite", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            picture.transform.SetParent(root.transform, false);
+            picture.sprite = plain;
+            picture.sortingLayerName = StallSortingLayer;
+            picture.sortingOrder = order;
+            Set(part, "picture", picture);
+            Set(part, "plain", plain);
+
+            if (emojiSize > 0f)
+            {
+                var emoji = new GameObject("Emoji", typeof(TextMeshPro)).GetComponent<TextMeshPro>();
+                emoji.transform.SetParent(root.transform, false);
+                emoji.font = font;
+                emoji.fontSize = emojiSize;
+                emoji.color = Panel;
+                emoji.alignment = TextAlignmentOptions.Center;
+                emoji.textWrappingMode = TextWrappingModes.NoWrap;
+                emoji.rectTransform.sizeDelta = size;
+                emoji.sortingLayerID = SortingLayer.NameToID(StallSortingLayer);
+                emoji.sortingOrder = order;
+                Set(part, "emoji", emoji);
+            }
+
+            var serialized = new SerializedObject(part);
+            serialized.FindProperty("size").vector2Value = size;
+            serialized.FindProperty("cover").boolValue = cover;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return part;
+        }
+
+        // Added last, so it draws in front of the shop's layers.
+        private static void EnsureSortingLayer(string name)
+        {
+            if (SortingLayer.layers.Any(layer => layer.name == name))
+                return;
+
+            var manager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            SerializedProperty layers = manager.FindProperty("m_SortingLayers");
+            layers.arraySize++;
+            SerializedProperty added = layers.GetArrayElementAtIndex(layers.arraySize - 1);
+            added.FindPropertyRelative("name").stringValue = name;
+            added.FindPropertyRelative("uniqueID").intValue = 1735289204;
+            added.FindPropertyRelative("locked").boolValue = false;
+            manager.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+        }
+
+        // A white square one unit wide, tinted by parts that have no art yet.
+        private static Sprite LoadOrCreatePlainSprite()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlainSpritePath);
+            if (sprite != null)
+                return sprite;
+
+            EnsureFolder("Assets/Sprites");
+            EnsureFolder("Assets/Sprites/Placeholder");
+            var texture = new Texture2D(4, 4);
+            texture.SetPixels32(Enumerable.Repeat(new Color32(255, 255, 255, 255), 16).ToArray());
+            System.IO.File.WriteAllBytes(PlainSpritePath, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(PlainSpritePath);
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(PlainSpritePath);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 4f;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(PlainSpritePath);
         }
 
         private static StallRowView BuildStallRow(Transform parent)

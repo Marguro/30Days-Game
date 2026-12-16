@@ -451,3 +451,27 @@ Built from the web prototype (F-011 to F-017), checked against the live site.
 - Prototype quirk kept on purpose: prices round per unit, so a cheap ingredient can show no discount (vegetables stay 6 at 6%).
 - The empty hearts and the heal icon use 🤍 and ➕ because the emoji font has no ♡ or ✚.
 - New runs get the prototype's starting stock from `GameConfig`. A save from before the town loads fine (no relations, the stock it had).
+
+## Stall surroundings (`Town/StallScene`, `Town/StallPart`)
+
+Inside a stall, the surroundings are world objects and only the controls are UI.
+
+| World objects (`=== ENVIRONMENT === / Stall Scene / Parts`) | UI (`MainCanvas / Stall`) |
+|---|---|
+| Background, Awning, Character, Counter, Goods | Speech bubble, mood, name, hearts, talk, money, tabs, goods list, back |
+
+| Script | Job |
+|---|---|
+| `StallScene` | Shows the parts for one vendor, fits background and awning to the screen, hides them on leaving |
+| `StallPart` | One picture: the vendor's sprite fitted into `size`, or a placeholder (emoji or flat colour) |
+
+- **Managers and data:** reads `VendorDefinition` only. It changes no run data and listens to no events; `StallPanelView` calls `Show` and `Hide`.
+- **Shop UI:** `StallPanelView.hideWhileOpen` turns off `HUD`, `Activities` and `PhaseAction` while a stall is open.
+- **Sorting layer:** `Stall`, the last one, so it draws in front of the shop.
+
+| To | Do this |
+|---|---|
+| Add a vendor's art | Open `Assets/Data/Vendors/VND_*` and drag sprites into **Art**. No code change. |
+| Move or resize a part | Select it under `Parts`; change its position, and `Size` on `StallPart`. Tick `Parts` to preview. |
+
+Positions are laid out for a 16:9 screen.

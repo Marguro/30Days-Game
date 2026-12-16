@@ -36,6 +36,15 @@ namespace ThirtyDays.Core
         public Color backdropColor = new Color(0.9f, 0.8f, 0.6f);
         public Color awningColor = new Color(0.7f, 0.4f, 0.2f);
 
+        [Header("Art (empty shows a placeholder)")]
+        public Sprite backgroundSprite;
+        public Sprite awningSprite;
+        [Tooltip("The person behind the counter. Empty shows the face emoji.")]
+        public Sprite characterSprite;
+        public Sprite counterSprite;
+        [Tooltip("The goods on the counter. Empty shows the goods emoji.")]
+        public Sprite goodsSprite;
+
         [Header("Sells")]
         public List<IngredientDefinition> ingredients = new List<IngredientDefinition>();
         public List<InkDefinition> inks = new List<InkDefinition>();

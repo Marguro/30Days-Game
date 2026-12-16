@@ -59,3 +59,9 @@ Status values: **Proposed**, **Accepted**, **Replaced**.
 - **Status:** Accepted (KAN-57, KAN-58)
 - **Decision:** `TownSystem` (Core) is the only writer of vendor relations and of what is bought at the stalls. Vendors, ingredients, inks and tomes are ScriptableObject assets listed in `GameConfig`, so a new stall or item needs no code. The town is open in the phases of the existing "town" activity (one source of truth). `GameManager.SetActivityHandler` lets a window say what an activity does; an activity without a handler still only pays its energy and shows the "not ready yet" message. The town map and stall are pop-up windows, as in the prototype; a walkable town scene (KAN-15) can replace them later without touching the rules.
 - **Consequences:** `cook` and `write_scroll` can use the same handler later. Inks and tomes are bought here, but writing scrolls and studying tomes are other features that will read `inventory.ink`, `spellbook.ownedTomes` and `TownSystem.StateOf`.
+
+## ADR-013 A stall's surroundings are world objects
+The stall window used to draw its background, vendor and goods as UI images. They are now SpriteRenderers in one
+shared `StallScene`, the same split as the shop, so art can be added as sprites per vendor. The UI stays on the
+canvas and drives the scene (`Show`, `Hide`). Because an overlay canvas draws over the world, the shop's UI is
+switched off while a stall is open. A `Stall` sorting layer keeps the scene in front of the shop.

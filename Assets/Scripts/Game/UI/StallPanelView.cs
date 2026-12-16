@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Town;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,7 +10,8 @@ using UnityEngine.UI;
 namespace ThirtyDays.UI
 {
     /// <summary>
-    /// The inside of one stall: the vendor, what they say, the closeness hearts, and what is for sale.
+    /// The UI of one stall: what the vendor says, the closeness hearts, and what is for sale. The vendor and their
+    /// surroundings are world objects, shown by StallScene. The shop's own UI is hidden while a stall is open.
     /// It shows the run and asks TownSystem to talk and to sell; TownSystem decides. The vendor's words come from
     /// the VendorDefinition. A vendor with inks and tomes gets a tab for each kind of goods.
     /// The town map opens it and handles Esc.
@@ -25,11 +27,10 @@ namespace ThirtyDays.UI
 
         private const float CharactersPerSecond = 38f;
 
-        [SerializeField] private Image backdrop;
-        [SerializeField] private Image awning;
-        [SerializeField] private TMP_Text faceText;
+        [SerializeField] private StallScene scene;
+        [Tooltip("The shop's UI, hidden while a stall is open.")]
+        [SerializeField] private GameObject[] hideWhileOpen;
         [SerializeField] private TMP_Text moodText;
-        [SerializeField] private TMP_Text goodsText;
         [SerializeField] private TMP_Text speechText;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text heartsText;
@@ -89,7 +90,7 @@ namespace ThirtyDays.UI
 
             if (game.State != GameState.Playing)
             {
-                vendor = null;
+                Leave();
                 return;
             }
 
@@ -106,15 +107,29 @@ namespace ThirtyDays.UI
             goods = FirstGoods(stall);
             int closeness = game.Session.Town.Affinity(stall.id);
             Say(stall.Greeting(game.Config.AffinityTier(closeness), random), Mood(closeness));
+            ShowShopUi(false);
             Redraw();
             Opened?.Invoke();
         }
 
         public void Close()
         {
-            vendor = null;
+            Leave();
             Redraw();
             Closed?.Invoke();
+        }
+
+        private void Leave()
+        {
+            vendor = null;
+            scene.Hide();
+            ShowShopUi(true);
+        }
+
+        private void ShowShopUi(bool show)
+        {
+            foreach (GameObject each in hideWhileOpen)
+                each.SetActive(show);
         }
 
         protected override void Draw()
@@ -123,10 +138,7 @@ namespace ThirtyDays.UI
             GameConfig config = game.Config;
             int closeness = town.Affinity(vendor.id);
 
-            backdrop.color = vendor.backdropColor;
-            awning.color = vendor.awningColor;
-            faceText.text = vendor.face;
-            goodsText.text = vendor.goodsOnCounter;
+            scene.Show(vendor);
             nameText.text = vendor.npcName;
             coinText.text = $"💰 {game.Session.Economy.Money}";
 
