@@ -1082,6 +1082,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1520960325 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5548456946213463652, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+  m_PrefabInstance: {fileID: 2138663161587519043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f3e5911d73814945bba5b7f8b3aa673, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollParty
 --- !u!114 &1537151832
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1104,10 +1115,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 862404095952893377, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
-      propertyPath: score
-      value: 
-      objectReference: {fileID: 2138663161587519046}
     - target: {fileID: 1091603338928314589, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279771962
@@ -1116,14 +1123,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
-    - target: {fileID: 1527146276639218619, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4291685626
-      objectReference: {fileID: 0}
-    - target: {fileID: 1527146276639218619, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
+    - target: {fileID: 3409209947298251259, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: party
+      value: 
+      objectReference: {fileID: 1520960325}
     - target: {fileID: 4649714820577959841, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_Name
       value: ScrollUI
@@ -1136,6 +1139,10 @@ PrefabInstance:
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
       objectReference: {fileID: 0}
+    - target: {fileID: 6654130103651960153, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: party
+      value: 
+      objectReference: {fileID: 1520960325}
     - target: {fileID: 6654130103651960153, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: picker
       value: 
@@ -1220,6 +1227,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9019416619472467299, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: party
+      value: 
+      objectReference: {fileID: 1520960325}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1530,12 +1541,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1578002630}
     - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.0001898
+      objectReference: {fileID: 0}
+    - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0001898
+      objectReference: {fileID: 0}
+    - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.75
+      value: 1.7592595
       objectReference: {fileID: 0}
     - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.87
+      value: 0.8518517
       objectReference: {fileID: 0}
     - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1594,17 +1613,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 532fe73f5c059664aa0f4eee5b84b758, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollDrawer
---- !u!114 &2138663161587519046 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1234913457078358046, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
-  m_PrefabInstance: {fileID: 2138663161587519043}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a82bd25e48eb37242b448bb93172276e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollScore
 --- !u!114 &2138663161587519047 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6174775690565534123, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}

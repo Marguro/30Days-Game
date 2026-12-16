@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Scrolls
 {
-    /// <summary>One button for a type or an element.</summary>
+    /// <summary>A button that can be picked: a type, an element or a character.</summary>
     public class SpellButtonUI : MonoBehaviour
     {
         [SerializeField] private Button button;
@@ -28,6 +28,12 @@ namespace Scrolls
         public void SetName(string newName)
         {
             nameText.text = newName;
+        }
+
+        /// <summary>A button that can't be used is see-through.</summary>
+        public void SetUsable(bool isUsable)
+        {
+            button.interactable = isUsable;
         }
 
         public void SetPicked(bool isPicked)

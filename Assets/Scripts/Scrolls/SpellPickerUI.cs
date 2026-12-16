@@ -23,6 +23,8 @@ namespace Scrolls
 
         [Tooltip("The Spell object inside ScrollPaper.")]
         [SerializeField] private SpellPicker picker;
+        [Tooltip("The Party object inside ScrollPaper.")]
+        [SerializeField] private ScrollParty party;
 
         [Header("Parts of the prefab")]
         [SerializeField] private List<TypeButton> typeButtons = new List<TypeButton>();
@@ -46,12 +48,19 @@ namespace Scrolls
         private void OnEnable()
         {
             picker.SpellChanged += ShowPicked;
-            ShowPicked();
+            party.Changed += ShowUsable;
         }
 
         private void OnDisable()
         {
             picker.SpellChanged -= ShowPicked;
+            party.Changed -= ShowUsable;
+        }
+
+        private void Start()
+        {
+            ShowPicked();
+            ShowUsable();
         }
 
         private void ShowPicked()
@@ -61,6 +70,13 @@ namespace Scrolls
 
             foreach (ElementButton item in elementButtons)
                 item.button.SetPicked(item.element == picker.Element);
+        }
+
+        // Some types can't be on the same scroll, for example Heal and Damage.
+        private void ShowUsable()
+        {
+            foreach (TypeButton item in typeButtons)
+                item.button.SetUsable(party.Current.CanMix(item.type));
         }
     }
 }

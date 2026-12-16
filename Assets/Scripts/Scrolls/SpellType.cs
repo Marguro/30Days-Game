@@ -22,6 +22,9 @@ namespace Scrolls
         [Tooltip("Moves the shape away from the middle of the paper.")]
         public Vector2 offset;
 
+        [Tooltip("On for Heal: a scroll with this type can't have other types, and the other way around.")]
+        public bool needsOwnScroll;
+
         /// <summary>Goes up every time a value changes in the Inspector, so the guide knows to redraw.</summary>
         public int Version { get; private set; }
 

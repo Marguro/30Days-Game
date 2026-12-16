@@ -17,3 +17,4 @@ MonoBehaviour:
   pattern: {fileID: 11400000, guid: 978f8b63f615e704098fa3f617483902, type: 2}
   size: 2.18
   offset: {x: 0, y: 0}
+  needsOwnScroll: 1
