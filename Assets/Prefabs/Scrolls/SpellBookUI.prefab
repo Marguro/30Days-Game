@@ -196,10 +196,15 @@ MonoBehaviour:
   lockedColor: {r: 0.6, g: 0.53, b: 0.45, a: 1}
   autoColor: {r: 0.18, g: 0.55, b: 0.24, a: 1}
   activeColor: {r: 0.8, g: 0.55, b: 0, a: 1}
+  openKey: 16
+  closeKey: 60
   monsterCover: {fileID: 1937876798766170585}
   monsterCoverText: {fileID: 1344004976981066531}
   spellCover: {fileID: 4879697614476079195}
   spellCoverText: {fileID: 4967190179091637808}
+  hintText: {fileID: 6454962758594328448}
+  keyHint: Click a book or press {0}
+  touchHint: Tap a book to open it
   window: {fileID: 6801387627756168483}
   closeButton: {fileID: 4182465708605396696}
   monsterTab: {fileID: 6752465186828166174}
@@ -3414,7 +3419,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Click a book to open it
+  m_text: Click a book or press B
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

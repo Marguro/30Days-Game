@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Scrolls
@@ -31,11 +33,22 @@ namespace Scrolls
         [Tooltip("The color of the ACTIVE tag.")]
         [SerializeField] private Color activeColor = new Color(0.8f, 0.55f, 0f);
 
+        [Header("Keys")]
+        [Tooltip("Opens the book on the tab used last, and closes it again.")]
+        [SerializeField] private Key openKey = Key.B;
+        [SerializeField] private Key closeKey = Key.Escape;
+
         [Header("Covers")]
         [SerializeField] private Button monsterCover;
         [SerializeField] private TMP_Text monsterCoverText;
         [SerializeField] private Button spellCover;
         [SerializeField] private TMP_Text spellCoverText;
+        [Tooltip("The small text under the covers.")]
+        [SerializeField] private TMP_Text hintText;
+        [Tooltip("Shown with a keyboard. {0} becomes the open key.")]
+        [SerializeField] private string keyHint = "Click a book or press {0}";
+        [Tooltip("Shown on a phone, which has no keyboard.")]
+        [SerializeField] private string touchHint = "Tap a book to open it";
 
         [Header("Window")]
         [Tooltip("The part that opens and closes.")]
@@ -55,7 +68,8 @@ namespace Scrolls
         [SerializeField] private Button nextButton;
         [SerializeField] private TMP_Text pageText;
 
-        private bool isSpellTab;
+        // Starts on true, so the first B opens the spell book.
+        private bool isSpellTab = true;
         private int spread;
 
         private void Awake()
@@ -89,21 +103,52 @@ namespace Scrolls
             ShowCover();
         }
 
+        private void Update()
+        {
+            CheckKeys();
+        }
+
         public void OpenSpells()
         {
-            window.SetActive(true);
-            ShowTab(true);
+            Open(true);
         }
 
         public void OpenMonsters()
         {
-            window.SetActive(true);
-            ShowTab(false);
+            Open(false);
         }
 
         public void Close()
         {
             window.SetActive(false);
+        }
+
+        private void CheckKeys()
+        {
+            // A phone has no keyboard.
+            Keyboard keyboard = Keyboard.current;
+            hintText.text = keyboard != null ? string.Format(keyHint, openKey) : touchHint;
+            if (keyboard == null || IsTyping())
+                return;
+
+            bool isOpen = window.activeSelf;
+            if (isOpen && (keyboard[openKey].wasPressedThisFrame || keyboard[closeKey].wasPressedThisFrame))
+                Close();
+            else if (!isOpen && keyboard[openKey].wasPressedThisFrame)
+                Open(isSpellTab);
+        }
+
+        // True while the player types in a text box, for example the spell name, so B is a letter there.
+        private bool IsTyping()
+        {
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            return selected != null && selected.TryGetComponent(out TMP_InputField input) && input.isFocused;
+        }
+
+        private void Open(bool showSpells)
+        {
+            window.SetActive(true);
+            ShowTab(showSpells);
         }
 
         private void ShowCover()
