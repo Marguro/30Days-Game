@@ -90,17 +90,18 @@ namespace MeldingPot
 
             isCooking = false;
 
-            if (Recipe != null)
-                LastRecipe = Recipe;
-
             if (Recipe == null)
             {
                 progress.AddFailed(Materials);
 
                 // TODO: give the player the waste food with inventory.Add(wasteFood, wasteAmount).
                 // For now the result panel only shows it.
+                return;
             }
-            else if (result.Amount > 0)
+
+            LastRecipe = Recipe;
+
+            if (result.Amount > 0)
             {
                 inventory.Add(Recipe.result, result.Amount);
                 progress.AddCooked(Recipe);

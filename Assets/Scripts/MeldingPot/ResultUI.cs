@@ -49,7 +49,7 @@ namespace MeldingPot
             if (pot == null)
                 pot = FindAnyObjectByType<PotContents>(FindObjectsInactive.Include);
 
-            nextButton.onClick.AddListener(GoToNextMenu);
+            nextButton.onClick.AddListener(controller.Prepare);
             repeatButton.onClick.AddListener(Repeat);
             leaveButton.onClick.AddListener(Leave);
         }
@@ -101,11 +101,6 @@ namespace MeldingPot
         private bool CanRepeat()
         {
             return cooking.Recipe != null && pot.CanFill(cooking.Recipe);
-        }
-
-        private void GoToNextMenu()
-        {
-            controller.Prepare();
         }
 
         private void Repeat()

@@ -23,13 +23,8 @@ namespace Scrolls
         /// <summary>The reputation needed to buy the tome. 0 for level 1, which needs no tome.</summary>
         public int GetRequiredReputation(SpellType type, int level)
         {
-            foreach (Tome tome in tomes)
-            {
-                if (tome.type == type && tome.level == level)
-                    return tome.requiredReputation;
-            }
-
-            return 0;
+            Tome tome = FindTome(type, level);
+            return tome != null ? tome.requiredReputation : 0;
         }
 
         public bool IsOpen(SpellType type, int level)
@@ -37,13 +32,20 @@ namespace Scrolls
             if (level == 1)
                 return true;
 
+            Tome tome = FindTome(type, level);
+            return tome != null && tome.isLearned;
+        }
+
+        // The tome for this level, or null when there is none.
+        private Tome FindTome(SpellType type, int level)
+        {
             foreach (Tome tome in tomes)
             {
                 if (tome.type == type && tome.level == level)
-                    return tome.isLearned;
+                    return tome;
             }
 
-            return false;
+            return null;
         }
     }
 }

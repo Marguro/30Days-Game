@@ -167,7 +167,7 @@ namespace Scrolls
                 if (tomes.IsOpen(type, level))
                 {
                     text += $"<b>{GetLevelName(spellLevel)}</b> {tag}\n";
-                    text += $"<size=80%>{spellLevel.Description} · CD {spellLevel.Cooldown:0.#}s</size>\n";
+                    text += $"<size=80%>{spellLevel.Description} · {spellLevel.CooldownText}</size>\n";
                 }
                 else
                 {

@@ -41,8 +41,11 @@ namespace Scrolls
         /// <summary>AUTO or ACTIVE.</summary>
         public string ModeTag => mode.ToString().ToUpper();
 
+        /// <summary>For example "CD 2.5s".</summary>
+        public string CooldownText => $"CD {cooldown:0.#}s";
+
         /// <summary>The small text under the name, for example "AUTO · CD 2.5s".</summary>
-        public string Info => $"{ModeTag} · CD {cooldown:0.#}s";
+        public string Info => $"{ModeTag} · {CooldownText}";
 
         public string GetName(SpellElement element)
         {

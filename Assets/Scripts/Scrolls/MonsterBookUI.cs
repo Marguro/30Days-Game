@@ -11,11 +11,12 @@ namespace Scrolls
     /// </summary>
     public class MonsterBookUI : MonoBehaviour
     {
-        // One page of the book: its title and the monsters on it.
-        private class Page
+        // One monster on a page: the entry on the screen, its monster and its page.
+        private class Entry
         {
-            public bool isBossPage;
-            public List<MonsterEntryUI> entries = new List<MonsterEntryUI>();
+            public MonsterEntryUI ui;
+            public int monster;
+            public int page;
         }
 
         [Tooltip("The Monsters object inside ScrollPaper.")]
@@ -39,17 +40,16 @@ namespace Scrolls
         [SerializeField] private TMP_Text leftTitle;
         [SerializeField] private TMP_Text rightTitle;
 
-        private readonly List<Page> pages = new List<Page>();
-        private readonly List<MonsterEntryUI> entries = new List<MonsterEntryUI>();
-        // For every entry, the number of its monster in the MonsterBook list.
-        private readonly List<int> entryMonsters = new List<int>();
+        private readonly List<Entry> entries = new List<Entry>();
+        // One for every page: true for a page of bosses.
+        private readonly List<bool> isBossPage = new List<bool>();
         private int shownSpread;
 
         /// <summary>A weakness button was clicked, so the book can close.</summary>
         public event Action ElementPicked;
 
         /// <summary>How many times you can turn the page. Two pages are seen together.</summary>
-        public int SpreadCount => Mathf.Max(1, Mathf.CeilToInt(pages.Count / 2f));
+        public int SpreadCount => Mathf.Max(1, Mathf.CeilToInt(isBossPage.Count / 2f));
 
         private void Awake()
         {
@@ -72,28 +72,32 @@ namespace Scrolls
         private void MakePages(bool bosses)
         {
             int perPage = bosses ? bossesPerPage : monstersPerPage;
-            Page page = null;
+            int onThisPage = perPage;
 
             for (int i = 0; i < monsterBook.Count; i++)
             {
                 if (monsterBook.GetMonster(i).isBoss != bosses)
                     continue;
 
-                if (page == null || page.entries.Count == perPage)
+                // The page is full, so start a new one.
+                if (onThisPage == perPage)
                 {
-                    page = new Page();
-                    page.isBossPage = bosses;
-                    pages.Add(page);
+                    isBossPage.Add(bosses);
+                    onThisPage = 0;
                 }
 
+                Entry entry = new Entry();
+                entry.monster = i;
+                entry.page = isBossPage.Count - 1;
+
                 // Pages go left, right, left, right...
-                Transform parent = pages.Count % 2 == 1 ? leftPage : rightPage;
-                MonsterEntryUI entry = Instantiate(entryPrefab, parent);
-                entry.WeaknessClicked += PickElement;
-                entry.name = "Entry " + monsterBook.GetMonster(i).displayName;
-                page.entries.Add(entry);
+                Transform parent = entry.page % 2 == 0 ? leftPage : rightPage;
+                entry.ui = Instantiate(entryPrefab, parent);
+                entry.ui.name = "Entry " + monsterBook.GetMonster(i).displayName;
+                entry.ui.WeaknessClicked += PickElement;
+
                 entries.Add(entry);
-                entryMonsters.Add(i);
+                onThisPage++;
             }
         }
 
@@ -101,11 +105,8 @@ namespace Scrolls
         {
             shownSpread = spread;
 
-            for (int i = 0; i < pages.Count; i++)
-            {
-                foreach (MonsterEntryUI entry in pages[i].entries)
-                    entry.gameObject.SetActive(i / 2 == spread);
-            }
+            foreach (Entry entry in entries)
+                entry.ui.gameObject.SetActive(entry.page / 2 == spread);
 
             leftTitle.text = GetTitle(spread * 2);
             rightTitle.text = GetTitle(spread * 2 + 1);
@@ -113,10 +114,10 @@ namespace Scrolls
 
         private string GetTitle(int pageIndex)
         {
-            if (pageIndex >= pages.Count)
+            if (pageIndex >= isBossPage.Count)
                 return "";
 
-            string title = pages[pageIndex].isBossPage ? bossTitle : monsterTitle;
+            string title = isBossPage[pageIndex] ? bossTitle : monsterTitle;
 
             // The first page also says how many monsters were seen.
             if (pageIndex == 0)
@@ -127,11 +128,8 @@ namespace Scrolls
 
         private void ShowMonsters()
         {
-            for (int i = 0; i < entries.Count; i++)
-            {
-                int monster = entryMonsters[i];
-                entries[i].Show(monsterBook.GetMonster(monster), monsterBook.IsSeen(monster));
-            }
+            foreach (Entry entry in entries)
+                entry.ui.Show(monsterBook.GetMonster(entry.monster), monsterBook.IsSeen(entry.monster));
 
             ShowSpread(shownSpread);
         }

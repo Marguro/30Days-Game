@@ -60,7 +60,7 @@ namespace MeldingPot
             startButton.onClick.AddListener(cooking.StartCooking);
 
             foreach (IngredientBoxUI box in boxes)
-                box.ItemClicked += AddToPot;
+                box.ItemClicked += item => pot.TryAdd(item);
 
             // Use the slots that are already in the prefab. Refresh only adds the missing ones.
             foreach (PotSlotUI slot in slotArea.GetComponentsInChildren<PotSlotUI>(true))
@@ -91,11 +91,6 @@ namespace MeldingPot
 
             if (needsRefresh)
                 Refresh();
-        }
-
-        private void AddToPot(Item item)
-        {
-            pot.TryAdd(item);
         }
 
         // The book asks this for every recipe, to know if "Use this" can be pressed.

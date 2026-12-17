@@ -108,16 +108,9 @@ namespace Scrolls
             foreach (Box box in boxes)
             {
                 int best = book.GetBest(box.type, box.element);
-                if (best < 0)
-                {
-                    box.button.SetName("-");
-                    box.button.SetColors(emptyColor, textColor);
-                }
-                else
-                {
-                    box.button.SetName($"{best}%");
-                    box.button.SetColors(GetColor(best), textColor);
-                }
+                bool isEmpty = best < 0;
+                box.button.SetName(isEmpty ? "-" : $"{best}%");
+                box.button.SetColors(isEmpty ? emptyColor : GetColor(best), textColor);
             }
         }
 
