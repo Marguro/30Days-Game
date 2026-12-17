@@ -1,4 +1,5 @@
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using UnityEngine;
 
 namespace ThirtyDays.UI
@@ -38,7 +39,11 @@ namespace ThirtyDays.UI
         /// <summary>Fill the widgets. Only called while visible.</summary>
         protected abstract void Draw();
 
-        private void OnStateChanged(GameState state) => Redraw();
+        // A screen change closes at once, so nothing from the old screen lingers over the new one.
+        private void OnStateChanged(GameState state) => Refresh(closeInstantly: true);
+
+        /// <summary>True when something else takes the whole screen, so a closing fade would only be in the way.</summary>
+        protected virtual bool ClosesInstantly => false;
 
         private void OnSessionChanged()
         {
@@ -68,10 +73,16 @@ namespace ThirtyDays.UI
         }
 
         /// <summary>Draws again now. Views call it when something other than the game changes, such as opening a window.</summary>
-        protected void Redraw()
+        protected void Redraw() => Refresh(closeInstantly: false);
+
+        private void Refresh(bool closeInstantly)
         {
             bool visible = IsVisible(game.State);
-            content.SetActive(visible);
+            if (content.TryGetComponent(out PanelTransition transition))
+                transition.Show(visible, closeInstantly || ClosesInstantly);
+            else
+                content.SetActive(visible);
+
             if (visible)
                 Draw();
         }

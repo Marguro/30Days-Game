@@ -86,6 +86,7 @@ namespace ThirtyDays.EditorTools
             BuildDebug(canvas, game);
             BuildSaveSlots(canvas, game);
             BuildMessage(canvas, game);
+            BuildPresentation(canvas, game);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             if (!batch)

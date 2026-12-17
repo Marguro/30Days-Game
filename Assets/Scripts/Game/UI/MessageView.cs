@@ -1,4 +1,5 @@
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 
@@ -11,10 +12,12 @@ namespace ThirtyDays.UI
         [SerializeField] private GameObject content;
         [SerializeField] private TMP_Text text;
         [SerializeField, Min(0.5f)] private float seconds = 2.4f;
+        [Tooltip("Optional: how the message comes and goes.")]
+        [SerializeField] private PanelTransition transition;
 
         private float timeLeft;
 
-        private void Awake() => content.SetActive(false);
+        private void Awake() => Hide(instant: true);
 
         private void OnEnable()
         {
@@ -32,7 +35,7 @@ namespace ThirtyDays.UI
         private void Clear(GameState state)
         {
             timeLeft = 0f;
-            content.SetActive(false);
+            Hide(instant: true);
         }
 
         private void Update()
@@ -42,14 +45,27 @@ namespace ThirtyDays.UI
 
             timeLeft -= Time.unscaledDeltaTime;
             if (timeLeft <= 0f)
-                content.SetActive(false);
+                Hide(instant: false);
         }
 
         private void Show(string message)
         {
             text.text = message;
-            content.SetActive(true);
             timeLeft = seconds;
+            if (transition == null)
+                content.SetActive(true);
+            else if (transition.IsShown)
+                transition.Replay();
+            else
+                transition.Show(true);
+        }
+
+        private void Hide(bool instant)
+        {
+            if (transition == null)
+                content.SetActive(false);
+            else
+                transition.Show(false, instant);
         }
     }
 }

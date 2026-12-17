@@ -5,6 +5,7 @@ using System.IO;
 using NUnit.Framework;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,10 @@ namespace ThirtyDays.Tests
         {
             folder = Path.Combine(Path.GetTempPath(), "thirtydays-tests", Path.GetRandomFileName());
             GameManager.SaveDirectoryOverride = folder;
+            // Animations off, so windows open and close within the same frame as the press.
+            var still = new PresentationTests.Memory();
+            AnimationSettings.UseStore(still);
+            AnimationSettings.Master = false;
             yield return Reopen();
 
             // The designers tune the real config (start phase, story events). These tests need known values,
@@ -60,6 +65,7 @@ namespace ThirtyDays.Tests
             Time.timeScale = 1f;
             yield return SceneManager.LoadSceneAsync("Main");
             GameManager.SaveDirectoryOverride = null;
+            AnimationSettings.UseStore(null);
             if (Directory.Exists(folder))
                 Directory.Delete(folder, true);
         }

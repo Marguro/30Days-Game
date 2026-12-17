@@ -17,6 +17,8 @@ namespace ThirtyDays.UI
     {
         [SerializeField] private Button buttonTemplate;
         [SerializeField] private Transform buttonArea;
+        [Tooltip("Number keys do nothing while one of these windows is open.")]
+        [SerializeField] private GameObject[] blockers;
 
         private readonly List<Button> buttons = new List<Button>();
 
@@ -38,7 +40,7 @@ namespace ThirtyDays.UI
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || game.State != GameState.Playing)
+            if (keyboard == null || game.State != GameState.Playing || Covered())
                 return;
 
             for (int i = 0; i < buttons.Count && i < 9; i++)
@@ -46,6 +48,20 @@ namespace ThirtyDays.UI
                 if (keyboard[Key.Digit1 + i].wasPressedThisFrame)
                     Perform(game.Config.activities[i].id);
             }
+        }
+
+        private bool Covered()
+        {
+            if (game.ModalOpen)
+                return true;
+
+            foreach (GameObject window in blockers)
+            {
+                if (window.activeInHierarchy)
+                    return true;
+            }
+
+            return false;
         }
 
         protected override bool IsVisible(GameState state) => state == GameState.Playing;

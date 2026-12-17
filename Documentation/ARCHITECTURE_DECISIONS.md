@@ -76,3 +76,8 @@ Loading makes a new `GameSession`; windows close through `ScreenView.OnRunReplac
 - **Status:** Accepted (KAN-52)
 - **Decision:** `BattleSystem` (Core, part of `GameSession`) holds every rule and works only on `RunState.battle`; there is no battle Manager. It advances in fixed steps of 0.05 s, so frame rate does not change the result. Spells, monsters and numbers are assets reached through `GameConfig.battle`. `BattleScene` (world) and `BattleView` (UI) only show it.
 - **Consequences:** a fight can be saved and continued, and tested without a scene. The save version stays 1 (the new field is optional). Scrolls are the existing `ScrollSpell` data, so the drawing desk needs no change in the fight.
+
+## ADR-016 Animation is a presentation layer of its own
+- **Status:** Accepted (visual polish, milestone 1)
+- **Decision:** small components in `Presentation/` with tuning in two assets; DOTween for movement; particles drawn by our own UI mesh; no new Manager. The player's switches are in PlayerPrefs, not in a save slot. Game rules never read them or wait for an animation. DOTween's assembly files were created so `ThirtyDays.Game` can reference it.
+- **Consequences:** new effects need only an entry in `VfxConfig`. A new button needs `ButtonFeel` (the builder adds it).

@@ -508,3 +508,17 @@ Element weakness, pressed (active) spells, Provoke, Revivify and choosing target
 | Add a monster | Create > Thirty Days > Battle > Monster, then add it to `BattleConfig.monsters`. |
 | Change the test fight | `BattleConfig.testParty` and `testMonsters`. |
 | Add art | `MON_*.sprite`; ally and background sprites on `Battle Scene`. |
+
+## Animation and effects (`Presentation/`, `UI/SettingsView`)
+Looks only: no game rule waits for any of it. Details in `VisualPolish/ANIMATION_SETTINGS.md`.
+
+| Script | Job |
+|---|---|
+| `AnimationSettings` | the player's switches (PlayerPrefs) |
+| `AnimationConfig`, `VfxConfig` | tuning assets in `Data/Presentation` |
+| `ButtonFeel` | hover, press and click sparkle on a button |
+| `VfxPlayer`, `VfxBatch`, `VfxShapes` | pooled particle effects above the UI |
+| `SettingsView` | the settings window |
+| `PanelTransition` | windows and messages opening and closing |
+| `UiTheme`, `ThemeSkin`, `TextSkin` | the look; real sprites go into `UiTheme` |
+| `Editor/MainSceneBuilder.Presentation` | adds all of the above to the scene |

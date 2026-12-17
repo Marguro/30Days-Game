@@ -1,0 +1,214 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using NUnit.Framework;
+using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace ThirtyDays.Tests
+{
+    /// <summary>The settings window, the button feel and the effects in the Main scene.</summary>
+    public class PresentationTests
+    {
+        internal sealed class Memory : AnimationSettings.IStore
+        {
+            private readonly Dictionary<string, bool> values = new Dictionary<string, bool>();
+
+            public bool Read(string key, bool fallback) => values.TryGetValue(key, out bool value) ? value : fallback;
+
+            public void Write(string key, bool value) => values[key] = value;
+        }
+
+        private string folder;
+        private GameManager game;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            AnimationSettings.UseStore(new Memory());
+            folder = Path.Combine(Path.GetTempPath(), "thirtydays-tests", Path.GetRandomFileName());
+            GameManager.SaveDirectoryOverride = folder;
+            yield return SceneManager.LoadSceneAsync("Main");
+            yield return null;
+            game = Object.FindAnyObjectByType<GameManager>();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            yield return SceneManager.LoadSceneAsync("Main");
+            AnimationSettings.UseStore(null);
+            GameManager.SaveDirectoryOverride = null;
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
+        }
+
+        private static Transform Find(string path)
+        {
+            Transform found = GameObject.Find("MainCanvas").transform.Find(path);
+            Assert.IsNotNull(found, path);
+            return found;
+        }
+
+        private static Button Button(string path) => Find(path).GetComponent<Button>();
+
+        private static string Label(string path) => Find(path).GetComponentInChildren<TMP_Text>().text;
+
+        private static void Pointer<T>(Button button, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler =>
+            ExecuteEvents.Execute(button.gameObject,
+                new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left }, handler);
+
+        private static VfxPlayer Vfx => Find("Vfx").GetComponent<VfxPlayer>();
+
+        [Test]
+        public void EveryButtonHasTheButtonFeel()
+        {
+            Transform canvas = GameObject.Find("MainCanvas").transform;
+            foreach (Button button in canvas.GetComponentsInChildren<Button>(true))
+                Assert.IsNotNull(button.GetComponent<ButtonFeel>(), button.name);
+        }
+
+        [UnityTest]
+        public IEnumerator TheSettingsWindowSwitchesAnimationsAndStopsTheShop()
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+
+            Button("Settings/OpenButton").onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(game.ShopPaused);
+            Assert.IsTrue(game.ModalOpen);
+            StringAssert.Contains("เปิด", Label("Settings/Content/Window/MasterButton"));
+
+            Button("Settings/Content/Window/MasterButton").onClick.Invoke();
+            Assert.IsFalse(AnimationSettings.Master);
+            StringAssert.Contains("ปิด", Label("Settings/Content/Window/MasterButton"));
+            Assert.IsFalse(Button("Settings/Content/Window/ParticlesButton").interactable);
+            Assert.IsFalse(Button("Settings/Content/Window/PreviewButton").interactable);
+
+            Button("Settings/Content/Window/CloseButton").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(Find("Settings/Content").gameObject.activeSelf);
+            Assert.IsFalse(game.ShopPaused);
+            Assert.IsFalse(game.ModalOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator AClosingWindowStopsTakingClicksThenSwitchesOff()
+        {
+            Button("Settings/OpenButton").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.5f);
+            GameObject window = Find("Settings/Content").gameObject;
+            var group = window.GetComponent<CanvasGroup>();
+            Assert.AreEqual(1f, group.alpha, 0.001f);
+
+            Button("Settings/Content/Window/CloseButton").onClick.Invoke();
+            Assert.IsTrue(window.activeSelf, "still fading out");
+            Assert.IsFalse(group.blocksRaycasts);
+            Assert.IsFalse(game.ModalOpen, "the game does not wait for the fade");
+
+            // Opened again half way: it must stay open and take clicks.
+            yield return null;
+            Button("Settings/OpenButton").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsTrue(window.activeSelf);
+            Assert.IsTrue(group.blocksRaycasts);
+            Assert.AreEqual(1f, group.alpha, 0.001f);
+
+            Button("Settings/Content/Window/CloseButton").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.IsFalse(window.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator WithAnimationsOffAWindowClosesAtOnce()
+        {
+            AnimationSettings.Master = false;
+            Button("Settings/OpenButton").onClick.Invoke();
+            GameObject window = Find("Settings/Content").gameObject;
+            Assert.AreEqual(1f, window.GetComponent<CanvasGroup>().alpha);
+
+            Button("Settings/Content/Window/CloseButton").onClick.Invoke();
+            Assert.IsFalse(window.activeSelf);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator AMessageComesAndGoesByItself()
+        {
+            GameObject message = Find("Message/Content").gameObject;
+            game.Show("one");
+            game.Show("two");
+            Assert.IsTrue(message.activeSelf);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(1f, message.GetComponent<CanvasGroup>().alpha, 0.001f);
+            yield return new WaitForSecondsRealtime(2.6f);
+            Assert.IsFalse(message.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator TheSettingsWindowOpensFromTheMenu()
+        {
+            Button("Settings/OpenButton").onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(Find("Settings/Content").gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator EffectsPlayEndByThemselvesAndStopWhenSwitchedOff()
+        {
+            var at = (RectTransform)Find("Settings/OpenButton");
+            Vfx.Play("sparkle", at);
+            Assert.Greater(Vfx.Count, 0);
+            yield return null;
+            yield return null;
+            VfxBatch drawn = Vfx.GetComponentInChildren<VfxBatch>();
+            Assert.Greater(drawn.canvasRenderer.GetMesh().vertexCount, 0, "drawn, not only counted");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.AreEqual(0, Vfx.Count);
+
+            Vfx.Play("sparkle", at);
+            AnimationSettings.Set(MotionKind.Particles, false);
+            Assert.AreEqual(0, Vfx.Count);
+            Vfx.Play("sparkle", at);
+            Assert.AreEqual(0, Vfx.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator AButtonGrowsUnderThePointerAndRestsWhenAnimationsAreOff()
+        {
+            Button button = Button("Settings/OpenButton");
+            Pointer(button, ExecuteEvents.pointerEnterHandler);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.Greater(button.transform.localScale.x, 1.01f);
+
+            AnimationSettings.Master = false;
+            Assert.AreEqual(1f, button.transform.localScale.x);
+            Pointer(button, ExecuteEvents.pointerEnterHandler);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(1f, button.transform.localScale.x);
+        }
+
+        [UnityTest]
+        public IEnumerator AClickStillWorksAndShowsItsSparks()
+        {
+            Button button = Button("Settings/OpenButton");
+            Pointer(button, ExecuteEvents.pointerDownHandler);
+            Pointer(button, ExecuteEvents.pointerUpHandler);
+            Pointer(button, ExecuteEvents.pointerClickHandler);
+            Assert.Greater(Vfx.Count, 0);
+            yield return null;
+            yield return null;
+            VfxBatch drawn = Vfx.GetComponentInChildren<VfxBatch>();
+            Assert.Greater(drawn.canvasRenderer.GetMesh().vertexCount, 0, "drawn, not only counted");
+            yield return null;
+            Assert.IsTrue(Find("Settings/Content").gameObject.activeSelf);
+        }
+    }
+}

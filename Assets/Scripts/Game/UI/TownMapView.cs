@@ -94,6 +94,8 @@ namespace ThirtyDays.UI
         // The map is only shown while no stall is open: a stall takes the whole screen.
         protected override bool IsVisible(GameState state) => state == GameState.Playing && isOpen && !stall.IsOpen;
 
+        protected override bool ClosesInstantly => stall.IsOpen;
+
         protected override void Draw()
         {
             for (int i = 0; i < buttons.Count; i++)
