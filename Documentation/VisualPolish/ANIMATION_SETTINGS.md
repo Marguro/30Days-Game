@@ -57,3 +57,6 @@ To give a new window the same: add `PanelTransition` to its `Content` (or a line
 Going into and out of a town shop; see `TRANSITION_DESIGN.md`. Switch: "ฉากป๊อปอัป" (`MotionKind.Pages`), the master switch or reduced motion.
 
 Tune in `AnimationConfig` under "Pop-up book": fold and stand seconds, delay between pieces, eases (`OutBack` gives the paper bounce), widening, UI fade and the end effect.
+
+## Numbers and banners (milestone 5)
+`ValuePulse` on energy, money, reputation and the stall's coins: counts to the new value, swells, turns green or red and shows +/−. A new or loaded run changes nothing. `BannerView` announces a new day, a new phase or a bigger shop. Times, size and colours are in `AnimationConfig` under "Numbers and banners". Switch: "แอนิเมชันเมนูและปุ่ม"; with it off the number changes at once and the ribbon appears without moving.

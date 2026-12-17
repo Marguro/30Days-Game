@@ -13,7 +13,7 @@
 | `AnimationSettings` | the player's switches, saved with PlayerPrefs, with a changed event |
 | `ButtonFeel` | hover, press, click, disabled look |
 | `PanelTransition` | open and close of a window |
-| `ValuePulse` | count up or down and pulse when a number changes |
+| `ValuePulse`, `BannerView` | changed numbers, day and phase ribbon |
 | `PopUpBook` | pop-up book transition |
 | `Ambient` | pooled motes, idle float and breathing |
 
@@ -39,6 +39,7 @@ DOTween Utility Panel → "Create ASMDEF", then add the references to `ThirtyDay
 
 ## Milestones (stop after each one so it can be played)
 Done: 1 (with button feel and the particle effect player), 2 (theme), 3 (windows and messages) and 4 (now a pop-up book instead of a page turn).
+5 (numbers and day or phase ribbon) is done too.
 1. Foundation and settings window with the switches.
 2. Theme (our own paper-and-gold frames drawn by us, navy buttons) and button feel.
 3. Windows, popups and messages.

@@ -44,6 +44,7 @@ namespace ThirtyDays.UI
         [SerializeField] private Transform rowArea;
         [SerializeField] private StallRowView rowTemplate;
         [SerializeField] private PopUpBook book;
+        [SerializeField] private ValuePulse coinPulse;
 
         private readonly List<StallRowView> rows = new List<StallRowView>();
         private readonly System.Random random = new System.Random();
@@ -112,6 +113,7 @@ namespace ThirtyDays.UI
         public void Open(VendorDefinition stall)
         {
             vendor = stall;
+            coinPulse.Forget();
             goods = FirstGoods(stall);
             int closeness = game.Session.Town.Affinity(stall.id);
             Say(stall.Greeting(game.Config.AffinityTier(closeness), random), Mood(closeness));
@@ -148,7 +150,7 @@ namespace ThirtyDays.UI
 
             scene.Show(vendor);
             nameText.text = vendor.npcName;
-            coinText.text = $"💰 {game.Session.Economy.Money}";
+            coinPulse.Show(game.Session.Economy.Money, value => $"💰 {value}");
 
             heartsText.text = Hearts(closeness, config.maxAffinity);
             closenessText.text = $"ความสนิท {closeness}/{config.maxAffinity} · ส่วนลด {town.DiscountPercent(vendor.id)}%";

@@ -20,7 +20,7 @@ namespace ThirtyDays.Presentation
     }
 
     /// <summary>
-    /// Changes place like a pop-up book: the things in the old place fold flat on their own bottom edge, front ones
+    /// Changes place, between the shop, the town and a town shop, like a pop-up book: the things in the old place fold flat on their own bottom edge, front ones
     /// first, then the things of the new place stand up, back ones first. The UI fades out meanwhile. Callers say
     /// only where they are going: <c>book.EnterStall(() => stall.Open(vendor))</c>. With the switch off the change
     /// happens at once. It only moves pictures and puts each back exactly where it was.
@@ -38,6 +38,7 @@ namespace ThirtyDays.Presentation
         [SerializeField] private SpriteRenderer page;
         [SerializeField] private UiTheme theme;
         [SerializeField] private PopUpSet shop;
+        [SerializeField] private PopUpSet town;
         [SerializeField] private PopUpSet stall;
 
         private class Piece
@@ -83,9 +84,13 @@ namespace ThirtyDays.Presentation
             Cancel();
         }
 
-        public void EnterStall(Action change) => Play(change, shop, stall);
+        public void EnterTown(Action change) => Play(change, shop, town);
 
-        public void LeaveStall(Action change) => Play(change, stall, shop);
+        public void LeaveTown(Action change) => Play(change, town, shop);
+
+        public void EnterStall(Action change) => Play(change, town, stall);
+
+        public void LeaveStall(Action change) => Play(change, stall, town);
 
         private void Play(Action change, PopUpSet from, PopUpSet to)
         {

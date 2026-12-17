@@ -10,8 +10,8 @@ namespace ThirtyDays.EditorTools
 {
     public static partial class MainSceneBuilder
     {
-        // The pop-up book between the shop and the town shops. The shop's art is the user's own, so its pieces are
-        // found by name; what isn't there is left out and can be dragged in by hand.
+        // The pop-up book between the shop, the town and the town's shops. The shop's art is the user's own, so its
+        // pieces are found by name; what isn't there is left out and can be dragged in by hand.
         private static void AddPopUpBook(Transform canvas, GameManager game, AnimationConfig animation, VfxPlayer vfx)
         {
             Scene scene = canvas.gameObject.scene;
@@ -20,8 +20,8 @@ namespace ThirtyDays.EditorTools
                 .Where(t => !t.IsChildOf(canvas))
                 .ToArray();
 
-            Transform Named(string name, string parent = null) =>
-                all.FirstOrDefault(t => t.name == name && (parent == null || t.parent != null && t.parent.name == parent));
+            Transform Parts(string owner) =>
+                all.FirstOrDefault(t => t.name == "Parts" && t.parent != null && t.parent.name == owner);
 
             var ui = canvas.GetComponent<CanvasGroup>();
             if (ui == null)
@@ -34,29 +34,39 @@ namespace ThirtyDays.EditorTools
             sparks.ignoreParentGroups = true;
             sparks.blocksRaycasts = false;
 
-            var root = new GameObject("PopUpBook");
-            SceneManager.MoveGameObjectToScene(root, scene);
-            var page = new GameObject("Page", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-            page.transform.SetParent(root.transform, false);
-            page.sortingOrder = -100;
+            PopUpBook book = all.Select(t => t.GetComponent<PopUpBook>()).FirstOrDefault(found => found != null);
+            if (book == null)
+            {
+                var root = new GameObject("PopUpBook", typeof(PopUpBook));
+                SceneManager.MoveGameObjectToScene(root, scene);
+                book = root.GetComponent<PopUpBook>();
+                var sheet = new GameObject("Page", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+                sheet.transform.SetParent(root.transform, false);
+                sheet.sortingOrder = -100;
+                Set(book, "page", sheet);
+            }
 
-            var book = root.AddComponent<PopUpBook>();
             Set(book, "game", game);
             Set(book, "config", animation);
             Set(book, "vfx", vfx);
             Set(book, "view", all.Select(t => t.GetComponent<Camera>()).First(c => c != null));
             Set(book, "ui", ui);
-            Set(book, "page", page);
             Set(book, "theme", AssetDatabase.LoadAssetAtPath<UiTheme>(PresentationFolder + "/UiTheme.asset"));
 
+            Transform Named(string name, string parent = null) =>
+                all.FirstOrDefault(t => t.name == name && (parent == null || t.parent != null && t.parent.name == parent));
+
             var serialized = new SerializedObject(book);
-            Transform parts = Named("Parts", "Stall Scene");
             Fill(serialized, "shop",
                 new[] { Named("ShopBg"), Named("Player"), Named("Leader"), Named("Table") },
                 new[] { Named("Units", "Shelves"), Named("Shop Floor") }, "Default");
+            Transform town = Parts("Town Scene");
+            Fill(serialized, "town",
+                new[] { "Sky", "Hills", "Ground", "Fountain", "LeftTree", "RightTree" }.Select(name => town.Find(name)).ToArray(),
+                new[] { town.Find("Houses") }, StallSortingLayer);
+            Transform parts = Parts("Stall Scene");
             Fill(serialized, "stall",
-                new[] { "Background", "Awning", "Character", "Counter", "Goods" }
-                    .Select(name => parts != null ? parts.Find(name) : null).ToArray(),
+                new[] { "Background", "Awning", "Character", "Counter", "Goods" }.Select(name => parts.Find(name)).ToArray(),
                 new Transform[0], StallSortingLayer);
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

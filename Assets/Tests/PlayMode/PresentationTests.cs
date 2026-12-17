@@ -155,7 +155,7 @@ namespace ThirtyDays.Tests
             Assert.IsTrue(game.NewGame());
             yield return null;
             Assert.IsTrue(game.PerformActivity(ThirtyDays.Core.TownSystem.ActivityId));
-            yield return new WaitForSecondsRealtime(0.5f);
+            yield return new WaitForSecondsRealtime(2.5f);
         }
 
         private void GoToFirstStall()
@@ -171,20 +171,47 @@ namespace ThirtyDays.Tests
         }
 
         [UnityTest]
-        public IEnumerator TheShopFoldsAwayTheTownShopStandsUpAndBack()
+        public IEnumerator TheShopFoldsIntoTheTownAndBack()
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            Transform wall = World("ShopBg");
+            Vector3 position = wall.position, scale = wall.localScale;
+            GameObject town = World("Town Scene").Find("Parts").gameObject;
+
+            Assert.IsTrue(game.PerformActivity(ThirtyDays.Core.TownSystem.ActivityId));
+            Assert.IsTrue(Book.IsTurning);
+            Assert.IsFalse(town.activeSelf, "the shop folds first");
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsTrue(town.activeSelf);
+            Assert.IsTrue(Find("TownMap/Content").gameObject.activeSelf);
+
+            Button("TownMap/Content/Window/CloseButton").onClick.Invoke();
+            Assert.IsTrue(Book.IsTurning);
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsFalse(town.activeSelf);
+            Assert.IsTrue(Find("Activities").gameObject.activeSelf);
+            Assert.Less(Vector3.Distance(position, wall.position), 0.001f);
+            Assert.Less(Vector3.Distance(scale, wall.localScale), 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator TheTownFoldsAwayTheShopStandsUpAndBack()
         {
             yield return OpenMap(game);
-            Assert.IsFalse(Book.IsTurning, "opening the map only fades");
-            Transform wall = World("ShopBg");
+            Assert.IsFalse(Book.IsTurning, "the town has stood up");
+            Transform wall = World("Town Scene").Find("Parts/Sky");
             Vector3 position = wall.position, scale = wall.localScale;
             var ui = GameObject.Find("MainCanvas").GetComponent<CanvasGroup>();
 
+            Transform tree = World("Town Scene").Find("Parts/LeftTree");
+            float treeHeight = tree.localScale.y;
             GoToFirstStall();
             Assert.IsTrue(Book.IsTurning);
             Assert.IsFalse(ui.blocksRaycasts);
-            Assert.IsFalse(Find("Stall/Content").gameObject.activeSelf, "not there yet: the shop folds first");
+            Assert.IsFalse(Find("Stall/Content").gameObject.activeSelf, "not there yet: the town folds first");
             yield return new WaitForSecondsRealtime(0.2f);
-            Assert.Less(wall.localScale.y, scale.y * 0.99f, "the shop wall is folding");
+            Assert.Less(tree.localScale.y, treeHeight * 0.99f, "the town is folding");
 
             yield return new WaitForSecondsRealtime(2f);
             Assert.IsFalse(Book.IsTurning);
@@ -232,7 +259,7 @@ namespace ThirtyDays.Tests
         public IEnumerator LeavingForTheMenuHalfFoldedPutsTheShopBack()
         {
             yield return OpenMap(game);
-            Transform wall = World("ShopBg");
+            Transform wall = World("Town Scene").Find("Parts/Sky");
             Vector3 position = wall.position, scale = wall.localScale;
             GoToFirstStall();
             yield return new WaitForSecondsRealtime(0.2f);
@@ -243,6 +270,73 @@ namespace ThirtyDays.Tests
             Assert.AreEqual(1f, GameObject.Find("MainCanvas").GetComponent<CanvasGroup>().alpha);
             Assert.Less(Vector3.Distance(position, wall.position), 0.001f);
             Assert.Less(Vector3.Distance(scale, wall.localScale), 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator AChangedNumberCountsAndShowsTheDifferenceAndANewRunDoesNot()
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            TMP_Text money = Find("HUD/Content/Bar/Money").GetComponent<TMP_Text>();
+            GameObject delta = money.transform.Find("Delta").gameObject;
+            Assert.IsFalse(delta.activeSelf, "nothing has changed yet");
+            int before = game.Session.Economy.Money;
+
+            game.Session.Economy.AddMoney(100);
+            Assert.IsTrue(delta.activeSelf);
+            Assert.AreEqual("+100", delta.GetComponent<TMP_Text>().text);
+            yield return new WaitForSecondsRealtime(1.5f);
+            StringAssert.EndsWith((before + 100).ToString(), money.text);
+            Assert.IsFalse(delta.activeSelf);
+            Assert.AreEqual(Vector3.one, money.transform.localScale);
+
+            Assert.IsTrue(game.ReturnToMenu());
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            Assert.IsFalse(delta.activeSelf, "a new run is not a change");
+        }
+
+        [UnityTest]
+        public IEnumerator ANewPhaseIsAnnouncedAndTheRibbonLeaves()
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            GameObject ribbon = Find("Banner/Content").gameObject;
+            Assert.IsFalse(ribbon.activeSelf);
+
+            Assert.IsTrue(game.AdvancePhase(game.Session.Days.Phase));
+            Assert.IsTrue(ribbon.activeSelf);
+            yield return new WaitForSecondsRealtime(2.3f);
+            Assert.IsFalse(ribbon.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator TheMapShowsTheTownAndPutsTheShopBackAfterwards()
+        {
+            GameObject town = World("Town Scene").Find("Parts").gameObject;
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            Assert.IsFalse(town.activeSelf);
+            GameObject activities = Find("Activities").gameObject;
+
+            Assert.IsTrue(game.PerformActivity(ThirtyDays.Core.TownSystem.ActivityId));
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsTrue(town.activeSelf);
+            Assert.AreEqual(game.Config.vendors.Count, town.transform.Find("Houses").childCount);
+            Assert.IsFalse(activities.activeSelf, "the shop's buttons are not for the town");
+            Assert.IsTrue(Find("HUD/Content").gameObject.activeInHierarchy);
+
+            Button("TownMap/Content/Window/CloseButton").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsFalse(town.activeSelf);
+            Assert.IsTrue(activities.activeSelf);
+
+            Assert.IsTrue(game.PerformActivity(ThirtyDays.Core.TownSystem.ActivityId));
+            yield return null;
+            Assert.IsTrue(game.ReturnToMenu());
+            yield return null;
+            Assert.IsFalse(town.activeSelf);
+            Assert.IsTrue(activities.activeSelf);
         }
 
         [UnityTest]

@@ -33,6 +33,8 @@ namespace ThirtyDays.Core
         public string goodsOnCounter = "";
         [Tooltip("Where the stall's button is on the map: 0,0 bottom left, 1,1 top right.")]
         public Vector2 mapPosition = new Vector2(0.5f, 0.5f);
+        [Tooltip("Their building in the town. Empty draws a simple house with a roof in the awning colour.")]
+        public Sprite mapBuildingSprite;
         public Color backdropColor = new Color(0.9f, 0.8f, 0.6f);
         public Color awningColor = new Color(0.7f, 0.4f, 0.2f);
 

@@ -702,6 +702,8 @@ namespace ThirtyDays.Tests
             Click("Stall/Content/BackButton");
             Assert.IsFalse(StallParts.gameObject.activeSelf);
             Assert.IsTrue(Find("HUD/Content").gameObject.activeInHierarchy);
+            Assert.IsFalse(Find("PhaseAction").gameObject.activeSelf, "still in town");
+            Click(MapWindow + "CloseButton");
             Assert.IsTrue(Find("PhaseAction/Content").gameObject.activeInHierarchy);
         }
 

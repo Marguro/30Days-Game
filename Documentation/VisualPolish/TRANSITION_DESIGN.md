@@ -1,6 +1,6 @@
 # Pop-up book transition
 
-Plays when the player **goes into a town shop and when they come back**. Opening the town map only fades. Menus and buttons never fold; they fade out while the scene folds and back in when it has settled.
+Plays on every change of place: **shop ↔ town** (opening and closing the map) and **town ↔ town shop**. Menus and buttons never fold; they fade out while the scene folds and back in when it has settled.
 
 (A first version turned the whole screen like a page. The project owner asked for the scene itself to fold instead, and it was removed.)
 
@@ -15,9 +15,10 @@ Plays when the player **goes into a town shop and when they come back**. Opening
 | Place | Pieces |
 |---|---|
 | Shop | `ShopBg`, `Player`, `Leader`, `Table`; each shelf under `Shelves/Units`; each customer under `Shop Floor` |
+| Town | `Sky`, `Hills`, `Ground`, `Fountain`, the two trees and each house under `Houses` |
 | Town shop | `Background`, `Awning`, `Character`, `Counter`, `Goods` of `Stall Scene` |
 
-**New art in the shop:** drag it into `Shop > Pieces` of the `PopUpBook` object, or it will not fold. Each piece folds around the bottom of its picture, so one sprite per thing folds best. If `ShopBg` is split into wall, windows and pillars, they can fold one by one.
+**New things in the town:** drag them into `Town > Pieces` of the `PopUpBook` object, or they will not fold. Each piece folds around the bottom of its picture.
 
 ## Safety
 - Only position and size are changed, and both are put back exactly. A character who walks meanwhile keeps walking.
@@ -26,3 +27,10 @@ Plays when the player **goes into a town shop and when they come back**. Opening
 - With the switch off, the change is instant.
 
 For a new place: add a `PopUpSet` and a method like `EnterStall` in `PopUpBook`.
+
+## The town (added after milestone 5)
+Opening the map now shows a town behind the vendor buttons (`Town Scene` in the scene, script `TownScene`): sky, hills with a castle, ground, a house per vendor, a fountain and trees. The shop's own buttons are hidden there; the top bar stays.
+
+Shop ↔ town folds too (the project owner asked for it). New art in the player's shop must be added to `Shop > Pieces` of `PopUpBook`.
+
+**Real art:** drag pictures into the "Pictures" fields of `TownScene`; a vendor's own building goes into `Map Building Sprite` of its vendor asset. Placeholders are in `Assets/Sprites/Placeholder/Town`. Without one, a vendor gets a house with a roof in its awning colour, placed from its map position, so a new vendor appears by itself.

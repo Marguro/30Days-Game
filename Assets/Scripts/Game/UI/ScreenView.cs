@@ -83,8 +83,14 @@ namespace ThirtyDays.UI
             else
                 content.SetActive(visible);
 
+            OnVisibility(visible);
             if (visible)
                 Draw();
+        }
+
+        /// <summary>Called at every redraw, also while hidden, for views with things outside their content.</summary>
+        protected virtual void OnVisibility(bool visible)
+        {
         }
     }
 }

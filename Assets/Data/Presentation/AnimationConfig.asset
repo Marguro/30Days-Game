@@ -24,9 +24,14 @@ MonoBehaviour:
   slideDistance: 40
   popFoldSeconds: 0.3
   popStandSeconds: 0.55
-  popStagger: 0.08
+  popStagger: 0.05
   popFoldEase: 5
   popStandEase: 27
   popWidthSqueeze: 0.06
   popUiFadeSeconds: 0.15
   popEffect: sparkle
+  countSeconds: 0.6
+  pulseScale: 0.22
+  gainColor: {r: 0.12, g: 0.52, b: 0.24, a: 1}
+  lossColor: {r: 0.78, g: 0.18, b: 0.16, a: 1}
+  bannerSeconds: 1.6

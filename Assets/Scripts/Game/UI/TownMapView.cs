@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
 using ThirtyDays.Presentation;
+using ThirtyDays.Town;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,9 +22,14 @@ namespace ThirtyDays.UI
         [SerializeField] private Button buttonTemplate;
         [SerializeField] private Button closeButton;
         [SerializeField] private PopUpBook book;
+        [Tooltip("The town drawn behind the map.")]
+        [SerializeField] private TownScene town;
+        [Tooltip("The shop's UI, hidden while the player is in town.")]
+        [SerializeField] private GameObject[] hideWhileOpen;
 
         private readonly List<Button> buttons = new List<Button>();
         private bool isOpen;
+        private bool covering;
 
         private void Awake()
         {
@@ -44,7 +50,7 @@ namespace ThirtyDays.UI
                 buttons.Add(button);
             }
 
-            closeButton.onClick.AddListener(Close);
+            closeButton.onClick.AddListener(() => book.LeaveTown(Close));
         }
 
         protected override void OnEnable()
@@ -89,7 +95,7 @@ namespace ThirtyDays.UI
                 if (stall.IsOpen)
                     book.LeaveStall(stall.Close);
                 else
-                    Close();
+                    book.LeaveTown(Close);
             }
         }
 
@@ -97,6 +103,28 @@ namespace ThirtyDays.UI
         protected override bool IsVisible(GameState state) => state == GameState.Playing && isOpen && !stall.IsOpen;
 
         protected override bool SwitchesInstantly => stall.IsOpen || book.IsSwapping;
+
+        // The town and the shop's buttons live outside this view. A stall takes over both while it is open.
+        protected override void OnVisibility(bool visible)
+        {
+            if (visible)
+            {
+                town.Show(game.Config.vendors, SwitchesInstantly);
+                CoverShop(true);
+                return;
+            }
+
+            town.Hide(SwitchesInstantly || game.State != GameState.Playing);
+            if (covering && !stall.IsOpen)
+                CoverShop(false);
+        }
+
+        private void CoverShop(bool cover)
+        {
+            covering = cover;
+            foreach (GameObject each in hideWhileOpen)
+                each.SetActive(!cover);
+        }
 
         protected override void Draw()
         {
@@ -111,11 +139,11 @@ namespace ThirtyDays.UI
 
         protected override void OnRunReplaced() => isOpen = false;
 
-        private void Open()
+        private void Open() => book.EnterTown(() =>
         {
             isOpen = true;
             Redraw();
-        }
+        });
 
         private void Close()
         {

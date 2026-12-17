@@ -32,7 +32,7 @@ namespace ThirtyDays.Presentation
         [Tooltip("How long one thing takes to stand up.")]
         [Min(0.05f)] public float popStandSeconds = 0.55f;
         [Tooltip("How long after the one before it each thing starts.")]
-        [Min(0f)] public float popStagger = 0.08f;
+        [Min(0f)] public float popStagger = 0.05f;
         public Ease popFoldEase = Ease.InQuad;
         [Tooltip("OutBack goes a little past upright and settles, like stiff paper.")]
         public Ease popStandEase = Ease.OutBack;
@@ -41,5 +41,14 @@ namespace ThirtyDays.Presentation
         [Min(0.01f)] public float popUiFadeSeconds = 0.15f;
         [Tooltip("Effect in the VFX config played when the new place is up. Empty for none.")]
         public string popEffect = "sparkle";
+
+        [Header("Numbers and banners")]
+        [Min(0.05f)] public float countSeconds = 0.6f;
+        [Tooltip("How much a number swells when it changes.")]
+        [Range(0f, 1f)] public float pulseScale = 0.22f;
+        public Color gainColor = new Color(0.12f, 0.52f, 0.24f, 1f);
+        public Color lossColor = new Color(0.78f, 0.18f, 0.16f, 1f);
+        [Tooltip("How long the day and phase ribbon stays.")]
+        [Min(0.3f)] public float bannerSeconds = 1.6f;
     }
 }
