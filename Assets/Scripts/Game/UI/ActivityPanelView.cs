@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,7 @@ namespace ThirtyDays.UI
         [SerializeField] private Transform buttonArea;
         [Tooltip("Number keys do nothing while one of these windows is open.")]
         [SerializeField] private GameObject[] blockers;
+        [SerializeField] private PopUpBook book;
 
         private readonly List<Button> buttons = new List<Button>();
 
@@ -52,7 +54,7 @@ namespace ThirtyDays.UI
 
         private bool Covered()
         {
-            if (game.ModalOpen)
+            if (game.ModalOpen || book != null && book.IsTurning)
                 return true;
 
             foreach (GameObject window in blockers)

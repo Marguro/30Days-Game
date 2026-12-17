@@ -14,7 +14,7 @@
 | `ButtonFeel` | hover, press, click, disabled look |
 | `PanelTransition` | open and close of a window |
 | `ValuePulse` | count up or down and pulse when a number changes |
-| `PageTurn` | storybook transition |
+| `PopUpBook` | pop-up book transition |
 | `Ambient` | pooled motes, idle float and breathing |
 
 ## Existing scripts that change
@@ -38,7 +38,7 @@ No tweens per frame, no layout animation (only transform, alpha, colour), pooled
 DOTween Utility Panel → "Create ASMDEF", then add the references to `ThirtyDays.Game.asmdef`.
 
 ## Milestones (stop after each one so it can be played)
-Done: 1 (with button feel and the particle effect player), 2 (theme) and 3 (windows and messages).
+Done: 1 (with button feel and the particle effect player), 2 (theme), 3 (windows and messages) and 4 (now a pop-up book instead of a page turn).
 1. Foundation and settings window with the switches.
 2. Theme (our own paper-and-gold frames drawn by us, navy buttons) and button feel.
 3. Windows, popups and messages.

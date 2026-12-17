@@ -139,6 +139,112 @@ namespace ThirtyDays.Tests
             yield break;
         }
 
+        private static PopUpBook Book => Object.FindAnyObjectByType<PopUpBook>();
+
+        private static Transform World(string name)
+        {
+            foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+                if (t.name == name)
+                    return t;
+
+            return null;
+        }
+
+        private static IEnumerator OpenMap(GameManager game)
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            Assert.IsTrue(game.PerformActivity(ThirtyDays.Core.TownSystem.ActivityId));
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        private void GoToFirstStall()
+        {
+            foreach (Button button in Find("TownMap/Content").GetComponentsInChildren<Button>(true))
+                if (button.gameObject.name == game.Config.vendors[0].id)
+                {
+                    button.onClick.Invoke();
+                    return;
+                }
+
+            Assert.Fail("no vendor button");
+        }
+
+        [UnityTest]
+        public IEnumerator TheShopFoldsAwayTheTownShopStandsUpAndBack()
+        {
+            yield return OpenMap(game);
+            Assert.IsFalse(Book.IsTurning, "opening the map only fades");
+            Transform wall = World("ShopBg");
+            Vector3 position = wall.position, scale = wall.localScale;
+            var ui = GameObject.Find("MainCanvas").GetComponent<CanvasGroup>();
+
+            GoToFirstStall();
+            Assert.IsTrue(Book.IsTurning);
+            Assert.IsFalse(ui.blocksRaycasts);
+            Assert.IsFalse(Find("Stall/Content").gameObject.activeSelf, "not there yet: the shop folds first");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.Less(wall.localScale.y, scale.y * 0.99f, "the shop wall is folding");
+
+            yield return new WaitForSecondsRealtime(2f);
+            Assert.IsFalse(Book.IsTurning);
+            Assert.IsTrue(Find("Stall/Content").gameObject.activeSelf);
+            Assert.AreEqual(1f, ui.alpha);
+            Assert.IsTrue(ui.blocksRaycasts);
+            Assert.Less(Vector3.Distance(position, wall.position), 0.001f);
+            Assert.Less(Vector3.Distance(scale, wall.localScale), 0.001f);
+
+            Transform counter = World("Stall Scene").Find("Parts/Counter");
+            Vector3 counterAt = counter.position;
+            Button("Stall/Content/" + BackButton()).onClick.Invoke();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Assert.IsFalse(Find("Stall/Content").gameObject.activeSelf);
+            Assert.IsTrue(Find("TownMap/Content").gameObject.activeSelf);
+            Assert.Less(Vector3.Distance(counterAt, counter.position), 0.001f);
+            Assert.AreEqual(1f, ui.alpha);
+        }
+
+        private static string BackButton()
+        {
+            Transform content = Find("Stall/Content");
+            foreach (Button button in content.GetComponentsInChildren<Button>(true))
+                if (button.GetComponentInChildren<TMP_Text>().text.Contains("Esc"))
+                    return Path.Combine(PathFrom(content, button.transform.parent), button.name).Replace('\\', '/');
+
+            Assert.Fail("no back button");
+            return null;
+        }
+
+        private static string PathFrom(Transform root, Transform t) =>
+            t == root ? "" : Path.Combine(PathFrom(root, t.parent), t.name);
+
+        [UnityTest]
+        public IEnumerator WithThePopUpOffTheTownShopOpensAtOnce()
+        {
+            yield return OpenMap(game);
+            AnimationSettings.Set(MotionKind.Pages, false);
+            GoToFirstStall();
+            Assert.IsTrue(Find("Stall/Content").gameObject.activeSelf);
+            Assert.IsFalse(Book.IsTurning);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingForTheMenuHalfFoldedPutsTheShopBack()
+        {
+            yield return OpenMap(game);
+            Transform wall = World("ShopBg");
+            Vector3 position = wall.position, scale = wall.localScale;
+            GoToFirstStall();
+            yield return new WaitForSecondsRealtime(0.2f);
+            game.ReturnToMenu();
+            yield return new WaitForSecondsRealtime(0.2f);
+
+            Assert.IsFalse(Book.IsTurning);
+            Assert.AreEqual(1f, GameObject.Find("MainCanvas").GetComponent<CanvasGroup>().alpha);
+            Assert.Less(Vector3.Distance(position, wall.position), 0.001f);
+            Assert.Less(Vector3.Distance(scale, wall.localScale), 0.001f);
+        }
+
         [UnityTest]
         public IEnumerator AMessageComesAndGoesByItself()
         {

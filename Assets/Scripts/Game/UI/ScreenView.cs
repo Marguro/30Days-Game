@@ -42,8 +42,8 @@ namespace ThirtyDays.UI
         // A screen change closes at once, so nothing from the old screen lingers over the new one.
         private void OnStateChanged(GameState state) => Refresh(closeInstantly: true);
 
-        /// <summary>True when something else takes the whole screen, so a closing fade would only be in the way.</summary>
-        protected virtual bool ClosesInstantly => false;
+        /// <summary>True when something else covers the change, so this view's own fade would only be in the way.</summary>
+        protected virtual bool SwitchesInstantly => false;
 
         private void OnSessionChanged()
         {
@@ -79,7 +79,7 @@ namespace ThirtyDays.UI
         {
             bool visible = IsVisible(game.State);
             if (content.TryGetComponent(out PanelTransition transition))
-                transition.Show(visible, closeInstantly || ClosesInstantly);
+                transition.Show(visible, SwitchesInstantly || !visible && closeInstantly);
             else
                 content.SetActive(visible);
 

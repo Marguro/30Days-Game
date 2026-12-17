@@ -1,26 +1,28 @@
-# Storybook page turn (proposal, not built)
+# Pop-up book transition
 
-Used for: town map ↔ stall, stall ↔ stall, goods tabs (short version), shop ↔ town map.
+Plays when the player **goes into a town shop and when they come back**. Opening the town map only fades. Menus and buttons never fold; they fade out while the scene folds and back in when it has settled.
 
-## Idea
-The old screen becomes a page that turns away and shows the new screen under it.
+(A first version turned the whole screen like a page. The project owner asked for the scene itself to fold instead, and it was removed.)
 
-1. Block input (an invisible full-screen blocker, plus the keyboard shortcuts).
-2. At the end of the frame, take a picture of the screen.
-3. Put the picture on top and change the real content **immediately** underneath.
-4. Turn the picture away: a 2D mesh that folds from right to left, with a paper back side, a soft shadow and a gold edge. A few sparkles follow the fold.
-5. Remove the picture and unblock.
+## What happens
+1. The UI fades out and ignores clicks.
+2. The things in the old place fold flat on their own bottom edge, front ones first. A paper page is behind them.
+3. The place is changed.
+4. The things of the new place stand up, back ones first, going a little past upright.
+5. The UI fades in, with a few sparkles.
 
-About 0.55 s; tabs 0.3 s. No 3D book.
+## Which things fold (`PopUpBook` in the scene)
+| Place | Pieces |
+|---|---|
+| Shop | `ShopBg`, `Player`, `Leader`, `Table`; each shelf under `Shelves/Units`; each customer under `Shop Floor` |
+| Town shop | `Background`, `Awning`, `Character`, `Counter`, `Goods` of `Stall Scene` |
 
-## Why this way
-- The new content is already in place, so nothing pops, overlaps or depends on the animation ending.
-- It works for any future shop: the caller only passes "what to change".
-- Cost: one screen picture per turn, released afterwards. Nothing runs when idle.
+**New art in the shop:** drag it into `Shop > Pieces` of the `PopUpBook` object, or it will not fold. Each piece folds around the bottom of its picture, so one sprite per thing folds best. If `ShopBg` is split into wall, windows and pillars, they can fold one by one.
 
-## Safety rules
-- A second request during a turn finishes the first one, then starts.
-- Loading a save, returning to the menu or destroying the object kills the turn and unblocks.
-- With page turns off (or in tests) step 3 runs alone, with no picture.
+## Safety
+- Only position and size are changed, and both are put back exactly. A character who walks meanwhile keeps walking.
+- A hitch while loading cannot skip the animation (each frame advances at most 1/30 s).
+- Going to the menu or loading a save drops the pending change and restores everything.
+- With the switch off, the change is instant.
 
-API: `PageTurn.Play(Action changeContent)`.
+For a new place: add a `PopUpSet` and a method like `EnterStall` in `PopUpBook`.

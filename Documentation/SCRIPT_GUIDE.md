@@ -519,6 +519,7 @@ Looks only: no game rule waits for any of it. Details in `VisualPolish/ANIMATION
 | `ButtonFeel` | hover, press and click sparkle on a button |
 | `VfxPlayer`, `VfxBatch`, `VfxShapes` | pooled particle effects above the UI |
 | `SettingsView` | the settings window |
+| `PopUpBook` | the scene folding when going into and out of town shops |
 | `PanelTransition` | windows and messages opening and closing |
 | `UiTheme`, `ThemeSkin`, `TextSkin` | the look; real sprites go into `UiTheme` |
 | `Editor/MainSceneBuilder.Presentation` | adds all of the above to the scene |

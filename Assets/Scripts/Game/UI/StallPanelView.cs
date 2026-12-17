@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using ThirtyDays.Town;
 using TMPro;
 using UnityEngine;
@@ -42,6 +43,7 @@ namespace ThirtyDays.UI
         [SerializeField] private Button[] tabButtons;
         [SerializeField] private Transform rowArea;
         [SerializeField] private StallRowView rowTemplate;
+        [SerializeField] private PopUpBook book;
 
         private readonly List<StallRowView> rows = new List<StallRowView>();
         private readonly System.Random random = new System.Random();
@@ -75,7 +77,7 @@ namespace ThirtyDays.UI
             }
 
             talkButton.onClick.AddListener(Talk);
-            backButton.onClick.AddListener(Close);
+            backButton.onClick.AddListener(() => book.LeaveStall(Close));
             for (int i = 0; i < tabButtons.Length; i++)
             {
                 Goods kind = (Goods)i;

@@ -23,7 +23,7 @@ namespace ThirtyDays.UI
         [SerializeField] private VfxPlayer vfx;
 
         private static readonly string[] KindNames =
-            { "แอนิเมชันเมนูและปุ่ม", "พลิกหน้าหนังสือ", "ฉากเคลื่อนไหว", "เอฟเฟกต์ประกาย", "หน้าจอสั่น" };
+            { "แอนิเมชันเมนูและปุ่ม", "ฉากป๊อปอัป", "ฉากเคลื่อนไหว", "เอฟเฟกต์ประกาย", "หน้าจอสั่น" };
 
         private bool isOpen;
         private bool pausedBefore;

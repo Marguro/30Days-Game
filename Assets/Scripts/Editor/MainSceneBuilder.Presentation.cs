@@ -44,6 +44,7 @@ namespace ThirtyDays.EditorTools
 
             ApplyTheme(canvas);
             AddTransitions(canvas, animation);
+            AddPopUpBook(canvas, game, animation, vfx);
 
             foreach (Button button in canvas.GetComponentsInChildren<Button>(true))
             {

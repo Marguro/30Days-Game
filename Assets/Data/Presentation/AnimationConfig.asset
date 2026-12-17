@@ -17,3 +17,16 @@ MonoBehaviour:
   buttonDuration: 0.12
   buttonEase: 6
   buttonClickEffect: click
+  panelDuration: 0.22
+  closeDuration: 0.14
+  panelStartScale: 0.92
+  panelEase: 9
+  slideDistance: 40
+  popFoldSeconds: 0.3
+  popStandSeconds: 0.55
+  popStagger: 0.08
+  popFoldEase: 5
+  popStandEase: 27
+  popWidthSqueeze: 0.06
+  popUiFadeSeconds: 0.15
+  popEffect: sparkle

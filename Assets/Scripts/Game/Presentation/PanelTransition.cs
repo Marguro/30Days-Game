@@ -36,7 +36,10 @@ namespace ThirtyDays.Presentation
                 IsShown = true;
                 gameObject.SetActive(true);
                 group.blocksRaycasts = true;
-                Enter();
+                if (instant)
+                    Stop();
+                else
+                    Enter();
                 return;
             }
 

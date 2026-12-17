@@ -25,5 +25,21 @@ namespace ThirtyDays.Presentation
         public Ease panelEase = Ease.OutCubic;
         [Tooltip("How far a message slides up, in UI units.")]
         [Min(0f)] public float slideDistance = 40f;
+
+        [Header("Pop-up book (going into and out of a town shop)")]
+        [Tooltip("How long one thing takes to fold flat.")]
+        [Min(0.05f)] public float popFoldSeconds = 0.3f;
+        [Tooltip("How long one thing takes to stand up.")]
+        [Min(0.05f)] public float popStandSeconds = 0.55f;
+        [Tooltip("How long after the one before it each thing starts.")]
+        [Min(0f)] public float popStagger = 0.08f;
+        public Ease popFoldEase = Ease.InQuad;
+        [Tooltip("OutBack goes a little past upright and settles, like stiff paper.")]
+        public Ease popStandEase = Ease.OutBack;
+        [Tooltip("How much wider a thing gets as it lies down.")]
+        [Range(0f, 0.3f)] public float popWidthSqueeze = 0.06f;
+        [Min(0.01f)] public float popUiFadeSeconds = 0.15f;
+        [Tooltip("Effect in the VFX config played when the new place is up. Empty for none.")]
+        public string popEffect = "sparkle";
     }
 }

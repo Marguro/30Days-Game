@@ -7,7 +7,7 @@
 |---|---|---|
 | All animations (master) | all | yes |
 | Menus and buttons | `Ui` | button grow and press |
-| Page turns | `Pages` | milestone 4 |
+| Pop-up scene | `Pages` | going into and out of town shops |
 | Moving scenery | `Environment` | milestone 8 |
 | Sparkle effects | `Particles` | click and preview sparkles |
 | Screen shake | `Shake` | milestone 7 |
@@ -52,3 +52,8 @@ The debug panel, the town map drawing, health bars and icons are not themed.
 `PanelTransition` on a window's `Content`: fade and zoom (messages slide up). Times, start size, ease and slide distance are in `AnimationConfig`. A closing window ignores clicks at once; the game never waits for it. A change of screen, or a stall taking over, closes instantly. Code asks `IsShown`, not `activeSelf`.
 
 To give a new window the same: add `PanelTransition` to its `Content` (or a line in `MainSceneBuilder.Transitions`).
+
+## Pop-up book (milestone 4)
+Going into and out of a town shop; see `TRANSITION_DESIGN.md`. Switch: "ฉากป๊อปอัป" (`MotionKind.Pages`), the master switch or reduced motion.
+
+Tune in `AnimationConfig` under "Pop-up book": fold and stand seconds, delay between pieces, eases (`OutBack` gives the paper bounce), widening, UI fade and the end effect.

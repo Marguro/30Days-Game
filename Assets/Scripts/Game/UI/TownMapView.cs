@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,7 @@ namespace ThirtyDays.UI
         [SerializeField] private RectTransform buttonArea;
         [SerializeField] private Button buttonTemplate;
         [SerializeField] private Button closeButton;
+        [SerializeField] private PopUpBook book;
 
         private readonly List<Button> buttons = new List<Button>();
         private bool isOpen;
@@ -38,7 +40,7 @@ namespace ThirtyDays.UI
                 rect.anchoredPosition = Vector2.zero;
 
                 VendorDefinition chosen = vendor;
-                button.onClick.AddListener(() => stall.Open(chosen));
+                button.onClick.AddListener(() => book.EnterStall(() => stall.Open(chosen)));
                 buttons.Add(button);
             }
 
@@ -70,7 +72,7 @@ namespace ThirtyDays.UI
             }
 
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || game.ModalOpen)
+            if (keyboard == null || game.ModalOpen || book.IsTurning)
                 return;
 
             // M does what the activity button does, with the same checks and the same messages.
@@ -85,7 +87,7 @@ namespace ThirtyDays.UI
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (stall.IsOpen)
-                    stall.Close();
+                    book.LeaveStall(stall.Close);
                 else
                     Close();
             }
@@ -94,7 +96,7 @@ namespace ThirtyDays.UI
         // The map is only shown while no stall is open: a stall takes the whole screen.
         protected override bool IsVisible(GameState state) => state == GameState.Playing && isOpen && !stall.IsOpen;
 
-        protected override bool ClosesInstantly => stall.IsOpen;
+        protected override bool SwitchesInstantly => stall.IsOpen || book.IsSwapping;
 
         protected override void Draw()
         {
