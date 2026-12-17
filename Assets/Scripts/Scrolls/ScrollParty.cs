@@ -113,7 +113,7 @@ namespace Scrolls
             if (GetSealState() != SealState.Ready)
                 return;
 
-            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, picker.Level, inkBag.Picked, score.Total);
+            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, picker.Level, inkBag.Picked, score.Total, picker.CustomName);
             Current.AddSpell(spell);
             inkBag.UsePicked();
 

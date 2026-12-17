@@ -1161,6 +1161,22 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 1668780003765670411, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279771962
+      objectReference: {fileID: 0}
+    - target: {fileID: 1668780003765670411, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1698919506115906218, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4290570490
+      objectReference: {fileID: 0}
+    - target: {fileID: 1698919506115906218, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 1735857258127491956, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4290570490
@@ -1333,6 +1349,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 7344723053518516896, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4290570490
+      objectReference: {fileID: 0}
+    - target: {fileID: 7344723053518516896, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 7516526747575571153, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -1361,6 +1385,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 8841391962090502144, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: party
+      value: 
+      objectReference: {fileID: 1520960325}
+    - target: {fileID: 8841391962090502144, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: picker
+      value: 
+      objectReference: {fileID: 2138663161587519047}
     - target: {fileID: 9012809257981518102, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_Pivot.x
       value: 0

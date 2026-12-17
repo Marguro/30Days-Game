@@ -9,6 +9,9 @@ namespace Scrolls
     /// </summary>
     public class SpellPicker : MonoBehaviour
     {
+        /// <summary>The longest name the player can give a spell.</summary>
+        public const int MaxNameLength = 16;
+
         [Header("Spell")]
         [Tooltip("The type that is picked at the start.")]
         [SerializeField] private SpellType type;
@@ -28,6 +31,12 @@ namespace Scrolls
 
         /// <summary>1 is the first level.</summary>
         public int Level { get; private set; } = 1;
+
+        /// <summary>The name the spell gets when the player doesn't give it one, for example Fire Bolt.</summary>
+        public string DefaultName => type.levels[Level - 1].GetName(element);
+
+        /// <summary>The name the player typed. Empty when they didn't type one.</summary>
+        public string CustomName { get; private set; } = "";
 
         private void Start()
         {
@@ -56,6 +65,12 @@ namespace Scrolls
 
             element = newElement;
             ShowSpell();
+        }
+
+        public void SetCustomName(string newName)
+        {
+            // Spaces at the start or the end don't count, so only spaces is no name.
+            CustomName = newName.Trim();
         }
 
         // Every level has the same shape, so the drawing can stay.
