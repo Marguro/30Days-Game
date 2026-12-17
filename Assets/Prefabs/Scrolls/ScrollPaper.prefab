@@ -647,9 +647,8 @@ MonoBehaviour:
   - Pim
   - Darin
   - Roland
-  - Mali
   spellsPerScroll: 3
-  failBelow: 45
+  minimumAccuracy: 0
   picker: {fileID: 6174775690565534123}
   drawer: {fileID: 4157660250512718406}
   score: {fileID: 1234913457078358046}

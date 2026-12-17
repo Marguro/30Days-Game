@@ -21,9 +21,7 @@ namespace Scrolls
             if (spell == null)
                 return;
 
-            // The spell name has the color of the ink it was written with.
-            string inkColor = ColorUtility.ToHtmlStringRGB(spell.Ink.color);
-            nameText.text = $"<color=#{inkColor}>{spell.Name}</color>\n<size=80%>{spell.Element.displayName} {spell.Type.displayName}</size>";
+            nameText.text = $"{spell.Name}\n<size=80%>{spell.Element.displayName} {spell.Type.displayName}</size>";
             accuracyText.text = $"{spell.Accuracy}%";
         }
     }

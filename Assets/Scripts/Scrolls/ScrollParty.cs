@@ -20,11 +20,7 @@ namespace Scrolls
     /// </summary>
     public class ScrollParty : MonoBehaviour
     {
-        /// <summary>A party can have up to this many characters.</summary>
-        public const int MaxCharacters = 4;
-
         [Header("Characters")]
-        [Tooltip("Up to 4 names. Extra names are ignored.")]
         [SerializeField] private List<string> characterNames = new List<string>();
 
         [Header("Sealing")]
@@ -60,14 +56,7 @@ namespace Scrolls
         private void Awake()
         {
             foreach (string characterName in characterNames)
-            {
-                if (characters.Count == MaxCharacters)
-                {
-                    Debug.LogWarning($"Scrolls: a party can have only {MaxCharacters} characters. Extra names are ignored.", this);
-                    break;
-                }
                 characters.Add(new ScrollCharacter(characterName));
-            }
 
             if (characters.Count > 0)
                 Current = characters[0];
