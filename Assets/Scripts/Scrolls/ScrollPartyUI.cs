@@ -96,8 +96,6 @@ namespace Scrolls
                     return "Pick another type";
                 case SealState.NoInk:
                     return "No ink";
-                case SealState.AccuracyTooLow:
-                    return $"Needs {party.MinimumAccuracy}%";
                 default:
                     return "Uses 1 ink";
             }

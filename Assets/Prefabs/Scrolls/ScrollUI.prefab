@@ -133,7 +133,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 181}
-  m_SizeDelta: {x: 317, y: 64}
+  m_SizeDelta: {x: 440, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &9019416619472467299
 MonoBehaviour:
@@ -149,6 +149,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.AccuracyPopupUI
   party: {fileID: 0}
   showTime: 3
+  grades:
+  - upTo: 65
+    word: OK.
+  - upTo: 85
+    word: Good!
+  - upTo: 100
+    word: Perfect!
+  failWord: Failed!
   box: {fileID: 2512104334378551977}
   accuracyText: {fileID: 7563035880247176717}
 --- !u!1 &675007263344193433
@@ -353,7 +361,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Accuracy 55%
+  m_text: Perfect! Accuracy 100%
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

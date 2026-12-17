@@ -1,16 +1,32 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
 namespace Scrolls
 {
-    /// <summary>Shows the accuracy for a short time after a spell is sealed.</summary>
+    /// <summary>Shows for a short time how well the spell was drawn, after the player presses Seal.</summary>
     public class AccuracyPopupUI : MonoBehaviour
     {
+        [Serializable]
+        private class Grade
+        {
+            [Tooltip("The highest accuracy that gets this word.")]
+            [Range(0, 100)] public int upTo;
+            public string word;
+        }
+
         [Tooltip("The Party object inside ScrollPaper.")]
         [SerializeField] private ScrollParty party;
 
         [Tooltip("How many seconds the popup stays on the screen.")]
         [SerializeField, Min(0.1f)] private float showTime = 3f;
+
+        [Header("Words")]
+        [Tooltip("From low to high. An accuracy above the last one gets the last word.")]
+        [SerializeField] private List<Grade> grades = new List<Grade>();
+        [Tooltip("For a drawing that failed.")]
+        [SerializeField] private string failWord = "Failed!";
 
         [Header("Parts of the prefab")]
         [Tooltip("The part that appears and disappears.")]
@@ -22,12 +38,14 @@ namespace Scrolls
         private void OnEnable()
         {
             box.SetActive(false);
-            party.SpellSealed += Show;
+            party.SpellSealed += ShowSealed;
+            party.SealFailed += ShowFailed;
         }
 
         private void OnDisable()
         {
-            party.SpellSealed -= Show;
+            party.SpellSealed -= ShowSealed;
+            party.SealFailed -= ShowFailed;
         }
 
         private void Update()
@@ -40,12 +58,36 @@ namespace Scrolls
                 box.SetActive(false);
         }
 
-        // Sealing again while the popup is open shows the new number and starts the time again.
-        private void Show(SealedSpell spell)
+        private void ShowSealed(SealedSpell spell)
         {
-            accuracyText.text = $"Accuracy {spell.Accuracy}%";
+            Show(GetWord(spell.Accuracy), spell.Accuracy);
+        }
+
+        private void ShowFailed(int accuracy)
+        {
+            Show(failWord, accuracy);
+        }
+
+        // Showing it again while it is open shows the new text and starts the time again.
+        private void Show(string word, int accuracy)
+        {
+            accuracyText.text = $"{word} Accuracy {accuracy}%";
             timeLeft = showTime;
             box.SetActive(true);
+        }
+
+        private string GetWord(int accuracy)
+        {
+            if (grades.Count == 0)
+                return "";
+
+            foreach (Grade grade in grades)
+            {
+                if (accuracy <= grade.upTo)
+                    return grade.word;
+            }
+
+            return grades[grades.Count - 1].word;
         }
     }
 }

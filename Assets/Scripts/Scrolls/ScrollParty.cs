@@ -11,8 +11,7 @@ namespace Scrolls
         NothingDrawn,
         ScrollFull,
         CantMix,
-        NoInk,
-        AccuracyTooLow
+        NoInk
     }
 
     /// <summary>
@@ -27,8 +26,8 @@ namespace Scrolls
         [Header("Sealing")]
         [Tooltip("How many spells fit on one scroll.")]
         [SerializeField, Min(1)] private int spellsPerScroll = 3;
-        [Tooltip("A drawing with a lower accuracy can't be sealed. 0 accepts every drawing.")]
-        [SerializeField, Range(0, 100)] private int minimumAccuracy = 0;
+        [Tooltip("A drawing with a lower accuracy fails: the ink is used, but the spell isn't put on the scroll.")]
+        [SerializeField, Range(0, 100)] private int failBelow = 45;
 
         [Header("Parts of the prefab")]
         [SerializeField] private SpellPicker picker;
@@ -44,13 +43,15 @@ namespace Scrolls
         /// <summary>A spell was just put on a scroll.</summary>
         public event Action<SealedSpell> SpellSealed;
 
+        /// <summary>The drawing wasn't good enough. The ink is gone. It gives the accuracy.</summary>
+        public event Action<int> SealFailed;
+
         public IReadOnlyList<ScrollCharacter> Characters => characters;
 
         /// <summary>The character the player is writing for.</summary>
         public ScrollCharacter Current { get; private set; }
 
         public int SpellsPerScroll => spellsPerScroll;
-        public int MinimumAccuracy => minimumAccuracy;
 
         private void Awake()
         {
@@ -101,21 +102,30 @@ namespace Scrolls
             if (drawer.Points.Count == 0)
                 return SealState.NothingDrawn;
 
-            if (score.Total < minimumAccuracy)
-                return SealState.AccuracyTooLow;
-
             return SealState.Ready;
         }
 
-        /// <summary>Puts the drawn spell on the scroll, and empties the paper for the next one.</summary>
+        /// <summary>
+        /// Uses 1 ink and puts the drawn spell on the scroll, or fails when the accuracy is too low.
+        /// Both empty the paper for the next try.
+        /// </summary>
         public void Seal()
         {
             if (GetSealState() != SealState.Ready)
                 return;
 
-            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, picker.Level, inkBag.Picked, score.Total, picker.CustomName);
-            Current.AddSpell(spell);
+            int accuracy = score.Total;
+            SealedSpell spell = new SealedSpell(picker.Type, picker.Element, picker.Level, inkBag.Picked, accuracy, picker.CustomName);
             inkBag.UsePicked();
+
+            if (accuracy < failBelow)
+            {
+                drawer.Clear();
+                SealFailed?.Invoke(accuracy);
+                return;
+            }
+
+            Current.AddSpell(spell);
 
             // This also sends Changed, because the score goes back to 0.
             drawer.Clear();
