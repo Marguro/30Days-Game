@@ -23,7 +23,13 @@ namespace Scrolls
         [SerializeField, Min(1)] private int typesPerPage = 2;
         [Tooltip("Shown for a level that is still locked.")]
         [SerializeField] private string lockedName = "???";
-        [SerializeField] private string lockedInfo = "No tome";
+        [SerializeField] private string lockedInfo = "Buy its tome";
+        [Tooltip("The text of a locked level is this color.")]
+        [SerializeField] private Color lockedColor = new Color(0.6f, 0.53f, 0.45f);
+        [Tooltip("The color of the AUTO tag.")]
+        [SerializeField] private Color autoColor = new Color(0.18f, 0.55f, 0.24f);
+        [Tooltip("The color of the ACTIVE tag.")]
+        [SerializeField] private Color activeColor = new Color(0.8f, 0.55f, 0f);
 
         [Header("Covers")]
         [SerializeField] private Button monsterCover;
@@ -154,14 +160,39 @@ namespace Scrolls
 
             for (int i = 0; i < type.levels.Count; i++)
             {
+                SpellLevel spellLevel = type.levels[i];
                 int level = i + 1;
+                string tag = GetModeTag(spellLevel);
+
                 if (tomes.IsOpen(type, level))
-                    text += $"<b>{GetLevelName(type.levels[i])}</b>\n<size=80%>{type.levels[i].Info}</size>\n";
+                {
+                    text += $"<b>{GetLevelName(spellLevel)}</b> {tag}\n";
+                    text += $"<size=80%>{spellLevel.Description} · CD {spellLevel.Cooldown:0.#}s</size>\n";
+                }
                 else
-                    text += $"{lockedName}\n<size=80%>{lockedInfo}</size>\n";
+                {
+                    // A locked level shows its mode, but not its name.
+                    string grey = ColorUtility.ToHtmlStringRGB(lockedColor);
+                    text += $"<color=#{grey}><b>{lockedName}</b></color> {tag}\n";
+                    text += $"<size=80%><color=#{grey}>{GetLockedInfo(type, level)}</color></size>\n";
+                }
             }
 
             return text + "\n";
+        }
+
+        // A small colored AUTO or ACTIVE after the name.
+        private string GetModeTag(SpellLevel spellLevel)
+        {
+            Color color = spellLevel.Mode == SpellMode.Auto ? autoColor : activeColor;
+            return $"<size=70%><b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{spellLevel.ModeTag}</color></b></size>";
+        }
+
+        // For example "Buy its tome · Reputation 50".
+        private string GetLockedInfo(SpellType type, int level)
+        {
+            int reputation = tomes.GetRequiredReputation(type, level);
+            return reputation > 0 ? $"{lockedInfo} · Reputation {reputation}" : lockedInfo;
         }
 
         // Fire Bolt / Water Lance / Gust Bolt / Stone Shard, or just Fireball when every element has the same name.

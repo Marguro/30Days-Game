@@ -12,11 +12,25 @@ namespace Scrolls
         {
             public SpellType type;
             [Min(2)] public int level = 2;
+            [Tooltip("The shop sells the tome after the player's reputation reaches this.")]
+            [Min(0)] public int requiredReputation;
             [Tooltip("Turn it on before you press Play to unlock this level.")]
             public bool isLearned;
         }
 
         [SerializeField] private List<Tome> tomes = new List<Tome>();
+
+        /// <summary>The reputation needed to buy the tome. 0 for level 1, which needs no tome.</summary>
+        public int GetRequiredReputation(SpellType type, int level)
+        {
+            foreach (Tome tome in tomes)
+            {
+                if (tome.type == type && tome.level == level)
+                    return tome.requiredReputation;
+            }
+
+            return 0;
+        }
 
         public bool IsOpen(SpellType type, int level)
         {

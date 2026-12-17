@@ -20,7 +20,9 @@ MonoBehaviour:
   needsOwnScroll: 0
   levels:
   - name: Fire Bolt
-    info: "AUTO \xB7 CD 3s"
+    mode: 0
+    cooldown: 3
+    description: Hits one foe.
     elementNames:
     - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
       name: Fire Bolt
@@ -31,7 +33,9 @@ MonoBehaviour:
     - element: {fileID: 11400000, guid: d73281adcdd1e754b964e0052cf7551a, type: 2}
       name: Stone Shard
   - name: Fireball
-    info: "ACTIVE \xB7 CD 10s"
+    mode: 1
+    cooldown: 10
+    description: Hits all foes, a little weaker.
     elementNames:
     - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
       name: Fireball
@@ -42,7 +46,9 @@ MonoBehaviour:
     - element: {fileID: 11400000, guid: d73281adcdd1e754b964e0052cf7551a, type: 2}
       name: Earthquake
   - name: Meteor
-    info: "ACTIVE \xB7 CD 20s"
+    mode: 1
+    cooldown: 20
+    description: A big hit on all foes.
     elementNames:
     - element: {fileID: 11400000, guid: 62a12bea826426a48bbd68ce1638afe6, type: 2}
       name: Meteor

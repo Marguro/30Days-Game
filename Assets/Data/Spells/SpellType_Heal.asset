@@ -20,11 +20,17 @@ MonoBehaviour:
   needsOwnScroll: 1
   levels:
   - name: Cure Wounds
-    info: "AUTO \xB7 CD 3s"
+    mode: 0
+    cooldown: 3
+    description: Heals one ally.
     elementNames: []
   - name: Mass Cure
-    info: "AUTO \xB7 CD 5s"
+    mode: 0
+    cooldown: 5
+    description: Heals every hurt ally a little.
     elementNames: []
   - name: Revivify
-    info: "ACTIVE \xB7 CD 30s"
+    mode: 1
+    cooldown: 30
+    description: Brings a fallen ally back to life.
     elementNames: []

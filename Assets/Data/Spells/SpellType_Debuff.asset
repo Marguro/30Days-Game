@@ -20,11 +20,17 @@ MonoBehaviour:
   needsOwnScroll: 0
   levels:
   - name: Slow
-    info: "AUTO \xB7 CD 6s"
+    mode: 0
+    cooldown: 6
+    description: Slows the enemy's attacks for 5s.
     elementNames: []
   - name: Sunder
-    info: "AUTO \xB7 CD 14s"
+    mode: 0
+    cooldown: 14
+    description: Removes the enemy's element resistance for 8s.
     elementNames: []
   - name: Poison
-    info: "AUTO \xB7 CD 8s"
+    mode: 0
+    cooldown: 8
+    description: Poisons the enemy for 6s.
     elementNames: []

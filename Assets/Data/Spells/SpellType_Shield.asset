@@ -20,11 +20,17 @@ MonoBehaviour:
   needsOwnScroll: 0
   levels:
   - name: Barrier
-    info: "AUTO \xB7 CD 2.5s"
+    mode: 0
+    cooldown: 2.5
+    description: Shields the whole team for 1s.
     elementNames: []
   - name: Provoke
-    info: "ACTIVE \xB7 CD 12s"
+    mode: 1
+    cooldown: 12
+    description: Draws the attacks for 4s and shields the caster.
     elementNames: []
   - name: Ward
-    info: "AUTO \xB7 CD 6s"
+    mode: 0
+    cooldown: 6
+    description: A big shield on the most hurt ally for 2s.
     elementNames: []
