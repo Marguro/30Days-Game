@@ -45,12 +45,18 @@ namespace ThirtyDays.UI
         [SerializeField] private StallRowView rowTemplate;
         [SerializeField] private PopUpBook book;
         [SerializeField] private ValuePulse coinPulse;
+        [SerializeField] private RowEntrance entrance;
+        [SerializeField] private ItemFlyer flyer;
+        [Tooltip("Where bought things fly to.")]
+        [SerializeField] private RectTransform bag;
 
         private readonly List<StallRowView> rows = new List<StallRowView>();
         private readonly System.Random random = new System.Random();
         private VendorDefinition vendor;
         private Goods goods;
         private float typed;
+        // New goods are on the list: the rows come in, and nothing in them counts as a change.
+        private bool entering;
 
         public bool IsOpen => vendor != null;
 
@@ -114,6 +120,7 @@ namespace ThirtyDays.UI
         {
             vendor = stall;
             coinPulse.Forget();
+            entering = true;
             goods = FirstGoods(stall);
             int closeness = game.Session.Town.Affinity(stall.id);
             Say(stall.Greeting(game.Config.AffinityTier(closeness), random), Mood(closeness));
@@ -159,6 +166,12 @@ namespace ThirtyDays.UI
 
             DrawTabs();
             DrawRows();
+            if (entering)
+            {
+                entering = false;
+                // Coming through the pop-up book, the rows wait until the shop has stood up.
+                entrance.Play(() => book.IsTurning);
+            }
         }
 
         private void DrawTabs()
@@ -222,7 +235,7 @@ namespace ThirtyDays.UI
             {
                 rows[i].gameObject.SetActive(i < items.Count);
                 if (i < items.Count)
-                    rows[i].Show(items[i]);
+                    rows[i].Show(items[i], quiet: entering);
             }
         }
 
@@ -250,6 +263,7 @@ namespace ThirtyDays.UI
         private void ShowGoods(Goods kind)
         {
             goods = kind;
+            entering = true;
             Redraw();
         }
 
@@ -283,6 +297,7 @@ namespace ThirtyDays.UI
             switch (result.outcome)
             {
                 case PurchaseOutcome.Bought:
+                    flyer.Fly(rows[row].Icon, rows[row].Icon.rectTransform, bag);
                     Say(result.closenessRose ? Pick(game.Config.closerLines) : vendor.Thanks(random), result.closenessRose ? "😍" : "😊");
                     game.Show($"ซื้อแล้ว -{result.spent} บาท");
                     break;

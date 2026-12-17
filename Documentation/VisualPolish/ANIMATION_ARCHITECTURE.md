@@ -40,6 +40,7 @@ DOTween Utility Panel → "Create ASMDEF", then add the references to `ThirtyDay
 ## Milestones (stop after each one so it can be played)
 Done: 1 (with button feel and the particle effect player), 2 (theme), 3 (windows and messages) and 4 (now a pop-up book instead of a page turn).
 5 (numbers and day or phase ribbon) is done too.
+So is 6 (shelf and buying).
 1. Foundation and settings window with the switches.
 2. Theme (our own paper-and-gold frames drawn by us, navy buttons) and button feel.
 3. Windows, popups and messages.

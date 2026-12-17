@@ -50,5 +50,17 @@ namespace ThirtyDays.Presentation
         public Color lossColor = new Color(0.78f, 0.18f, 0.16f, 1f);
         [Tooltip("How long the day and phase ribbon stays.")]
         [Min(0.3f)] public float bannerSeconds = 1.6f;
+
+        [Header("Lists and items")]
+        [Min(0.01f)] public float rowSeconds = 0.22f;
+        [Min(0f)] public float rowStagger = 0.06f;
+        [Range(0.5f, 1f)] public float rowStartScale = 0.9f;
+        [Tooltip("How much a count swells when it changes.")]
+        [Range(0f, 1f)] public float popScale = 0.3f;
+        [Min(0.05f)] public float popSeconds = 0.3f;
+        [Tooltip("How long a bought or stocked item flies.")]
+        [Min(0.05f)] public float flySeconds = 0.55f;
+        [Tooltip("How high it arcs, in UI units.")]
+        public float flyArc = 160f;
     }
 }

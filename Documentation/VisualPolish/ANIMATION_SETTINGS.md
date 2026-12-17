@@ -60,3 +60,11 @@ Tune in `AnimationConfig` under "Pop-up book": fold and stand seconds, delay bet
 
 ## Numbers and banners (milestone 5)
 `ValuePulse` on energy, money, reputation and the stall's coins: counts to the new value, swells, turns green or red and shows +/−. A new or loaded run changes nothing. `BannerView` announces a new day, a new phase or a bigger shop. Times, size and colours are in `AnimationConfig` under "Numbers and banners". Switch: "แอนิเมชันเมนูและปุ่ม"; with it off the number changes at once and the ribbon appears without moving.
+
+## Shelf and buying (milestone 6)
+- `RowEntrance`: rows in the shelf and town shop lists come in one by one (on opening and on a goods tab).
+- `Pop`: a row's count swells when it changes.
+- `ItemFlyer` (on the effects layer): a bought item flies into the 🎒 bag; stocked goods fly to the shelf count, and back when removed.
+- A shop upgrade sparkles.
+
+Times, sizes and arc height are in `AnimationConfig` under "Lists and items". Switch: "แอนิเมชันเมนูและปุ่ม"; reduced motion keeps only the row fade.

@@ -1,5 +1,6 @@
 using System;
 using ThirtyDays.Core;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,10 @@ namespace ThirtyDays.UI
         [SerializeField] private Button removeButton;
         [SerializeField] private Button addOneButton;
         [SerializeField] private Button addFiveButton;
+        [SerializeField] private AnimationConfig animationConfig;
+
+        /// <summary>The picture shown for this product, for effects that copy it.</summary>
+        public Graphic Icon => iconImage.gameObject.activeSelf ? (Graphic)iconImage : iconText;
 
         /// <summary>Asked to move this many to the shelf (positive) or back to the warehouse (negative).</summary>
         public event Action<int> MoveRequested;
@@ -29,7 +34,7 @@ namespace ThirtyDays.UI
             addFiveButton.onClick.AddListener(() => MoveRequested?.Invoke(5));
         }
 
-        public void Show(ProductDefinition product, int inStorage, int onShelf)
+        public void Show(ProductDefinition product, int inStorage, int onShelf, bool quiet)
         {
             iconImage.gameObject.SetActive(product.HasSprite);
             iconText.gameObject.SetActive(!product.HasSprite);
@@ -39,7 +44,10 @@ namespace ThirtyDays.UI
                 iconText.text = product.icon;
 
             nameText.text = product.displayName;
-            amountText.text = $"คลัง {inStorage}  ชั้น {onShelf}";
+            string amounts = $"คลัง {inStorage}  ชั้น {onShelf}";
+            if (!quiet && amounts != amountText.text)
+                Pop.On(amountText, animationConfig);
+            amountText.text = amounts;
             removeButton.interactable = onShelf > 0;
             addOneButton.interactable = addFiveButton.interactable = inStorage > 0;
         }

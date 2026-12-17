@@ -2858,6 +2858,7 @@ MonoBehaviour:
   removeButton: {fileID: 1898944881}
   addOneButton: {fileID: 434582346}
   addFiveButton: {fileID: 160409493}
+  animationConfig: {fileID: 11400000, guid: f5f909c7cd1179044a0bcdef50cea458, type: 2}
 --- !u!114 &123040203
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4728,6 +4729,7 @@ GameObject:
   - component: {fileID: 171734189}
   - component: {fileID: 171734191}
   - component: {fileID: 171734190}
+  - component: {fileID: 171734192}
   m_Layer: 0
   m_Name: Rows
   m_TagString: Untagged
@@ -4795,6 +4797,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &171734192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 171734188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4770f41a6a5ae1d4fb759351bb979eb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Presentation.RowEntrance
+  config: {fileID: 11400000, guid: f5f909c7cd1179044a0bcdef50cea458, type: 2}
 --- !u!1 &195819646
 GameObject:
   m_ObjectHideFlags: 0
@@ -9370,6 +9385,9 @@ MonoBehaviour:
   rowTemplate: {fileID: 1762844444}
   book: {fileID: 343387092}
   coinPulse: {fileID: 333458552}
+  entrance: {fileID: 1610270448}
+  flyer: {fileID: 2010184682}
+  bag: {fileID: 1024211911}
 --- !u!1 &489863044
 GameObject:
   m_ObjectHideFlags: 0
@@ -15231,6 +15249,9 @@ MonoBehaviour:
   upgradeButtonText: {fileID: 1551750508}
   rowArea: {fileID: 171734189}
   rowTemplate: {fileID: 123040202}
+  entrance: {fileID: 171734192}
+  flyer: {fileID: 2010184682}
+  vfx: {fileID: 2010184679}
 --- !u!1 &808382678
 GameObject:
   m_ObjectHideFlags: 0
@@ -18513,6 +18534,143 @@ MeshRenderer:
   m_SortingOrder: 3
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1024211910
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024211911}
+  - component: {fileID: 1024211913}
+  - component: {fileID: 1024211912}
+  m_Layer: 0
+  m_Name: Bag
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1024211911
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024211910}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1226879234}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.66, y: 0.855}
+  m_AnchorMax: {x: 0.72, y: 0.955}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1024211912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024211910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "\U0001F392"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: f71880d8e9c32264a9b24fa204f60555, type: 2}
+  m_sharedMaterial: {fileID: 3670381699960569930, guid: f71880d8e9c32264a9b24fa204f60555, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 0.16862746, g: 0.11372549, b: 0.078431375, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 64
+  m_fontSizeBase: 64
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1024211913
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024211910}
+  m_CullTransparentMesh: 1
 --- !u!1 &1026756881
 GameObject:
   m_ObjectHideFlags: 0
@@ -22769,6 +22927,7 @@ RectTransform:
   - {fileID: 1531425912}
   - {fileID: 31372459}
   - {fileID: 2005869848}
+  - {fileID: 1024211911}
   m_Father: {fileID: 482493297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -29711,6 +29870,7 @@ GameObject:
   - component: {fileID: 1610270445}
   - component: {fileID: 1610270447}
   - component: {fileID: 1610270446}
+  - component: {fileID: 1610270448}
   m_Layer: 0
   m_Name: Rows
   m_TagString: Untagged
@@ -29778,6 +29938,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1610270448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1610270444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4770f41a6a5ae1d4fb759351bb979eb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Presentation.RowEntrance
+  config: {fileID: 11400000, guid: f5f909c7cd1179044a0bcdef50cea458, type: 2}
 --- !u!1 &1610686142
 GameObject:
   m_ObjectHideFlags: 0
@@ -32446,6 +32619,7 @@ MonoBehaviour:
   detailText: {fileID: 1948847526}
   firstButton: {fileID: 925154854}
   secondButton: {fileID: 1996008836}
+  animationConfig: {fileID: 11400000, guid: f5f909c7cd1179044a0bcdef50cea458, type: 2}
 --- !u!114 &1762844445
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38531,6 +38705,7 @@ GameObject:
   - component: {fileID: 2010184680}
   - component: {fileID: 2010184679}
   - component: {fileID: 2010184681}
+  - component: {fileID: 2010184682}
   m_Layer: 0
   m_Name: Vfx
   m_TagString: Untagged
@@ -38606,6 +38781,20 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 1
+--- !u!114 &2010184682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010184677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8035449c0d174345a14242cdc248d4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ThirtyDays.Game::ThirtyDays.Presentation.ItemFlyer
+  config: {fileID: 11400000, guid: f5f909c7cd1179044a0bcdef50cea458, type: 2}
+  vfx: {fileID: 2010184679}
 --- !u!1 &2010546975
 GameObject:
   m_ObjectHideFlags: 0

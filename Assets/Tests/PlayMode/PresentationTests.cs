@@ -339,6 +339,49 @@ namespace ThirtyDays.Tests
             Assert.IsTrue(activities.activeSelf);
         }
 
+        private static ItemFlyer Flyer => Find("Vfx").GetComponent<ItemFlyer>();
+
+        [UnityTest]
+        public IEnumerator StockingBringsTheRowInAndFliesTheGoodsToTheShelf()
+        {
+            Assert.IsTrue(game.NewGame());
+            yield return null;
+            var product = game.Config.products[0];
+            ThirtyDays.Core.Stacks.Add(game.Session.State.inventory.warehouse, product.id, 3);
+            game.Session.MarkChanged();
+
+            Button("PhaseAction/Content/ShelfButton").onClick.Invoke();
+            Transform row = GameObject.Find("MainCanvas").transform.Find("Shelf/Content").GetComponentInChildren<ThirtyDays.UI.ShelfRowView>().transform;
+            var group = row.GetComponent<CanvasGroup>();
+            Assert.Less(group.alpha, 0.5f, "rows start hidden");
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(1f, group.alpha);
+            Assert.AreEqual(Vector3.one, row.localScale);
+
+            row.Find("addOneButton").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(1, game.Session.Shop.OnShelf(product.id), "moved at once");
+            Assert.AreEqual(1, Flyer.Count);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(0, Flyer.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator BuyingFliesTheItemIntoTheBag()
+        {
+            yield return OpenMap(game);
+            GoToFirstStall();
+            yield return new WaitForSecondsRealtime(3f);
+            var row = Find("Stall/Content").GetComponentInChildren<ThirtyDays.UI.StallRowView>();
+            Assert.AreEqual(1f, row.GetComponent<CanvasGroup>().alpha, "came in after the pop-up");
+
+            row.transform.Find("FirstButton").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(1, Flyer.Count);
+            AnimationSettings.Master = false;
+            Assert.AreEqual(0, Flyer.Count);
+            row.transform.Find("FirstButton").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual(0, Flyer.Count);
+        }
+
         [UnityTest]
         public IEnumerator AMessageComesAndGoesByItself()
         {

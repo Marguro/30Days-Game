@@ -519,6 +519,7 @@ Looks only: no game rule waits for any of it. Details in `VisualPolish/ANIMATION
 | `ButtonFeel` | hover, press and click sparkle on a button |
 | `VfxPlayer`, `VfxBatch`, `VfxShapes` | pooled particle effects above the UI |
 | `SettingsView` | the settings window |
+| `RowEntrance`, `Pop`, `ItemFlyer` | list rows, changed counts and flying items |
 | `Town/TownScene`, `Town/TownHouse` | the town shown while the map is open |
 | `ValuePulse`, `BannerView` | changed numbers and the day and phase ribbon |
 | `PopUpBook` | the scene folding when going into and out of town shops |

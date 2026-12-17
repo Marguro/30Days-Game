@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ThirtyDays.Core;
 using ThirtyDays.Flow;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,7 +28,13 @@ namespace ThirtyDays.UI
         [SerializeField] private ShelfRowView rowTemplate;
 
         private readonly List<ShelfRowView> rows = new List<ShelfRowView>();
+        [SerializeField] private RowEntrance entrance;
+        [SerializeField] private ItemFlyer flyer;
+        [SerializeField] private VfxPlayer vfx;
+
         private bool isOpen;
+        // The window has just opened: its rows come in, and nothing in them counts as a change.
+        private bool entering;
 
         private void Awake()
         {
@@ -46,12 +53,25 @@ namespace ThirtyDays.UI
             closeButton.onClick.AddListener(Close);
             fillAllButton.onClick.AddListener(() =>
             {
-                game.Session.Shop.StockAll(out string message);
+                ShopSystem shop = game.Session.Shop;
+                var before = new int[rows.Count];
+                for (int i = 0; i < rows.Count; i++)
+                    before[i] = shop.OnShelf(game.Config.products[i].id);
+
+                shop.StockAll(out string message);
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (shop.OnShelf(game.Config.products[i].id) > before[i])
+                        ShowMove(i, toShelf: true);
+                }
+
                 game.Show(message);
             });
             upgradeButton.onClick.AddListener(() =>
             {
-                game.Session.Shop.TryUpgrade(out string message);
+                if (game.Session.Shop.TryUpgrade(out string message))
+                    vfx.Play("sparkle", titleText.rectTransform);
+
                 game.Show(message);
             });
         }
@@ -84,12 +104,17 @@ namespace ThirtyDays.UI
                 rows[i].gameObject.SetActive(visible);
                 if (visible)
                 {
-                    rows[i].Show(product, inStorage, onShelf);
+                    rows[i].Show(product, inStorage, onShelf, quiet: entering);
                     shown++;
                 }
             }
 
             emptyText.gameObject.SetActive(shown == 0);
+            if (entering)
+            {
+                entering = false;
+                entrance.Play();
+            }
             fillAllButton.interactable = shop.Free > 0;
 
             upgradeText.text = $"ระดับร้าน {shop.Level}/{game.Config.MaxShopLevel} · ชั้นวางจุได้ {shop.Capacity} ช่อง";
@@ -113,6 +138,7 @@ namespace ThirtyDays.UI
             }
 
             isOpen = true;
+            entering = true;
             game.ShopPaused = true; // customers wait while the shelf is being arranged
             Redraw();
         }
@@ -128,13 +154,25 @@ namespace ThirtyDays.UI
         private void Move(string productId, int amount)
         {
             ShopSystem shop = game.Session.Shop;
+            int before = shop.OnShelf(productId);
             string message;
             if (amount > 0)
                 shop.TryStock(productId, amount, out message);
             else
                 shop.TryUnstock(productId, -amount, out message);
 
+            if (shop.OnShelf(productId) != before)
+                ShowMove(game.Config.products.FindIndex(product => product.id == productId), toShelf: amount > 0);
+
             game.Show(message);
+        }
+
+        // The goods have moved already; this shows which way they went. The title holds the shelf's count.
+        private void ShowMove(int row, bool toShelf)
+        {
+            var icon = rows[row].Icon;
+            RectTransform count = titleText.rectTransform, own = icon.rectTransform;
+            flyer.Fly(icon, toShelf ? own : count, toShelf ? count : own);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using ThirtyDays.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,10 @@ namespace ThirtyDays.UI
         [SerializeField] private TMP_Text detailText;
         [SerializeField] private Button firstButton;
         [SerializeField] private Button secondButton;
+        [SerializeField] private AnimationConfig animationConfig;
+
+        /// <summary>The picture shown for this item, for effects that copy it.</summary>
+        public Graphic Icon => iconImage.gameObject.activeSelf ? (Graphic)iconImage : iconText;
 
         /// <summary>The player pressed button 0 or 1.</summary>
         public event Action<int> Pressed;
@@ -35,7 +40,7 @@ namespace ThirtyDays.UI
             secondButton.onClick.AddListener(() => Pressed?.Invoke(1));
         }
 
-        public void Show(StallRow row)
+        public void Show(StallRow row, bool quiet)
         {
             bool sprite = row.sprite != null;
             iconImage.gameObject.SetActive(sprite);
@@ -46,6 +51,9 @@ namespace ThirtyDays.UI
                 iconText.text = row.icon;
 
             nameText.text = row.name;
+            if (!quiet && row.detail != detailText.text)
+                Pop.On(detailText, animationConfig);
+
             detailText.text = row.detail;
             SetButton(firstButton, row.firstButton);
             SetButton(secondButton, row.secondButton);
