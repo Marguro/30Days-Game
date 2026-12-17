@@ -15,6 +15,8 @@ namespace Scrolls
         [SerializeField] private SpellBook book;
         [Tooltip("The Tomes object inside ScrollPaper.")]
         [SerializeField] private TomeShelf tomes;
+        [Tooltip("The Monsters object inside ScrollPaper.")]
+        [SerializeField] private MonsterBook monsterBook;
 
         [Header("Spell list")]
         [Tooltip("How many types fit on one page of the spell list.")]
@@ -25,6 +27,7 @@ namespace Scrolls
 
         [Header("Covers")]
         [SerializeField] private Button monsterCover;
+        [SerializeField] private TMP_Text monsterCoverText;
         [SerializeField] private Button spellCover;
         [SerializeField] private TMP_Text spellCoverText;
 
@@ -34,7 +37,7 @@ namespace Scrolls
         [SerializeField] private Button closeButton;
         [SerializeField] private SpellButtonUI monsterTab;
         [SerializeField] private SpellButtonUI spellTab;
-        [SerializeField] private GameObject monsterPages;
+        [SerializeField] private MonsterBookUI monsterPages;
         [Tooltip("Two pages that are seen together. The spell list first, then the mastery table.")]
         [SerializeField] private List<GameObject> spellSpreads = new List<GameObject>();
         [Tooltip("The pages of the spell list, from left to right.")]
@@ -59,16 +62,19 @@ namespace Scrolls
             previousButton.onClick.AddListener(() => ShowSpread(spread - 1));
             nextButton.onClick.AddListener(() => ShowSpread(spread + 1));
             masteryTable.BoxClicked += Close;
+            monsterPages.ElementPicked += Close;
         }
 
         private void OnEnable()
         {
             book.Changed += ShowCover;
+            monsterBook.Changed += ShowCover;
         }
 
         private void OnDisable()
         {
             book.Changed -= ShowCover;
+            monsterBook.Changed -= ShowCover;
         }
 
         private void Start()
@@ -97,6 +103,7 @@ namespace Scrolls
         private void ShowCover()
         {
             spellCoverText.text = $"Spell Book\n<size=70%>Written {book.WrittenCount}/{book.TotalCount}</size>";
+            monsterCoverText.text = $"Monster Book\n<size=70%>Seen {monsterBook.SeenCount}/{monsterBook.Count}</size>";
         }
 
         private void ShowTab(bool showSpells)
@@ -104,7 +111,7 @@ namespace Scrolls
             isSpellTab = showSpells;
             monsterTab.SetPicked(!showSpells);
             spellTab.SetPicked(showSpells);
-            monsterPages.SetActive(!showSpells);
+            monsterPages.gameObject.SetActive(!showSpells);
 
             // A tome can be learned while the book is closed, so the list is written again.
             if (showSpells)
@@ -115,18 +122,18 @@ namespace Scrolls
 
         private void ShowSpread(int newSpread)
         {
-            spread = Mathf.Clamp(newSpread, 0, spellSpreads.Count - 1);
+            int spreadCount = isSpellTab ? spellSpreads.Count : monsterPages.SpreadCount;
+            spread = Mathf.Clamp(newSpread, 0, spreadCount - 1);
 
             for (int i = 0; i < spellSpreads.Count; i++)
                 spellSpreads[i].SetActive(isSpellTab && i == spread);
 
-            // The monster book has only one spread for now.
-            previousButton.gameObject.SetActive(isSpellTab);
-            nextButton.gameObject.SetActive(isSpellTab);
-            pageText.gameObject.SetActive(isSpellTab);
+            if (!isSpellTab)
+                monsterPages.ShowSpread(spread);
+
             previousButton.interactable = spread > 0;
-            nextButton.interactable = spread < spellSpreads.Count - 1;
-            pageText.text = $"{spread + 1} / {spellSpreads.Count}";
+            nextButton.interactable = spread < spreadCount - 1;
+            pageText.text = $"{spread + 1} / {spreadCount}";
         }
 
         private void WriteSpellList()
