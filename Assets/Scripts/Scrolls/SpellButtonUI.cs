@@ -38,8 +38,17 @@ namespace Scrolls
 
         public void SetPicked(bool isPicked)
         {
-            background.color = isPicked ? pickedColor : normalColor;
-            nameText.color = isPicked ? pickedTextColor : normalTextColor;
+            if (isPicked)
+                SetColors(pickedColor, pickedTextColor);
+            else
+                SetColors(normalColor, normalTextColor);
+        }
+
+        /// <summary>For buttons with their own colors, like the boxes in the spell book.</summary>
+        public void SetColors(Color backColor, Color textColor)
+        {
+            background.color = backColor;
+            nameText.color = textColor;
         }
     }
 }
