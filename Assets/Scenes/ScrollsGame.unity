@@ -1470,6 +1470,10 @@ PrefabInstance:
       propertyPath: monsterBook
       value: 
       objectReference: {fileID: 1907921610}
+    - target: {fileID: 6898864152838583827, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: tomes
+      value: 
+      objectReference: {fileID: 2138663161587519048}
     - target: {fileID: 6997937534244021932, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279771962

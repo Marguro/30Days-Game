@@ -338,34 +338,50 @@ MonoBehaviour:
   - type: {fileID: 11400000, guid: 0d706fc5bc32e6f4e9b1bad689e090d7, type: 2}
     level: 2
     requiredReputation: 20
+    studyNights: 1
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 0d706fc5bc32e6f4e9b1bad689e090d7, type: 2}
     level: 3
     requiredReputation: 50
+    studyNights: 2
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 33d4bdecb164c0f4891c6834382ec49d, type: 2}
     level: 2
     requiredReputation: 20
+    studyNights: 1
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 33d4bdecb164c0f4891c6834382ec49d, type: 2}
     level: 3
     requiredReputation: 50
+    studyNights: 2
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 00c8da1ce6b384c47b4f4d66b978b94b, type: 2}
     level: 2
     requiredReputation: 20
+    studyNights: 1
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 00c8da1ce6b384c47b4f4d66b978b94b, type: 2}
     level: 3
     requiredReputation: 50
+    studyNights: 2
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 7b1c38f3c3a65cc40b806b78901c32de, type: 2}
     level: 2
     requiredReputation: 20
+    studyNights: 1
+    isOwned: 0
     isLearned: 0
   - type: {fileID: 11400000, guid: 7b1c38f3c3a65cc40b806b78901c32de, type: 2}
     level: 3
     requiredReputation: 50
+    studyNights: 2
+    isOwned: 0
     isLearned: 0
 --- !u!1 &3326324857686103808
 GameObject:

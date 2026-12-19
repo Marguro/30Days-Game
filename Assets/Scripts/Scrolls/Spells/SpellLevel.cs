@@ -34,6 +34,9 @@ namespace Scrolls
         [Tooltip("Only for a level with a different name for every element. An element that isn't here uses the name above.")]
         [SerializeField] private List<ElementName> elementNames = new List<ElementName>();
 
+        /// <summary>For when no element is picked. "Meteor..." means that the other elements have their own names.</summary>
+        public string ShortName => elementNames.Count > 0 ? name + "..." : name;
+
         public SpellMode Mode => mode;
         public float Cooldown => cooldown;
         public string Description => description;

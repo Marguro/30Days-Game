@@ -17,6 +17,8 @@ namespace Scrolls
         [SerializeField] private ScrollParty party;
         [Tooltip("The SleepButton object inside ScrollUI.")]
         [SerializeField] private Button sleepButton;
+        [Tooltip("The StudyUI object inside ScrollUI. It asks which tome to study.")]
+        [SerializeField] private StudyUI studyUI;
 
         [Header("Empty scroll window")]
         [Tooltip("The part that opens and closes.")]
@@ -27,14 +29,15 @@ namespace Scrolls
         [SerializeField] private Button backButton;
         [SerializeField] private Button confirmButton;
 
-        /// <summary>True while the window waits for an answer.</summary>
-        public bool IsOpen => window.activeSelf;
+        /// <summary>True while this window or the study window waits for an answer.</summary>
+        public bool IsOpen => window.activeSelf || studyUI.IsOpen;
 
         private void Awake()
         {
             sleepButton.onClick.AddListener(TrySleep);
             backButton.onClick.AddListener(Close);
             confirmButton.onClick.AddListener(Sleep);
+            studyUI.Answered += controller.Finish;
         }
 
         private void Start()
@@ -56,10 +59,12 @@ namespace Scrolls
             window.SetActive(true);
         }
 
+        // Asks which tome to study first. After the answer, the minigame ends.
         private void Sleep()
         {
             Close();
-            controller.Finish();
+            if (!studyUI.TryOpen())
+                controller.Finish();
         }
 
         private void Close()
