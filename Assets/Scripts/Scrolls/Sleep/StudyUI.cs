@@ -56,7 +56,7 @@ namespace Scrolls
         private void MakeButton(TomeShelf.Tome tome)
         {
             string spellName = tome.type.levels[tome.level - 1].ShortName;
-            string nights = tome.studyNights == 1 ? "1 night" : $"{tome.studyNights} nights";
+            string nights = TomeShelf.GetNightsText(tome.studyNights);
 
             SpellButtonUI button = Instantiate(tomeButtonPrefab, tomeList);
             button.SetName($"{spellName} · {nights}");

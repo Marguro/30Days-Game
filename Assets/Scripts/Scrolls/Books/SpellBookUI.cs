@@ -26,6 +26,8 @@ namespace Scrolls
         [Tooltip("Shown for a level that is still locked.")]
         [SerializeField] private string lockedName = "???";
         [SerializeField] private string lockedInfo = "Buy its tome";
+        [Tooltip("Shown when the player owns the tome, but didn't study it yet.")]
+        [SerializeField] private string notStudiedInfo = "Study its tome at night";
         [Tooltip("The text of a locked level is this color.")]
         [SerializeField] private Color lockedColor = new Color(0.6f, 0.53f, 0.45f);
         [Tooltip("The color of the AUTO tag.")]
@@ -235,9 +237,16 @@ namespace Scrolls
             return $"<size=70%><b><color=#{ColorUtility.ToHtmlStringRGB(color)}>{spellLevel.ModeTag}</color></b></size>";
         }
 
-        // For example "Buy its tome · Reputation 50".
+        // For example "Buy its tome · Reputation 50", or "1 night left" while the player studies it.
         private string GetLockedInfo(SpellType type, int level)
         {
+            TomeState state = tomes.GetState(type, level);
+            if (state == TomeState.Studying)
+                return $"{TomeShelf.GetNightsText(tomes.NightsLeft)} left";
+
+            if (state == TomeState.NotStudied)
+                return notStudiedInfo;
+
             int reputation = tomes.GetRequiredReputation(type, level);
             return reputation > 0 ? $"{lockedInfo} · Reputation {reputation}" : lockedInfo;
         }

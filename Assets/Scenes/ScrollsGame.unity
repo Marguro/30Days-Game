@@ -183,6 +183,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollMiniGameTest
   controller: {fileID: 1051862300}
+  tomes: {fileID: 2138663161587519048}
 --- !u!1 &232255760
 GameObject:
   m_ObjectHideFlags: 0
@@ -1290,6 +1291,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 2863119022591626168, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: tomes
+      value: 
+      objectReference: {fileID: 2138663161587519048}
     - target: {fileID: 3109047222241070495, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -2001,6 +2006,14 @@ PrefabInstance:
     - target: {fileID: 4675902911871957989, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4864656241413601714, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+      propertyPath: tomes.Array.data[0].isOwned
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4864656241413601714, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+      propertyPath: tomes.Array.data[1].isOwned
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8560551467366315784, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
       propertyPath: m_Name
