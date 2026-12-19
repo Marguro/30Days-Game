@@ -37,6 +37,8 @@ namespace Scrolls
         [Tooltip("Opens the book on the tab used last, and closes it again.")]
         [SerializeField] private Key openKey = Key.B;
         [SerializeField] private Key closeKey = Key.Escape;
+        [Tooltip("The keys do nothing while the sleep window is open.")]
+        [SerializeField] private SleepUI sleepUI;
 
         [Header("Covers")]
         [SerializeField] private Button monsterCover;
@@ -128,7 +130,7 @@ namespace Scrolls
             // A phone has no keyboard.
             Keyboard keyboard = Keyboard.current;
             hintText.text = keyboard != null ? string.Format(keyHint, openKey) : touchHint;
-            if (keyboard == null || IsTyping())
+            if (keyboard == null || IsTyping() || sleepUI.IsOpen)
                 return;
 
             bool isOpen = window.activeSelf;

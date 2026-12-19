@@ -20,6 +20,11 @@ namespace Scrolls
             spells.Add(spell);
         }
 
+        public void ClearSpells()
+        {
+            spells.Clear();
+        }
+
         /// <summary>False when this type can't be on the same scroll as the spells that are already there.</summary>
         public bool CanMix(SpellType type)
         {

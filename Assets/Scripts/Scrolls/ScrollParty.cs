@@ -132,6 +132,28 @@ namespace Scrolls
             SpellSealed?.Invoke(spell);
         }
 
+        /// <summary>The names of the characters who have no spell yet.</summary>
+        public List<string> GetEmptyNames()
+        {
+            List<string> names = new List<string>();
+            foreach (ScrollCharacter character in characters)
+            {
+                if (character.Spells.Count == 0)
+                    names.Add(character.Name);
+            }
+
+            return names;
+        }
+
+        /// <summary>Takes all the spells off every scroll.</summary>
+        public void ClearScrolls()
+        {
+            foreach (ScrollCharacter character in characters)
+                character.ClearSpells();
+
+            SendChanged();
+        }
+
         // The drawing gets the color of the picked ink.
         private void UseInk()
         {

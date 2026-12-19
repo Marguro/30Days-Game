@@ -138,6 +138,51 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9012809257981518102, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
   m_PrefabInstance: {fileID: 1578002629}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &140478615
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 140478616}
+  - component: {fileID: 140478617}
+  m_Layer: 0
+  m_Name: ScrollMiniGameTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &140478616
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 140478615}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1010450689}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &140478617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 140478615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50ace0ef6bfd87047844bf7e066a5958, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollMiniGameTest
+  controller: {fileID: 1051862300}
 --- !u!1 &232255760
 GameObject:
   m_ObjectHideFlags: 0
@@ -962,6 +1007,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1612647022}
+  - {fileID: 140478616}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1010770703
@@ -978,6 +1024,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 321579695}
   m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
+--- !u!114 &1051862300 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 526714708765919694, guid: 5eadaadf656ddab4198c7cde15fe7b44, type: 3}
+  m_PrefabInstance: {fileID: 2138663161587519043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e711ac1e107cb9948b6bb39c2ae9eee9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Scrolls.ScrollMiniGameController
 --- !u!114 &1137382680
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1457,6 +1514,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 8475054153974050800, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: party
+      value: 
+      objectReference: {fileID: 1520960325}
+    - target: {fileID: 8475054153974050800, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
+      propertyPath: controller
+      value: 
+      objectReference: {fileID: 1051862300}
     - target: {fileID: 8775375575249551419, guid: 52005de76c07b7f4d93af1efe53a0874, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4290570490
