@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace Scrolls
 {
-    /// <summary>Shows for a short time how well the spell was drawn, after the player presses Seal.</summary>
+    /// <summary>
+    /// Shows for a short time how well the spell was drawn, after the player presses Seal.
+    /// Without a drawing, it tells the player to draw first.
+    /// </summary>
     public class AccuracyPopupUI : MonoBehaviour
     {
         [Serializable]
@@ -27,6 +30,8 @@ namespace Scrolls
         [SerializeField] private List<Grade> grades = new List<Grade>();
         [Tooltip("For a drawing that failed.")]
         [SerializeField] private string failWord = "Failed!";
+        [Tooltip("For pressing Seal before drawing anything.")]
+        [SerializeField] private string nothingDrawnText = "You haven't drawn yet!";
 
         [Header("Parts of the prefab")]
         [Tooltip("The part that appears and disappears.")]
@@ -40,12 +45,14 @@ namespace Scrolls
             box.SetActive(false);
             party.SpellSealed += ShowSealed;
             party.SealFailed += ShowFailed;
+            party.NothingDrawn += ShowNothingDrawn;
         }
 
         private void OnDisable()
         {
             party.SpellSealed -= ShowSealed;
             party.SealFailed -= ShowFailed;
+            party.NothingDrawn -= ShowNothingDrawn;
         }
 
         private void Update()
@@ -60,18 +67,23 @@ namespace Scrolls
 
         private void ShowSealed(SealedSpell spell)
         {
-            Show(GetWord(spell.Accuracy), spell.Accuracy);
+            Show($"{GetWord(spell.Accuracy)} Accuracy {spell.Accuracy}%");
         }
 
         private void ShowFailed(int accuracy)
         {
-            Show(failWord, accuracy);
+            Show($"{failWord} Accuracy {accuracy}%");
+        }
+
+        private void ShowNothingDrawn()
+        {
+            Show(nothingDrawnText);
         }
 
         // Showing it again while it is open shows the new text and starts the time again.
-        private void Show(string word, int accuracy)
+        private void Show(string text)
         {
-            accuracyText.text = $"{word} Accuracy {accuracy}%";
+            accuracyText.text = text;
             timeLeft = showTime;
             box.SetActive(true);
         }

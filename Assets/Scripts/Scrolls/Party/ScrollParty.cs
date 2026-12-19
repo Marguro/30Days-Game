@@ -46,6 +46,9 @@ namespace Scrolls
         /// <summary>The drawing wasn't good enough. The ink is gone. It gives the accuracy.</summary>
         public event Action<int> SealFailed;
 
+        /// <summary>The player pressed Seal before drawing anything. No ink was used.</summary>
+        public event Action NothingDrawn;
+
         public IReadOnlyList<ScrollCharacter> Characters => characters;
 
         /// <summary>The character the player is writing for.</summary>
@@ -111,7 +114,11 @@ namespace Scrolls
         /// </summary>
         public void Seal()
         {
-            if (GetSealState() != SealState.Ready)
+            SealState state = GetSealState();
+            if (state == SealState.NothingDrawn)
+                NothingDrawn?.Invoke();
+
+            if (state != SealState.Ready)
                 return;
 
             int accuracy = score.Total;

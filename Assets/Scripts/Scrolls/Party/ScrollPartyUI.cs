@@ -80,7 +80,8 @@ namespace Scrolls
         private void ShowSealButton()
         {
             SealState state = party.GetSealState();
-            sealButton.interactable = state == SealState.Ready;
+            // With an empty paper the button still works, and a popup says what to do.
+            sealButton.interactable = state == SealState.Ready || state == SealState.NothingDrawn;
             sealInfo.text = GetSealText(state);
         }
 
